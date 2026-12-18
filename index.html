@@ -3,19 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f7f3ea" />
   <title>纸上生花 · 剪纸数字工坊</title>
-  <meta http-equiv="refresh" content="0; url=html/index.html" />
+  <meta name="description" content="纸上生花 · 剪纸数字工坊：选个版本进去，剪窗花，贴小院。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
   <style>
-    html, body { height: 100%; margin: 0; }
-    body { display: flex; align-items: center; justify-content: center; background: #f7f3ea; color: #1a1a1a; font-family: "Songti SC", "STSong", "SimSun", serif; text-align: center; }
-    a { color: #8b5a2b; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: .9rem; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      padding: 36px 20px;
+      background-color: #f7f3ea;
+      background-image:
+        radial-gradient(circle at 16% 10%, rgba(255, 255, 255, 0.85), transparent 42%),
+        radial-gradient(circle at 86% 90%, rgba(196, 160, 110, 0.18), transparent 44%),
+        repeating-linear-gradient(0deg, rgba(139, 90, 43, 0.024) 0 1px, transparent 1px 4px);
+      color: #1a1a1a;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    .wrap { width: min(840px, 100%); text-align: center; }
+    .seal {
+      display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto;
+      border-radius: 14px; background: #c0392b; color: #fff6e8;
+      font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.7rem; font-weight: 700; line-height: 1;
+      box-shadow: 0 10px 24px rgba(192, 57, 43, 0.26); transform: rotate(-4deg);
+    }
+    h1 {
+      margin: 20px 0 10px;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: clamp(2.5rem, 7vw, 4.1rem); font-weight: 900; letter-spacing: 0.18em; text-indent: 0.18em; line-height: 1.1;
+    }
+    .sub { margin: 0 0 34px; color: #6a5a4a; font-size: 0.92rem; letter-spacing: 0.16em; }
+    .versions { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; text-align: left; }
+    .card {
+      position: relative; display: block; padding: 26px 26px 24px;
+      border: 1px solid rgba(139, 90, 43, 0.22); border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62); color: inherit; text-decoration: none;
+      box-shadow: 0 8px 26px rgba(26, 20, 14, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px); border-color: #c0392b;
+      box-shadow: 0 14px 34px rgba(26, 20, 14, 0.14);
+    }
+    .card.main {
+      border-color: rgba(192, 57, 43, 0.34);
+      background: linear-gradient(135deg, #fffaf2, #f5e9d7);
+    }
+    .card.main::after {
+      content: "新版"; position: absolute; top: 20px; right: 20px;
+      padding: 3px 10px; border-radius: 999px; background: #c0392b; color: #fff;
+      font-size: 0.7rem; letter-spacing: 0.08em;
+    }
+    .ver { color: #8b5a2b; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; }
+    .card h2 {
+      margin: 10px 0 8px;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: 1.65rem; font-weight: 700; letter-spacing: 0.08em;
+    }
+    .card p { margin: 0 0 22px; color: #6a5a4a; font-size: 0.88rem; line-height: 1.85; }
+    .go { display: inline-flex; align-items: center; gap: 6px; color: #c0392b; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.06em; }
+    .foot { margin: 28px 0 0; color: #6a5a4a; font-size: 0.78rem; line-height: 1.9; }
+    .foot a { color: #8b5a2b; }
+    @media (max-width: 720px) {
+      body { align-items: flex-start; padding-top: 48px; }
+      .versions { grid-template-columns: 1fr; }
+      .card { padding: 22px 20px; }
+      h1 { font-size: clamp(2.2rem, 12vw, 3.2rem); }
+    }
   </style>
-  <script>
-    // GitHub Pages 根入口：转到 html/index.html，再开始「开场 Logo → 剪纸小游戏 → 主循环」
-    window.location.replace('html/index.html');
-  </script>
 </head>
 <body>
-  <p>正在打开「纸上生花」…<br /><a href="html/index.html">如果没有自动跳转，点这里</a></p>
+  <main class="wrap">
+    <div class="seal" aria-hidden="true">剪</div>
+    <h1>纸上生花</h1>
+    <p class="sub">剪纸数字工坊 · 选个版本进去</p>
+    <div class="versions">
+      <a class="card main" href="2.0/">
+        <div class="ver">VERSION 2.0</div>
+        <h2>2.0 新版</h2>
+        <p>多了两关小游戏、两屏讲解，学得更细一点。背景换成贴了窗花的老房子，加载也重新做了：先看院子，细节慢慢补。</p>
+        <span class="go">进 2.0 →</span>
+      </a>
+      <a class="card" href="1.0/">
+        <div class="ver">VERSION 1.0</div>
+        <h2>1.0 初版</h2>
+        <p>最早发布的版本，留在原处，想对比的时候还能点开看看。</p>
+        <span class="go">进 1.0 →</span>
+      </a>
+    </div>
+    <p class="foot">两个版本都在 · <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a></p>
+  </main>
 </body>
 </html>

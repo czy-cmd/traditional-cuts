@@ -1,0 +1,79 @@
+{
+  "backgrounds": [
+    {
+      "key": "bg1",
+      "file": "bg_01.webp",
+      "title": "平遥老院门",
+      "caption": "平遥老院门，灯笼映着春联。",
+      "author": "Severin.stalder",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Backyard_Door_in_Pingyao.jpg",
+      "description": "山西平遥古城一座老宅的后院门：青砖老墙、瓦檐脊兽、两盏红灯笼与门框上的红春联，透过圆形门洞取景；画面中无人物。",
+      "overlay": 0.42,
+      "width": 1600,
+      "height": 900,
+      "bytes": 190648
+    },
+    {
+      "key": "bg2",
+      "file": "bg_02.webp",
+      "title": "老宅红门春联",
+      "caption": "红门春联，福字居中。",
+      "author": "Fred Zheng",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%81%8E%E5%B9%B4%E5%95%A6%EF%B9%97%EF%B9%97%EF%B9%97%EF%BD%9E_-_panoramio.jpg",
+      "description": "一户老宅的红色木门：两侧贴着“华夏龙腾气象新／风和日丽好春光”春联，门心贴“福”字与两张传统年画，上方横批“喜迎新春”；画面中无人物。",
+      "overlay": 0.48,
+      "width": 1600,
+      "height": 900,
+      "bytes": 201144
+    },
+    {
+      "key": "bg3",
+      "file": "bg_03.webp",
+      "title": "四世一品·古村老宅",
+      "caption": "四世一品，春联映着灰砖老墙。",
+      "author": "LANENWM Meso Amermbalin",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:GD_%E5%BB%A3%E6%9D%B1_Guangdong_%E6%B2%B3%E6%BA%90%E5%B8%82_HeYuan_%E6%9D%B1%E6%BA%90%E5%A4%A7%E9%81%93_DongYuan_Avenue_%E5%8D%97%E6%BA%90%E5%8F%A4%E6%9D%91_Nanyuan_Ancient_Village_%E6%96%B0%E8%A1%99%E9%96%80_New_Yamen_door_n_red_CNY_couplets_stickers_April_2026_N13P_01.jpg",
+      "description": "广东河源南园古村“新衙门”：灰砖老宅门头悬“四世一品”木匾，两侧大红春联“秋稔冬祥／春安夏泰”，檐下两盏红灯笼，门前是古村导览牌；画面中无人物。",
+      "overlay": 0.52,
+      "width": 1600,
+      "height": 900,
+      "bytes": 292336
+    },
+    {
+      "key": "bg4",
+      "file": "bg_04.webp",
+      "title": "奉政第·古村老宅",
+      "caption": "奉政第前，灯笼高挂。",
+      "author": "LANENWM Meso Amermbalin",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:GD_%E5%BB%A3%E6%9D%B1_Guangdong_%E6%B2%B3%E6%BA%90%E5%B8%82_HeYuan_%E6%9D%B1%E6%BA%90%E5%A4%A7%E9%81%93_DongYuan_Avenue_%E5%8D%97%E6%BA%90%E5%8F%A4%E6%9D%91_Nanyuan_Ancient_Village_%E6%96%B0%E8%A1%99%E9%96%80_New_Yamen_door_n_red_CNY_couplets_stickers_April_2026_N13P_06.jpg",
+      "description": "南园古村另一座老宅“奉政第”：青砖瓦顶、石阶，门楣挂“奉政第”匾，门贴春联“迎春吉祥／春来富贵”，檐下两盏红灯笼；画面中无人物。",
+      "overlay": 0.52,
+      "width": 1600,
+      "height": 900,
+      "bytes": 296888
+    },
+    {
+      "key": "bg5",
+      "file": "bg_05.webp",
+      "title": "木格窗上的剪纸",
+      "caption": "木格窗里，剪纸成画。",
+      "author": "Guangywatchwii",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E7%BE%8E%E8%A1%93%E5%8D%9A%E7%89%A9%E9%A4%A8_Gallery_UMAG_wood_window_Chinese_cutting_April_2018_LGM.jpg",
+      "description": "香港大学美术博物馆内一扇深色木格窗，窗心上嵌着三幅红框剪纸（博古、人物、花鸟），是传统木格窗与剪纸结合的展陈实景；画面中无真实人物（中间一幅剪纸内为传统人物纹样）。",
+      "overlay": 0.44,
+      "width": 1600,
+      "height": 900,
+      "bytes": 205910
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪纸工坊 · 流程占位 v5</title>
+<style>
+  :root { --paper:#f7f3ea; --red:#c0392b; --ink:#1a1a1a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"Songti SC","STSong",serif;
+    background:var(--paper); color:var(--ink);
+    min-height:100vh; padding:20px;
+  }
+  .app {
+    display:grid; grid-template-columns:300px 1fr;
+    gap:20px; max-width:1000px; margin:0 auto;
+  }
+  .controls { display:flex; flex-direction:column; gap:18px; }
+  h3 { font-size:.8rem; letter-spacing:3px; color:#8b1a1a; margin-bottom:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .btn {
+    padding:8px 16px; border:1.5px solid rgba(139,90,43,.25);
+    border-radius:8px; background:transparent; font-family:inherit;
+    font-size:.9rem; cursor:pointer; transition:all .2s;
+  }
+  .btn:hover { border-color:var(--red); color:var(--red); }
+  .btn.active { background:var(--red); color:#fff; border-color:var(--red); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .motif {
+    border:1.5px solid rgba(139,90,43,.15); border-radius:8px; padding:8px;
+    cursor:pointer; display:flex; flex-direction:column; align-items:center;
+    gap:4px; background:rgba(255,255,255,.4); transition:all .2s;
+    user-select:none;
+  }
+  .motif:hover { border-color:var(--red); }
+  .motif.active { border-color:var(--red); background:rgba(192,57,43,.12); }
+  .motif svg { width:40px; height:40px; pointer-events:none; }
+  .motif span { font-size:.7rem; color:#6a5a4a; pointer-events:none; }
+  .stage {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:500px; background:rgba(255,255,255,.35);
+    border:1px solid rgba(139,90,43,.1); border-radius:12px; padding:20px;
+  }
+  .paper-wrap {
+    position:relative; width:min(420px,80vw); height:min(420px,80vw);
+    filter:drop-shadow(0 6px 20px rgba(139,90,43,.15));
+  }
+  #paper, #overlay {
+    position:absolute; inset:0; width:100%; height:100%;
+  }
+  #overlay { pointer-events:none; }
+  #paper { cursor:crosshair; }
+  @keyframes fold {
+    0% { transform:scale(1.08) rotate(-3deg); opacity:.4; }
+    100% { transform:scale(1) rotate(0); opacity:1; }
+  }
+  .paper-wrap.folding { animation:fold .55s ease; }
+  @keyframes cut {
+    0% { opacity:1; } 40% { opacity:.35; } 100% { opacity:1; }
+  }
+  .paper-wrap.cutting { animation:cut .6s ease; }
+  #confirmBtn {
+    margin-top:16px; padding:12px 48px; background:var(--red); color:#fff;
+    border:none; border-radius:24px; font-family:inherit; font-size:1rem;
+    letter-spacing:4px; cursor:pointer; transition:all .25s;
+    opacity:.3; pointer-events:none;
+  }
+  #confirmBtn.show { opacity:1; pointer-events:auto; }
+  #confirmBtn:hover { background:#8b1a1a; }
+  .hint {
+    font-size:.8rem; color:#8a7a6a; letter-spacing:2px;
+    margin-top:12px; min-height:20px; text-align:center;
+  }
+  .modal {
+    position:fixed; inset:0; background:rgba(26,20,14,.55);
+    display:none; align-items:center; justify-content:center; z-index:100;
+    backdrop-filter:blur(4px);
+  }
+  .modal.open { display:flex; }
+  .modal-inner {
+    background:var(--paper); border-radius:16px; padding:32px 36px;
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+    box-shadow:0 24px 64px rgba(0,0,0,.3);
+    animation:pop .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop {
+    from { transform:scale(.85); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+  .modal-inner h4 { font-size:1rem; letter-spacing:4px; color:#8b1a1a; }
+  #resultSvg { width:min(360px,70vw); height:min(360px,70vw); }
+  #closeModal {
+    padding:8px 32px; border:1.5px solid var(--red); background:transparent;
+    color:var(--red); border-radius:20px; font-family:inherit; letter-spacing:3px;
+    cursor:pointer; transition:all .2s;
+  }
+  #closeModal:hover { background:var(--red); color:#fff; }
+  @media (max-width:760px) { .app { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="controls">
+    <section>
+      <h3>选择模式</h3>
+      <div class="row" id="foldRow"></div>
+      <div class="row" id="specialRow"></div>
+    </section>
+    <section>
+      <h3>选择图案</h3>
+      <div class="grid" id="motifGrid"></div>
+    </section>
+    <section id="fontSection" style="display:none;">
+      <h3>选择字体</h3>
+      <div class="row" id="fontRow"></div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="paper-wrap" id="paperWrap">
+      <svg id="paper" viewBox="-120 -120 240 240"></svg>
+      <svg id="overlay" viewBox="-120 -120 240 240">
+        <rect id="previewRect" x="0" y="0" width="26" height="26"
+              fill="rgba(192,57,43,0.12)"
+              stroke="#8b1a1a" stroke-width="1.5"
+              stroke-dasharray="4 3" style="display:none;"></rect>
+      </svg>
+    </div>
+    <div class="hint" id="hint">先选一个模式</div>
+    <button id="confirmBtn">确定展示</button>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <h4 id="modalTitle">成品展示</h4>
+    <svg id="resultSvg" viewBox="-120 -120 240 240"></svg>
+    <button id="closeModal">关 闭</button>
+  </div>
+</div>
+
+<script>
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const paper = document.getElementById('paper');
+const overlay = document.getElementById('overlay');
+const previewRect = document.getElementById('previewRect');
+const resultSvg = document.getElementById('resultSvg');
+const modal = document.getElementById('modal');
+const paperWrap = document.getElementById('paperWrap');
+const R = 100, RED = '#c0392b', CUT = '#f7f3ea';
+
+const state = {
+  mode: null,
+  fold: null,
+  special: null,
+  font: null,
+  placed: [],
+  selectedMotif: null,
+};
+
+const MOTIFS = [
+  { id:'circle',   name:'圆点', path:(x,y,s)=>`M${x-s},${y} A${s} ${s} 0 1 0 ${x+s},${y} A${s} ${s} 0 1 0 ${x-s},${y} Z` },
+  { id:'diamond',  name:'菱形', path:(x,y,s)=>`M${x},${y-s} L${x+s},${y} L${x},${y+s} L${x-s},${y} Z` },
+  { id:'petal',    name:'花瓣', path:(x,y,s)=>`M${x},${y-s} Q${x+s*.9},${y-s*.2} ${x},${y+s} Q${x-s*.9},${y-s*.2} ${x},${y-s} Z` },
+  { id:'triangle', name:'三角', path:(x,y,s)=>`M${x},${y-s} L${x+s},${y+s*.7} L${x-s},${y+s*.7} Z` },
+  { id:'coin',     name:'铜钱', path:(x,y,s)=>`M${x-s},${y} A${s} ${s} 0 1 0 ${x+s},${y} A${s} ${s} 0 1 0 ${x-s},${y} Z M${x-s*.45},${y} A${s*.45} ${s*.45} 0 1 1 ${x+s*.45},${y} A${s*.45} ${s*.45} 0 1 1 ${x-s*.45},${y} Z` },
+];
+const motifById = id => MOTIFS.find(m => m.id === id);
+
+// 模式按钮
+const foldRow = document.getElementById('foldRow');
+[2,4,6,8].forEach(n => {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.textContent = n + '折'; b.dataset.fold = n;
+  b.onclick = () => selectFold(n);
+  foldRow.appendChild(b);
+});
+
+const specialRow = document.getElementById('specialRow');
+['福','喜'].forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.textContent = t; b.dataset.special = t;
+  b.onclick = () => selectSpecial(t);
+  specialRow.appendChild(b);
+});
+
+const fontSection = document.getElementById('fontSection');
+const fontRow = document.getElementById('fontRow');
+const FONTS = [
+  { id:'kai',  name:'楷体', family:'KaiTi, STKaiti, serif' },
+  { id:'li',   name:'隶书', family:'LiSu, STLiti, serif' },
+  { id:'song', name:'宋体', family:'SimSun, STSong, serif' },
+  { id:'hei',  name:'黑体', family:'SimHei, sans-serif' },
+];
+
+// 图案库
+const motifGrid = document.getElementById('motifGrid');
+MOTIFS.forEach(m => {
+  const card = document.createElement('div');
+  card.className = 'motif';
+  card.dataset.motif = m.id;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '-20 -20 40 40');
+  const p = document.createElementNS(SVG_NS, 'path');
+  p.setAttribute('d', m.path(0, 0, 12));
+  p.setAttribute('fill', RED);
+  svg.appendChild(p);
+  card.appendChild(svg);
+
+  const lb = document.createElement('span');
+  lb.textContent = m.name;
+  card.appendChild(lb);
+
+  card.addEventListener('click', () => selectMotif(m.id, card));
+
+  motifGrid.appendChild(card);
+});
+
+function selectMotif(id, card) {
+  if (!state.mode) {
+    document.getElementById('hint').textContent = '请先选择模式';
+    return;
+  }
+  state.selectedMotif = id;
+  document.querySelectorAll('.motif').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  document.getElementById('hint').textContent =
+    state.mode === 'fold' ? '点击扇区内的位置放置图案' : '点击圆纸内的位置放置图案';
+}
+
+// viewBox
+function setViewBox(mode) {
+  const vb = mode === 'fold' ? '-120 -170 240 240' : '-120 -120 240 240';
+  paper.setAttribute('viewBox', vb);
+  overlay.setAttribute('viewBox', vb);
+}
+
+function clientToSvg(clientX, clientY) {
+  const rect = paper.getBoundingClientRect();
+  const vb = paper.viewBox.baseVal;
+  return {
+    x: vb.x + (clientX - rect.left) / rect.width * vb.width,
+    y: vb.y + (clientY - rect.top) / rect.height * vb.height
+  };
+}
+
+function sectorPath(n) {
+  const half = Math.PI / n;
+  const mid = -Math.PI / 2;
+  const a1 = mid - half, a2 = mid + half;
+  const x1 = R * Math.cos(a1), y1 = R * Math.sin(a1);
+  const x2 = R * Math.cos(a2), y2 = R * Math.sin(a2);
+  const large = (2 * half) > Math.PI ? 1 : 0;
+  return `M0,0 L${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} Z`;
+}
+
+function isInSector(x, y, n) {
+  const r = Math.sqrt(x * x + y * y);
+  if (r > R) return false;
+  const half = Math.PI / n;
+  const mid = -Math.PI / 2;
+  let diff = Math.atan2(y, x) - mid;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return Math.abs(diff) <= half;
+}
+
+function isInCircle(x, y) {
+  return x * x + y * y <= R * R;
+}
+
+// 当前模式下某个点是否有效
+function isValidPoint(x, y) {
+  if (state.mode === 'fold') return isInSector(x, y, state.fold);
+  if (state.mode === '福' || state.mode === '喜') return isInCircle(x, y);
+  return false;
+}
+
+// ===== 渲染：折数模式扇区 =====
+function renderSector() {
+  paper.innerHTML = '';
+  if (state.mode !== 'fold' || !state.fold) return;
+
+  const sector = document.createElementNS(SVG_NS, 'path');
+  sector.setAttribute('d', sectorPath(state.fold));
+  sector.setAttribute('fill', RED);
+  sector.setAttribute('stroke', 'rgba(139,90,43,.25)');
+  sector.setAttribute('stroke-width', '1');
+  paper.appendChild(sector);
+
+  state.placed.forEach(item => {
+    const m = motifById(item.motifId);
+    if (!m) return;
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', m.path(item.x, item.y, 10));
+    p.setAttribute('fill', CUT);
+    p.setAttribute('fill-rule', 'evenodd');
+    paper.appendChild(p);
+  });
+}
+
+// ===== 渲染：特殊模式圆纸 + 文字 + 图案 =====
+function renderSpecialPreview() {
+  paper.innerHTML = '';
+  const base = document.createElementNS(SVG_NS, 'circle');
+  base.setAttribute('cx', 0); base.setAttribute('cy', 0); base.setAttribute('r', R);
+  base.setAttribute('fill', RED);
+  paper.appendChild(base);
+
+  if (state.special) {
+    const text = document.createElementNS(SVG_NS, 'text');
+    text.setAttribute('x', 0); text.setAttribute('y', 0);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('fill', CUT);
+
+    if (state.font && state.font.id === 'shuang') {
+      text.setAttribute('font-size', 60);
+      text.textContent = '囍';
+    } else if (state.font && state.font.id === 'dan') {
+      text.setAttribute('font-size', 80);
+      text.textContent = '喜';
+    } else {
+      text.setAttribute('font-size', state.special === '喜' ? 70 : 90);
+      if (state.font && state.font.family) text.setAttribute('font-family', state.font.family);
+      text.textContent = state.special;
+    }
+    paper.appendChild(text);
+  }
+
+  // 福/喜模式下也能叠加图案
+  state.placed.forEach(item => {
+    const m = motifById(item.motifId);
+    if (!m) return;
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', m.path(item.x, item.y, 10));
+    p.setAttribute('fill', CUT);
+    p.setAttribute('fill-rule', 'evenodd');
+    paper.appendChild(p);
+  });
+}
+
+function selectFold(n) {
+  state.mode = 'fold';
+  state.fold = n;
+  state.special = null;
+  state.font = null;
+  state.placed = [];
+  state.selectedMotif = null;
+
+  document.querySelectorAll('#foldRow .btn').forEach(b =>
+    b.classList.toggle('active', +b.dataset.fold === n));
+  document.querySelectorAll('#specialRow .btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.motif').forEach(c => c.classList.remove('active'));
+  fontSection.style.display = 'none';
+  fontRow.innerHTML = '';
+
+  setViewBox('fold');
+  renderSector();
+
+  paperWrap.classList.remove('folding');
+  void paperWrap.offsetWidth;
+  paperWrap.classList.add('folding');
+
+  document.getElementById('confirmBtn').classList.add('show');
+  document.getElementById('hint').textContent = '先选一个图案，再点击扇区放置';
+}
+
+function selectSpecial(t) {
+  state.mode = t;
+  state.special = t;
+  state.fold = null;
+  state.font = null;
+  state.placed = [];
+  state.selectedMotif = null;
+  previewRect.style.display = 'none';
+
+  document.querySelectorAll('#foldRow .btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.motif').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('#specialRow .btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.special === t));
+
+  fontSection.style.display = 'block';
+  fontRow.innerHTML = '';
+  const fonts = t === '喜'
+    ? [{ id:'shuang', name:'双喜' }, { id:'dan', name:'单喜' }].concat(FONTS)
+    : FONTS;
+  fonts.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = f.name;
+    b.onclick = () => selectFont(f);
+    fontRow.appendChild(b);
+  });
+
+  setViewBox('special');
+  renderSpecialPreview();
+  document.getElementById('confirmBtn').classList.add('show');
+  document.getElementById('hint').textContent = '选字体，也可选图案点击圆纸放置';
+}
+
+function selectFont(f) {
+  state.font = f;
+  document.querySelectorAll('#fontRow .btn').forEach(b =>
+    b.classList.toggle('active', b.textContent === f.name));
+  renderSpecialPreview();
+}
+
+// ===== 鼠标移动：虚框预览（折数 + 福/喜都支持） =====
+paper.addEventListener('mousemove', e => {
+  if (!state.mode || !state.selectedMotif) {
+    previewRect.style.display = 'none';
+    return;
+  }
+  const { x, y } = clientToSvg(e.clientX, e.clientY);
+  if (isValidPoint(x, y)) {
+    previewRect.setAttribute('x', x - 13);
+    previewRect.setAttribute('y', y - 13);
+    previewRect.style.display = 'block';
+  } else {
+    previewRect.style.display = 'none';
+  }
+});
+
+paper.addEventListener('mouseleave', () => {
+  previewRect.style.display = 'none';
+});
+
+// ===== 点击放置（折数 + 福/喜都支持） =====
+paper.addEventListener('click', e => {
+  if (!state.mode) {
+    document.getElementById('hint').textContent = '请先选择模式';
+    return;
+  }
+  if (!state.selectedMotif) {
+    document.getElementById('hint').textContent = '请先在左侧选一个图案';
+    return;
+  }
+  const { x, y } = clientToSvg(e.clientX, e.clientY);
+  if (!isValidPoint(x, y)) {
+    document.getElementById('hint').textContent =
+      state.mode === 'fold' ? '请点击扇区范围内的位置' : '请点击圆纸范围内的位置';
+    return;
+  }
+  state.placed.push({ x, y, motifId: state.selectedMotif });
+
+  if (state.mode === 'fold') {
+    renderSector();
+  } else {
+    renderSpecialPreview();
+  }
+  document.getElementById('hint').textContent = `已放置 ${state.placed.length} 个图案，可继续点击`;
+});
+
+// ===== 确定展示 =====
+document.getElementById('confirmBtn').onclick = () => {
+  if (state.mode === 'fold') {
+    if (!state.fold) return;
+    paperWrap.classList.remove('cutting');
+    void paperWrap.offsetWidth;
+    paperWrap.classList.add('cutting');
+    setTimeout(openFoldResult, 620);
+  } else if (state.special) {
+    openSpecialResult();
+  }
+};
+
+function openFoldResult() {
+  const n = state.fold;
+  const placed = state.placed;
+
+  document.getElementById('modalTitle').textContent = `${n}折 · 成品展示`;
+  resultSvg.innerHTML = '';
+
+  const base = document.createElementNS(SVG_NS, 'circle');
+  base.setAttribute('cx', 0); base.setAttribute('cy', 0); base.setAttribute('r', R);
+  base.setAttribute('fill', RED);
+  resultSvg.appendChild(base);
+
+  for (let k = 0; k < n; k++) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('transform', `rotate(${k * 360 / n})`);
+    g.style.opacity = '0';
+    g.style.transition = 'opacity .35s ease';
+
+    placed.forEach(item => {
+      const m = motifById(item.motifId);
+      if (!m) return;
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', m.path(item.x, item.y, 10));
+      p.setAttribute('fill', CUT);
+      p.setAttribute('fill-rule', 'evenodd');
+      g.appendChild(p);
+    });
+    resultSvg.appendChild(g);
+
+    setTimeout(() => { g.style.opacity = '1'; }, 60 + k * 90);
+  }
+
+  modal.classList.add('open');
+}
+
+function openSpecialResult() {
+  const t = state.special;
+  document.getElementById('modalTitle').textContent = `${t} · 成品展示`;
+  resultSvg.innerHTML = '';
+
+  const base = document.createElementNS(SVG_NS, 'circle');
+  base.setAttribute('cx', 0); base.setAttribute('cy', 0); base.setAttribute('r', R);
+  base.setAttribute('fill', RED);
+  resultSvg.appendChild(base);
+
+  const text = document.createElementNS(SVG_NS, 'text');
+  text.setAttribute('x', 0); text.setAttribute('y', 0);
+  text.setAttribute('text-anchor', 'middle');
+  text.setAttribute('dominant-baseline', 'central');
+  text.setAttribute('fill', CUT);
+
+  if (state.font && state.font.id === 'shuang') {
+    text.setAttribute('font-size', 60);
+    text.textContent = '囍';
+  } else if (state.font && state.font.id === 'dan') {
+    text.setAttribute('font-size', 80);
+    text.textContent = '喜';
+  } else {
+    text.setAttribute('font-size', t === '喜' ? 70 : 90);
+    if (state.font && state.font.family) text.setAttribute('font-family', state.font.family);
+    text.textContent = t;
+  }
+  resultSvg.appendChild(text);
+
+  // 成品也叠加放置的图案
+  state.placed.forEach(item => {
+    const m = motifById(item.motifId);
+    if (!m) return;
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', m.path(item.x, item.y, 10));
+    p.setAttribute('fill', CUT);
+    p.setAttribute('fill-rule', 'evenodd');
+    resultSvg.appendChild(p);
+  });
+
+  modal.classList.add('open');
+}
+
+document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+setViewBox('special');
+document.getElementById('hint').textContent = '先选一个模式';
+</script>
+</body>
+</html>
