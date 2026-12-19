@@ -10,13 +10,11 @@
    ========================================================================== */
 import { ABOUT_LINES, ABOUT_REPO_URL, WELCOME_STORAGE_KEY } from './about-content.js';
 
-/* PCL 标题栏 logo（PCL 字样）与右上角图标路径（来自 FormMain.xaml） */
-const PCL_LOGO_PATH =
-  'M26,29 v-25 h6 a7,7 180 0 1 0,14 h-6 M62.5,6.5 a10,11.5 180 1 0 0,18 M71,2.5 v24.5 h13.5';
+/* 右上角图标路径沿用 PCL 的关闭/最小化矢量；标题栏只显示「纸上生花 · 关于」纯文字，
+   不显示 PCL 字样/logo，也不加任何装饰图案。弹窗正文同样为纯文字。 */
 const PCL_CLOSE_PATH = 'M2,0 L0,2 8,10 0,18 2,20 10,12 18,20 20,18 12,10 20,2 18,0 10,8 2,0Z';
 const PCL_MIN_PATH = 'M0,0 h15 v2 h-15 v-2 Z';
 
-const LINE_ICONS = ['sparkle', 'download', 'grid', 'info', 'heart'];
 const AUTO_DELAY_MS = 600;
 
 function readSeen() {
@@ -47,7 +45,6 @@ export function initWelcome(ctx) {
   let autoDone = false;
   let closeTimer = null;
 
-  const icon = (name, size) => (ctx && typeof ctx.icon === 'function' ? ctx.icon(name, size || 16) : '');
   const esc = (text) => (ctx && typeof ctx.esc === 'function' ? ctx.esc(text) : String(text == null ? '' : text));
   const sfx = (name) => {
     try {
@@ -73,7 +70,6 @@ export function initWelcome(ctx) {
     const lines = ABOUT_LINES.map(
       (line, i) => `
       <li class="pcl-li">
-        <span class="pcl-avatar" aria-hidden="true">${icon(LINE_ICONS[i] || 'info', 16)}</span>
         <p class="pcl-li__text" data-about-line="${i}">${esc(line)}</p>
       </li>`,
     ).join('');
@@ -82,9 +78,6 @@ export function initWelcome(ctx) {
         <div class="pcl-frame" data-pcl-frame>
           <header class="pcl-titlebar" data-pcl-titlebar>
             <div class="pcl-titlebar__left">
-              <svg class="pcl-logo" viewBox="0 0 84.5 29" width="39" height="17" aria-hidden="true" focusable="false">
-                <path d="${PCL_LOGO_PATH}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
               <span class="pcl-titlebar__title" id="pcl-title" data-dev-title>纸上生花</span>
               <span class="pcl-titlebar__sub">关于</span>
             </div>
@@ -111,12 +104,8 @@ export function initWelcome(ctx) {
         </div>
       </div>
       <button type="button" class="pcl-minibar" data-pcl-minibar hidden aria-label="展开「关于」窗口" title="展开「关于」窗口">
-        <svg class="pcl-logo" viewBox="0 0 84.5 29" width="30" height="13" aria-hidden="true" focusable="false">
-          <path d="${PCL_LOGO_PATH}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
         <span class="pcl-minibar__title">纸上生花</span>
         <span class="pcl-minibar__sub">关于</span>
-        <span class="pcl-minibar__restore" aria-hidden="true">${icon('arrowRight', 12)}</span>
       </button>`;
   }
 

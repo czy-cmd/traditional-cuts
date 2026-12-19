@@ -110,12 +110,6 @@ html.pcl-scroll-lock body {
   pointer-events: none;
 }
 
-.pcl-logo {
-  flex: none;
-  display: block;
-  color: #fff;
-}
-
 .pcl-titlebar__title {
   color: #fff;
   font-family: var(--font-serif);
@@ -217,7 +211,7 @@ html.pcl-scroll-lock body {
   line-height: 1.4;
 }
 
-/* PCL PageOtherAbout：卡片内 21,40,21,16 的内容边距 + 40px 头像列 + 42px 行 */
+/* 关于内容纯文字行（无头像/装饰图案）：PCL 的 42px 行高与分隔线布局 */
 .pcl-list {
   list-style: none;
   margin: 7px 21px 10px;
@@ -225,33 +219,13 @@ html.pcl-scroll-lock body {
 }
 
 .pcl-li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   min-height: 42px;
-  padding: 7px 0;
+  padding: 10px 2px;
   border-bottom: 1px solid rgba(139, 90, 43, 0.09);
 }
 
 .pcl-li:last-child {
   border-bottom: 0;
-}
-
-.pcl-avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(140deg, #c94a38, #a52f23 62%, #8a2218);
-  color: #fff6e8;
-  box-shadow: 0 2px 6px rgba(138, 34, 24, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.pcl-li:nth-child(even) .pcl-avatar {
-  background: linear-gradient(140deg, #b07a42, #8b5a2b 62%, #6f4620);
-  box-shadow: 0 2px 6px rgba(111, 70, 32, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .pcl-avatar svg {

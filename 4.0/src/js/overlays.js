@@ -29,8 +29,6 @@ const TABS = [
   { id: 'credits', label: '素材', icon: 'eye' },
 ];
 
-const ABOUT_ICONS = ['sparkle', 'download', 'grid', 'info', 'heart'];
-
 const MOTION_OPTIONS = [
   ['auto', '跟随系统'],
   ['reduce', '减少动效'],
@@ -138,14 +136,12 @@ export function createOverlays(ctx) {
     const lines = ABOUT_LINES.map(
       (line, i) => `
       <li class="ov-aboutline">
-        <span class="ov-aboutline__badge" aria-hidden="true">${ctx.icon(ABOUT_ICONS[i] || 'info', 15)}</span>
         <span class="ov-aboutline__text" data-about-line="${i}">${ctx.esc(line)}</span>
       </li>`,
     ).join('');
     return `
       <div class="ov-about">
         <div class="ov-brandcard">
-          <span class="ov-brandmark ov-brandmark--lg" aria-hidden="true">剪</span>
           <div class="ov-brandcard__text">
             <div class="ov-brandcard__name">纸上生花</div>
             <div class="ov-brandcard__sub">剪纸数字工坊</div>
@@ -159,8 +155,8 @@ export function createOverlays(ctx) {
           </div>
         </section>
         <div class="ov-about__actions">
-          <a class="ov-linkbtn" id="ovGithubLink" data-ov-github href="${ctx.esc(ABOUT_REPO_URL)}" target="_blank" rel="noopener noreferrer">${ctx.icon('arrowRight', 15)}<span>GitHub 仓库</span></a>
-          <button type="button" class="ov-linkbtn" id="ovReplayWelcome">${ctx.icon('redo', 15)}<span>重新播放启动画面</span></button>
+          <a class="ov-linkbtn" id="ovGithubLink" data-ov-github href="${ctx.esc(ABOUT_REPO_URL)}" target="_blank" rel="noopener noreferrer"><span>GitHub 仓库</span></a>
+          <button type="button" class="ov-linkbtn" id="ovReplayWelcome"><span>重新播放启动画面</span></button>
         </div>
       </div>`;
   }

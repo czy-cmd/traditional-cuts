@@ -2392,12 +2392,6 @@ html.pcl-scroll-lock body {
   pointer-events: none;
 }
 
-.pcl-logo {
-  flex: none;
-  display: block;
-  color: #fff;
-}
-
 .pcl-titlebar__title {
   color: #fff;
   font-family: var(--font-serif);
@@ -2499,7 +2493,7 @@ html.pcl-scroll-lock body {
   line-height: 1.4;
 }
 
-/* PCL PageOtherAbout：卡片内 21,40,21,16 的内容边距 + 40px 头像列 + 42px 行 */
+/* 关于内容纯文字行（无头像/装饰图案）：PCL 的 42px 行高与分隔线布局 */
 .pcl-list {
   list-style: none;
   margin: 7px 21px 10px;
@@ -2507,33 +2501,13 @@ html.pcl-scroll-lock body {
 }
 
 .pcl-li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   min-height: 42px;
-  padding: 7px 0;
+  padding: 10px 2px;
   border-bottom: 1px solid rgba(139, 90, 43, 0.09);
 }
 
 .pcl-li:last-child {
   border-bottom: 0;
-}
-
-.pcl-avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(140deg, #c94a38, #a52f23 62%, #8a2218);
-  color: #fff6e8;
-  box-shadow: 0 2px 6px rgba(138, 34, 24, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.pcl-li:nth-child(even) .pcl-avatar {
-  background: linear-gradient(140deg, #b07a42, #8b5a2b 62%, #6f4620);
-  box-shadow: 0 2px 6px rgba(111, 70, 32, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .pcl-avatar svg {
@@ -16916,7 +16890,6 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     { id: "about", label: "关于", icon: "info" },
     { id: "credits", label: "素材", icon: "eye" }
   ];
-  var ABOUT_ICONS = ["sparkle", "download", "grid", "info", "heart"];
   var MOTION_OPTIONS = [
     ["auto", "跟随系统"],
     ["reduce", "减少动效"],
@@ -17011,14 +16984,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       const lines = ABOUT_LINES.map(
         (line, i) => `
       <li class="ov-aboutline">
-        <span class="ov-aboutline__badge" aria-hidden="true">${ctx.icon(ABOUT_ICONS[i] || "info", 15)}</span>
         <span class="ov-aboutline__text" data-about-line="${i}">${ctx.esc(line)}</span>
       </li>`
       ).join("");
       return `
       <div class="ov-about">
         <div class="ov-brandcard">
-          <span class="ov-brandmark ov-brandmark--lg" aria-hidden="true">剪</span>
           <div class="ov-brandcard__text">
             <div class="ov-brandcard__name">纸上生花</div>
             <div class="ov-brandcard__sub">剪纸数字工坊</div>
@@ -17032,8 +17003,8 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           </div>
         </section>
         <div class="ov-about__actions">
-          <a class="ov-linkbtn" id="ovGithubLink" data-ov-github href="${ctx.esc(ABOUT_REPO_URL)}" target="_blank" rel="noopener noreferrer">${ctx.icon("arrowRight", 15)}<span>GitHub 仓库</span></a>
-          <button type="button" class="ov-linkbtn" id="ovReplayWelcome">${ctx.icon("redo", 15)}<span>重新播放启动画面</span></button>
+          <a class="ov-linkbtn" id="ovGithubLink" data-ov-github href="${ctx.esc(ABOUT_REPO_URL)}" target="_blank" rel="noopener noreferrer"><span>GitHub 仓库</span></a>
+          <button type="button" class="ov-linkbtn" id="ovReplayWelcome"><span>重新播放启动画面</span></button>
         </div>
       </div>`;
     }
@@ -24233,10 +24204,8 @@ ${options.message}`));
   }
 
   // src/js/welcome.js
-  var PCL_LOGO_PATH = "M26,29 v-25 h6 a7,7 180 0 1 0,14 h-6 M62.5,6.5 a10,11.5 180 1 0 0,18 M71,2.5 v24.5 h13.5";
   var PCL_CLOSE_PATH = "M2,0 L0,2 8,10 0,18 2,20 10,12 18,20 20,18 12,10 20,2 18,0 10,8 2,0Z";
   var PCL_MIN_PATH = "M0,0 h15 v2 h-15 v-2 Z";
-  var LINE_ICONS = ["sparkle", "download", "grid", "info", "heart"];
   var AUTO_DELAY_MS = 600;
   function readSeen() {
     try {
@@ -24262,7 +24231,6 @@ ${options.message}`));
     let autoScheduled = false;
     let autoDone = false;
     let closeTimer = null;
-    const icon2 = (name, size) => ctx && typeof ctx.icon === "function" ? ctx.icon(name, size || 16) : "";
     const esc5 = (text) => ctx && typeof ctx.esc === "function" ? ctx.esc(text) : String(text == null ? "" : text);
     const sfx = (name) => {
       try {
@@ -24284,7 +24252,6 @@ ${options.message}`));
       const lines = ABOUT_LINES.map(
         (line, i) => `
       <li class="pcl-li">
-        <span class="pcl-avatar" aria-hidden="true">${icon2(LINE_ICONS[i] || "info", 16)}</span>
         <p class="pcl-li__text" data-about-line="${i}">${esc5(line)}</p>
       </li>`
       ).join("");
@@ -24293,9 +24260,6 @@ ${options.message}`));
         <div class="pcl-frame" data-pcl-frame>
           <header class="pcl-titlebar" data-pcl-titlebar>
             <div class="pcl-titlebar__left">
-              <svg class="pcl-logo" viewBox="0 0 84.5 29" width="39" height="17" aria-hidden="true" focusable="false">
-                <path d="${PCL_LOGO_PATH}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
               <span class="pcl-titlebar__title" id="pcl-title" data-dev-title>纸上生花</span>
               <span class="pcl-titlebar__sub">关于</span>
             </div>
@@ -24322,12 +24286,8 @@ ${options.message}`));
         </div>
       </div>
       <button type="button" class="pcl-minibar" data-pcl-minibar hidden aria-label="展开「关于」窗口" title="展开「关于」窗口">
-        <svg class="pcl-logo" viewBox="0 0 84.5 29" width="30" height="13" aria-hidden="true" focusable="false">
-          <path d="${PCL_LOGO_PATH}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
         <span class="pcl-minibar__title">纸上生花</span>
         <span class="pcl-minibar__sub">关于</span>
-        <span class="pcl-minibar__restore" aria-hidden="true">${icon2("arrowRight", 12)}</span>
       </button>`;
     }
     function windowEl() {
