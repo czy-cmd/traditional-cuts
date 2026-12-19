@@ -302,9 +302,9 @@ export function createHomeModule(ctx, deps = {}) {
             <span>剪纸数字工坊</span>
           </div>
           <div class="home-top__actions">
-            <button type="button" class="home-top__btn" id="homeAboutBtn" aria-label="打开设置">
-              ${ctx.icon('settings', 15)}
-              <span>设置</span>
+            <button type="button" class="home-top__btn" id="homeNoticeBtn" aria-label="打开告示" title="告示">
+              ${ctx.icon('info', 15)}
+              <span>告示</span>
             </button>
           </div>
         </header>
@@ -390,9 +390,21 @@ export function createHomeModule(ctx, deps = {}) {
       if (!card || !root.contains(card)) return;
       runCardAction(card.getAttribute('data-go'));
     });
-    root.querySelector('#homeAboutBtn').addEventListener('click', () => {
+    // 顶部小按钮 = 告示：再次展示「首次打开」的关于告示（欢迎窗）；设置只保留首页卡片一个入口
+    root.querySelector('#homeNoticeBtn').addEventListener('click', () => {
       ctx.playSfx('click');
-      openSettings('general');
+      const showNotice =
+        (window.paperBloom && typeof window.paperBloom.showWelcome === 'function' && window.paperBloom.showWelcome) ||
+        (typeof ctx.showWelcome === 'function' ? ctx.showWelcome : null);
+      if (typeof showNotice === 'function') {
+        try {
+          showNotice();
+          return;
+        } catch (err) {
+          console.warn('[home] 打开告示失败，回退到设置-关于：', err);
+        }
+      }
+      openSettings('about');
     });
     root.querySelector('#homePrev').addEventListener('click', prevBackground);
     root.querySelector('#homeNext').addEventListener('click', nextBackground);

@@ -8,19 +8,71 @@
    ========================================================================== */
 import { ABOUT_LINES, ABOUT_REPO_URL } from './about-content.js';
 
-function freshMain() {
-  return {
-    stage: 0,
-    miniGamesDone: false,
-    miniGamesCompleted: 0,
-    viewedFlowers: [],
-    chosenFlowers: [],
-    trialPlacement: { s1: null, s2: null },
-    madeFlowers: [],
-    mainLoopDone: false,
-    completedAt: null,
-    updatedAt: null,
-  };
+/* ------------------------------ 完全重置 ------------------------------ */
+// 清掉本应用所有本地数据：v1–v4 存档、告示已读标记、开发者模式开关等（只删本应用的 key，不动同源其他页面）
+function clearAllAppStorage() {
+  try {
+    const ls = window.localStorage;
+    const keys = [];
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && (k.startsWith('paperBloom.') || k.startsWith('pb.') || k.toLowerCase().includes('paperbloom'))) keys.push(k);
+    }
+    for (const k of keys) ls.removeItem(k);
+    // 兜底：已知 key 再删一次
+    for (const k of [
+      'paperBloom.state.v4',
+      'paperBloom.state.v3',
+      'paperBloom.state.v2',
+      'paperBloom.state.v1',
+      'paperBloom.welcome.v4',
+      'paperBloom.devtools.enabled',
+    ]) {
+      try {
+        ls.removeItem(k);
+      } catch (err) {
+        /* ignore */
+      }
+    }
+  } catch (err) {
+    /* 隐私模式/存储不可用：忽略 */
+  }
+  try {
+    const ss = window.sessionStorage;
+    const keys = [];
+    for (let i = 0; i < ss.length; i++) {
+      const k = ss.key(i);
+      if (k && (k.startsWith('paperBloom.') || k.startsWith('pb.') || k.toLowerCase().includes('paperbloom'))) keys.push(k);
+    }
+    for (const k of keys) ss.removeItem(k);
+  } catch (err) {
+    /* ignore */
+  }
+}
+
+// 重置后：先尝试关闭当前网页/窗口；浏览器通常只允许脚本关闭由脚本打开的窗口，
+// 关不掉就从开场 Logo（开局logo.html?launch=1）重新走一遍。
+function leaveForFreshStart() {
+  let closed = false;
+  try {
+    window.close();
+    closed = !!window.closed;
+  } catch (err) {
+    closed = false;
+  }
+  if (closed) return;
+  window.setTimeout(() => {
+    try {
+      const base = window.location.href.split('#')[0];
+      window.location.replace(new URL('开局logo.html?launch=1', base).href);
+    } catch (err) {
+      try {
+        window.location.reload();
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  }, 460);
 }
 
 const TABS = [
@@ -278,26 +330,23 @@ export function createOverlays(ctx) {
         ctx.playSfx('click');
         const ok = await ctx.confirm({
           title: '重置全部数据？',
-          message: '学习进度、窗花、房子布置与设置将全部清空，且无法恢复。',
+          message: '学习进度、窗花、房子布置、设置与告示记录将全部清空，且无法恢复。重置后会关闭页面；若浏览器不允许关闭，会重新从开场 Logo 开始。',
           okText: '确认重置',
           cancelText: '取消',
           danger: true,
         });
         if (!ok) return;
-        ctx.update((s) => {
-          s.version = 4;
-          s.settings = { sound: true, motion: 'auto' };
-          s.mainLoop = freshMain();
-          s.ownedFlowers = [];
-          s.houseSlots = ctx.defaultHouseSlots();
-          s.pendingRedo = null;
-          s.hasSeenIntro = false;
-        });
-        ctx.applyMotionClass();
+        // 先关掉开发者模式（避免它在清空后又写回 localStorage），再清空全部本应用存档/标记
+        try {
+          const dt = window.__devtools;
+          if (dt && typeof dt.isEnabled === 'function' && dt.isEnabled() && typeof dt.disable === 'function') dt.disable();
+        } catch (err) {
+          /* ignore */
+        }
+        clearAllAppStorage();
         ctx.playSfx('success');
-        ctx.toast('已重置全部数据', 'success');
-        closeSettings();
-        ctx.go('#/home');
+        ctx.toast('已重置全部数据，正在重新开始…', 'success');
+        leaveForFreshStart();
       });
     }
 
