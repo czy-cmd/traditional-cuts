@@ -17,22 +17,23 @@
       background-image: radial-gradient(circle at 16% 10%, rgba(255,255,255,.85), transparent 42%), radial-gradient(circle at 86% 90%, rgba(196,160,110,.18), transparent 44%), repeating-linear-gradient(0deg, rgba(139,90,43,.024) 0 1px, transparent 1px 4px);
       color: #1a1a1a; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     }
-    .wrap { width: min(940px, 100%); text-align: center; }
+    .wrap { width: min(1040px, 100%); text-align: center; }
     .seal { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto; border-radius: 14px; background: #c0392b; color: #fff6e8; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.7rem; font-weight: 700; line-height: 1; box-shadow: 0 10px 24px rgba(192,57,43,.26); transform: rotate(-4deg); }
     h1 { margin: 20px 0 10px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: clamp(2.5rem, 7vw, 4.1rem); font-weight: 900; letter-spacing: .18em; text-indent: .18em; line-height: 1.1; }
     .sub { margin: 0 0 34px; color: #6a5a4a; font-size: .92rem; letter-spacing: .16em; }
-    .versions { display: grid; grid-template-columns: 1.15fr 1fr .9fr; gap: 16px; text-align: left; align-items: stretch; }
-    .card { position: relative; display: flex; flex-direction: column; padding: 24px 22px 22px; border: 1px solid rgba(139,90,43,.22); border-radius: 18px; background: rgba(255,255,255,.62); color: inherit; text-decoration: none; box-shadow: 0 8px 26px rgba(26,20,14,.08); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .versions { display: grid; grid-template-columns: 1.18fr 1fr .88fr .82fr; gap: 14px; text-align: left; align-items: stretch; }
+    .card { position: relative; display: flex; flex-direction: column; padding: 22px 18px 20px; border: 1px solid rgba(139,90,43,.22); border-radius: 18px; background: rgba(255,255,255,.62); color: inherit; text-decoration: none; box-shadow: 0 8px 26px rgba(26,20,14,.08); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
     .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: #c0392b; box-shadow: 0 14px 34px rgba(26,20,14,.14); }
     .card.main { border-color: rgba(192,57,43,.34); background: linear-gradient(135deg, #fffaf2, #f5e9d7); }
-    .card.main::after { content: "最新版"; position: absolute; top: 18px; right: 18px; padding: 3px 10px; border-radius: 999px; background: #c0392b; color: #fff; font-size: .68rem; letter-spacing: .08em; }
-    .ver { color: #8b5a2b; font-size: .7rem; font-weight: 600; letter-spacing: .2em; }
-    .card h2 { margin: 9px 0 8px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.5rem; font-weight: 700; letter-spacing: .06em; }
-    .card p { margin: 0 0 20px; color: #6a5a4a; font-size: .86rem; line-height: 1.85; flex: 1; }
-    .go { display: inline-flex; align-items: center; gap: 6px; color: #c0392b; font-size: .88rem; font-weight: 600; letter-spacing: .05em; }
+    .card.main::after { content: "最新版"; position: absolute; top: 16px; right: 16px; padding: 3px 9px; border-radius: 999px; background: #c0392b; color: #fff; font-size: .66rem; letter-spacing: .06em; }
+    .ver { color: #8b5a2b; font-size: .68rem; font-weight: 600; letter-spacing: .18em; }
+    .card h2 { margin: 8px 0 8px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.4rem; font-weight: 700; letter-spacing: .04em; }
+    .card p { margin: 0 0 18px; color: #6a5a4a; font-size: .8rem; line-height: 1.82; flex: 1; }
+    .go { display: inline-flex; align-items: center; gap: 6px; color: #c0392b; font-size: .84rem; font-weight: 600; letter-spacing: .04em; }
     .foot { margin: 28px 0 0; color: #6a5a4a; font-size: .78rem; line-height: 1.9; }
     .foot a { color: #8b5a2b; }
-    @media (max-width: 820px) { body { align-items: flex-start; padding-top: 44px; } .versions { grid-template-columns: 1fr; } .card { padding: 22px 20px; } h1 { font-size: clamp(2.2rem, 12vw, 3.2rem); } }
+    @media (max-width: 920px) { .versions { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 620px) { body { align-items: flex-start; padding-top: 44px; } .versions { grid-template-columns: 1fr; } .card { padding: 22px 20px; } h1 { font-size: clamp(2.2rem, 12vw, 3.2rem); } }
   </style>
 </head>
 <body>
@@ -41,16 +42,22 @@
     <h1>纸上生花</h1>
     <p class="sub">剪纸数字工坊 · 选择版本进入</p>
     <div class="versions">
-      <a class="card main" href="3.0/">
+      <a class="card main" href="4.0/">
+        <div class="ver">VERSION 4.0</div>
+        <h2>4.0 新版</h2>
+        <p>设置界面重做为现代设置；首次启动弹出 PCL 风格「关于」窗口；连续点击标题 8 次开启开发者模式与实时调试面板；身临其境支持跳跃与全院漫游。</p>
+        <span class="go">进入 4.0 →</span>
+      </a>
+      <a class="card" href="3.0/">
         <div class="ver">VERSION 3.0</div>
-        <h2>3.0 新版</h2>
-        <p>开场加入「熟悉项目」三步小游戏；我的房子新增「身临其境」第一人称漫游与任意位置新建窗位；视角栏移至下方，界面文案回归简洁规范，仅学习流程保留口语化。</p>
+        <h2>3.0 版</h2>
+        <p>熟悉项目三步小游戏、身临其境、任意位置新建窗位、视角栏移至下方。原样保留。</p>
         <span class="go">进入 3.0 →</span>
       </a>
       <a class="card" href="2.0/">
         <div class="ver">VERSION 2.0</div>
         <h2>2.0 版</h2>
-        <p>五关小游戏、五屏讲解与无人物老宅背景；开场真实预加载与 3D 渐进加载。原样保留。</p>
+        <p>五关小游戏、五屏讲解、无人物老宅背景与 3D 渐进加载。原样保留。</p>
         <span class="go">进入 2.0 →</span>
       </a>
       <a class="card" href="1.0/">
@@ -60,7 +67,7 @@
         <span class="go">进入 1.0 →</span>
       </a>
     </div>
-    <p class="foot">三个版本均保留 · <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a></p>
+    <p class="foot">四个版本均保留 · <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a></p>
   </main>
 </body>
 </html>
