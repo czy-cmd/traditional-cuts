@@ -19,11 +19,11 @@
 依赖：Python 3.11 + PyInstaller、[Inno Setup 6](https://jrsoftware.org/isinfo.php)（`ISCC.exe`）。
 
 ```powershell
-# 1. 准备安装负载
-mkdir build\app\html
-copy ..\html\* build\app\html\
-copy ..\README.md build\app\README.md
-copy 使用说明.txt build\
+# 1. 准备安装负载（目录与 setup.iss 的 Source 对应：app\html、app\README.md、dist\PaperBloom.exe）
+mkdir app\html
+copy ..\html\* app\html\
+copy ..\README.md app\README.md
+copy 使用说明.txt .
 
 # 2. 打包启动器（约 7MB）
 pyinstaller --noconfirm --clean --onefile --windowed --name PaperBloom --icon paperbloom.ico --distpath dist --workpath build_py --specpath . launcher.py
@@ -33,4 +33,4 @@ pyinstaller --noconfirm --clean --onefile --windowed --name PaperBloom --icon pa
 # 产物：output\PaperBloom-4.0-Setup.exe
 ```
 
-> 说明：`setup.iss` 的 `Source` 路径以脚本所在目录为基准，按上面目录布局即可；`ChineseSimplified.isl` 已随源保存，无需联网。安装程序未做代码签名，首次运行可能触发 SmartScreen 提示。
+> 说明：`setup.iss` 的 `Source` 路径以脚本所在目录为基准，按上面目录布局即可；`ChineseSimplified.isl` 已随源保存，无需联网。构建中间目录（`app/`、`dist/`、`build_py/`、`output/`、`__pycache__/`）不随仓库保存，构建完可删除。安装程序未做代码签名，首次运行可能触发 SmartScreen 提示。
