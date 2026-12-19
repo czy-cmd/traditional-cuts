@@ -30,6 +30,9 @@
     .card h2 { margin: 8px 0 8px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.4rem; font-weight: 700; letter-spacing: .04em; }
     .card p { margin: 0 0 18px; color: #6a5a4a; font-size: .8rem; line-height: 1.82; flex: 1; }
     .go { display: inline-flex; align-items: center; gap: 6px; color: #c0392b; font-size: .84rem; font-weight: 600; letter-spacing: .04em; }
+    .go--primary { padding: 7px 14px; border-radius: 999px; background: linear-gradient(180deg, #d04535, #b32f23); color: #fff; box-shadow: 0 6px 14px rgba(192,57,43,.28); }
+    .go--primary:hover { filter: brightness(1.06); }
+    .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; }
     .foot { margin: 28px 0 0; color: #6a5a4a; font-size: .78rem; line-height: 1.9; }
     .foot a { color: #8b5a2b; }
     @media (max-width: 920px) { .versions { grid-template-columns: 1fr 1fr; } }
@@ -42,12 +45,15 @@
     <h1>纸上生花</h1>
     <p class="sub">剪纸数字工坊 · 选择版本进入</p>
     <div class="versions">
-      <a class="card main" href="4.0/">
+      <div class="card main">
         <div class="ver">VERSION 4.0</div>
         <h2>4.0 新版</h2>
-        <p>设置界面重做为现代设置；首次启动弹出纯文字「关于」欢迎窗；连续点击标题 8 次开启开发者模式与实时调试面板；身临其境支持跳跃与全院漫游。</p>
-        <span class="go">进入 4.0 →</span>
-      </a>
+        <p>设置界面重做为现代设置；首次启动弹出纯文字「关于」欢迎窗；连点标题 8 次开启开发者模式与实时调试面板；身临其境支持跳跃与全院漫游。提供 Windows 安装程序，装到本地离线运行；也可以直接在线预览。</p>
+        <div class="card-actions">
+          <a class="go go--primary" href="4.0/download/PaperBloom-4.0-Setup.exe" download="PaperBloom-4.0-Setup.exe">下载安装程序</a>
+          <a class="go" href="4.0/html/index.html">在线预览 →</a>
+        </div>
+      </div>
       <a class="card" href="3.0/">
         <div class="ver">VERSION 3.0</div>
         <h2>3.0 版</h2>

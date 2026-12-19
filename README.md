@@ -7,7 +7,7 @@
 
 | 版本 | 地址 | 说明 |
 |---|---|---|
-| **4.0 新版（推荐）** | <https://czy-cmd.github.io/traditional-cuts/4.0/> | 现代设置界面 + 关于；首次启动纯文字「关于」欢迎窗；连点标题 8 次开启开发者模式与实时调试面板；身临其境支持跳跃/全院漫游 |
+| **4.0 新版（推荐）** | 入口：<https://czy-cmd.github.io/traditional-cuts/4.0/>（**下载安装程序** / 在线预览）<br>直接在线预览：<https://czy-cmd.github.io/traditional-cuts/4.0/html/index.html> | Windows 安装程序可装到本地离线运行；现代设置 + 关于；首次启动纯文字「关于」欢迎窗；连点标题 8 次开启开发者模式与实时调试面板；身临其境支持跳跃/全院漫游 |
 | **3.0 版（保留）** | <https://czy-cmd.github.io/traditional-cuts/3.0/> | 熟悉项目三步小游戏、身临其境、任意位置新建窗位、下方视角栏 |
 | **2.0 版（保留）** | <https://czy-cmd.github.io/traditional-cuts/2.0/> | 五关小游戏、五屏讲解、无人物老宅背景、真实预加载与 3D 渐进加载 |
 | **1.0 初版（保留）** | <https://czy-cmd.github.io/traditional-cuts/1.0/> | 最早发布的版本 |
@@ -17,6 +17,7 @@
 
 ## 4.0 改了什么
 
+- **4.0 GitHub 版入口：下载安装程序 + 在线预览**：根选择页与 `/4.0/` 的 4.0 入口主按钮为「下载安装程序（Windows）」（`4.0/download/PaperBloom-4.0-Setup.exe`，约 12.5MB），下载后双击安装到本机（默认 `%LOCALAPPDATA%\Programs\PaperBloom`，无需管理员权限），自动创建桌面/开始菜单快捷方式与卸载入口；安装后离线运行，不访问网络。也可以点「在线预览」直接打开 `4.0/html/index.html` 在线版本。安装包内含启动器（Edge/Chrome 应用窗口打开本地页面，找不到时回退默认浏览器）、本地页面与使用说明；构建源在 `4.0/installer/`。
 - **设置界面重做**：改成现代应用式的设置弹层（左侧导航 / 移动端顶部标签）：通用（音效、动效、重置数据）、关于、素材。去掉解释性长句，只留必要标签与状态；保留全部原有设置行为。
 - **新增「关于」**：设置页与首次启动窗口共用同一份关于内容（程序渲染、本地文件处理、Agents、制作成本、制作人）。
 - **首次启动「关于」欢迎窗**：窗口布局与开/关动效参考 `D:\pcl\pcl源码` 的 PCL 窗口（配色换成纸红/暖金）；**标题栏与正文均为纯文字**——只显示「纸上生花 · 关于」和 5 行关于内容，不显示 PCL 字样/logo，也不加印章、头像或装饰图案；保留最小化/关闭圆按钮与文字按钮（进入 / GitHub 仓库）；支持拖动标题栏、最小化到小标题栏、关闭、Esc；**每台浏览器首次打开自动弹出一次**（`localStorage['paperBloom.welcome.v4']`）；可在设置 → 关于里「重新播放启动画面」。
@@ -35,11 +36,11 @@
 ├─ 1.0/ 2.0/ 3.0/ 4.0/   ← 各版本完整快照（入口 /<版本>/）
 ```
 
-`4.0/` 内含 `index.html`、`启动.cmd`、`html/`、`src/`、`screenshots/`、`README.md`（详细说明）。
+`4.0/` 内含 `index.html`（下载 / 在线预览入口）、`download/PaperBloom-4.0-Setup.exe`（Windows 安装程序）、`installer/`（安装器构建源）、`启动.cmd`、`html/`、`src/`、`screenshots/`、`README.md`（详细说明）。
 
 ## 本地打开
 
-- **4.0**：进入 `4.0/`，双击 `启动.cmd`；或直接打开 `4.0/html/纸上生花.html`；`4.0/html/index.html` 等效于 `启动.cmd`。
+- **4.0（推荐）**：打开 <https://czy-cmd.github.io/traditional-cuts/4.0/> 点「下载安装程序」，或下载仓库中的 `4.0/download/PaperBloom-4.0-Setup.exe` 安装到本地；也可以在线预览。源码本地运行：进入 `4.0/` 双击 `启动.cmd`，或直接打开 `4.0/html/纸上生花.html`。
 - **旧版本**：进入对应目录双击 `启动.cmd` 或打开 `html/纸上生花.html`。
 - 推荐 Chrome / Edge；全部页面离线可用。重新构建见 [`4.0/README.md`](4.0/README.md)。
 

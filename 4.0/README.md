@@ -3,7 +3,8 @@
 > 信息课作业 · 剪窗花，贴小院。  
 > 一个能学剪纸、挑窗花、自己剪、再把窗花贴进江南雨夜四合院的互动网页。
 
-- **在线体验（4.0 新版，推荐）**：<https://czy-cmd.github.io/traditional-cuts/4.0/>
+- **4.0 下载 / 在线预览**：<https://czy-cmd.github.io/traditional-cuts/4.0/>（下载 Windows 安装程序，或点「在线预览」）
+- **4.0 直接在线预览**：<https://czy-cmd.github.io/traditional-cuts/4.0/html/index.html>
 - **在线体验（3.0 版，保留）**：<https://czy-cmd.github.io/traditional-cuts/3.0/>
 - **在线体验（2.0 版，保留）**：<https://czy-cmd.github.io/traditional-cuts/2.0/>
 - **在线体验（1.0 初版，保留）**：<https://czy-cmd.github.io/traditional-cuts/1.0/>
@@ -21,6 +22,14 @@
 更多：[身临其境](screenshots/house-immersive.jpg) · [正房视角](screenshots/house-hall.jpg) · [移动端主界面](screenshots/mobile-home.jpg) · [设置](screenshots/settings.jpg) · [关于](screenshots/about.jpg) · [首次启动欢迎窗](screenshots/welcome.jpg) · [开发者调试面板](screenshots/devtools.jpg)
 
 ## 一、启动方式
+
+### GitHub 4.0：下载安装程序 / 在线预览
+
+- 打开 <https://czy-cmd.github.io/traditional-cuts/4.0/>（或根版本选择页的 4.0 卡片），主按钮为 **「下载安装程序（Windows）」**：下载 `PaperBloom-4.0-Setup.exe`（约 12.5MB），双击安装到本机（默认 `%LOCALAPPDATA%\Programs\PaperBloom`，无需管理员权限），自动创建桌面「纸上生花」与开始菜单快捷方式、卸载入口；安装后双击桌面图标即可**离线运行**，不访问网络。
+- 安装包内含：启动器 `PaperBloom.exe`（优先用 Edge / Chrome 应用窗口打开本地页面、无地址栏；找不到时用系统默认浏览器）、本地 `html/` 页面、`README.md`、`使用说明.txt`；安装器构建源见 `installer/`（`launcher.py`、`setup.iss`、`paperbloom.ico`、`ChineseSimplified.isl`）。
+- 不想安装：点「在线预览」直接进入 `4.0/html/index.html`（完整开场）或 `4.0/html/纸上生花.html`（直接到主界面）。
+- 快捷方式「纸上生花」走完整开场（Logo → 熟悉项目 → 加载 → 主界面）；「纸上生花（直接进入主界面）」跳过开场；开始菜单里还有「在线预览（GitHub Pages）」与「使用说明」。
+- 卸载：设置 → 应用，或开始菜单 →「卸载 纸上生花」；卸载不会删除浏览器里已保存的本地进度。
 
 ### 本地双击 `启动.cmd`（Windows）
 
@@ -60,6 +69,7 @@
    - 口径说明（浏览器读不到系统级 CPU/GPU 占用，面板内也有标注）：CPU = 主线程负载估算（事件循环滞后 + 帧忙时占比）；GPU = 渲染帧预算估算（帧间隔/帧耗时相对 16.67ms）；内存 = JS 堆占用率（已用堆 / 已分配堆，`usedJSHeapSize / totalJSHeapSize`；堆上限与 used/limit 作为明细，无 `performance.memory` 时尝试 UA 内存或显示 `--`）。真实随页面负载变化：空闲较低，3D 房子/重渲染时升高。
 5. **我的房子增强**（来自本次修改版）：身临其境升级为全院 3D 碰撞与跳跃——院内/回廊/月洞门/正房书房客厅/东厢茶室/汀步均可走，`Space` 跳跃与重力、Shift 加速、拖拽环顾、双击进入指针锁定、`Esc`/右下角退出；窗外/墙后不可穿出；重置/退出恢复。3.0 的新建窗位、删除窗位、渐进加载等保留。
 6. **版本**：开场 `version 4.0`；应用 `v4.0.0`；存档 key `paperBloom.state.v4`（兼容 v3→v2→v1）；1.0 / 2.0 / 3.0 原样保留，新增 `4.0/`。
+7. **4.0 GitHub 入口**：根选择页与 `4.0/` 的 4.0 主按钮改为「下载安装程序（Windows）」，同时保留「在线预览」；`4.0/index.html` 为下载/预览引导页，`4.0/download/PaperBloom-4.0-Setup.exe` 为安装程序（Inno Setup 6 打包，中文安装向导），`4.0/installer/` 为构建源。
 
 ## 三、功能一览
 
@@ -123,6 +133,8 @@
 │  └─ 剪纸工坊.html           ← 早期原型
 ├─ markdown/                  ← 设计文档（保留设计过程）
 ├─ screenshots/               ← 4.0 预览截图
+├─ download/PaperBloom-4.0-Setup.exe  ← Windows 安装程序（Inno Setup 6；本地版）
+├─ installer/                 ← 安装器构建源（launcher.py / setup.iss / 图标 / 中文语言 / 使用说明）
 └─ src/
    ├─ index.html / build.mjs / build-house3d.mjs
    ├─ js/  core/app/home/overlays/welcome/about-content/devtools/learn/cut/panel/house/data
@@ -153,6 +165,7 @@ npm run build        # 生成 html/纸上生花.html（读取 manifest、内联�
 - [x] 3.0 功能不回归：熟悉项目三步、加载→home、五关/五屏/4 枚门槛、裁剪/面板、新建/删除窗位、身临其境（含跳跃/指针锁定/碰撞）、渐进加载、移动端 390、file:// 离线。
 - [x] 4.0 版本：`version 4.0`、`v4.0.0`、state.v4 迁移；GitHub 新增 `4.0/`，1.0/2.0/3.0 原样保留；根选择页 4 个版本。
 - [x] 线上 `/4.0/` 入口、开场页、关键文件与哈希校验通过（大页面整包受网络限制时用 tree blob + HEAD/Range 核对）。
+- [x] GitHub 4.0 入口提供「下载安装程序」按钮（下载 `PaperBloom-4.0-Setup.exe`）与「在线预览」；安装器静默安装/启动器/快捷方式/卸载均实测通过，安装后离线运行。
 
 ## 七、已知限制与说明
 
@@ -164,6 +177,7 @@ npm run build        # 生成 html/纸上生花.html（读取 manifest、内联�
 6. **背景题材折中**：沿用 2.0—3.0 的无人物老宅门/老窗 + 春联/灯笼 + 木格窗剪纸方案；bg2 年画/ bg5 剪纸中间含传统人物纹样（非真人）；CC BY-SA 7 张署名保留。
 7. **3D 性能取舍**：室内点光阴影关闭；个别显卡有 GL `Feedback loop`/`GPU stall` 性能 warning（无 error）。
 8. **线上验证**：发布环境对 Pages 大文件整包下载不稳定；本地 HTTP 与 `file://` 完整链路及线上小页面/哈希/树校验见交付日志。
+9. **安装程序说明**：安装器为 Inno Setup 6 打包的本地版（`PaperBloom-4.0-Setup.exe`，约 12.5MB），安装到当前用户目录，无需管理员权限；启动器用 Edge/Chrome 应用窗口打开本地文件（无地址栏），未安装这两者时回退系统默认浏览器；首次启动仍需点开欢迎窗（本地浏览器存储独立于在线版）；未做代码签名，首次运行可能触发 Windows SmartScreen 提示（选择「更多信息 → 仍要运行」即可）。
 
 ## 八、GitHub 仓库结构（1.0 / 2.0 / 3.0 / 4.0 共存）
 
@@ -178,4 +192,5 @@ npm run build        # 生成 html/纸上生花.html（读取 manifest、内联�
 ```
 
 - 四个版本都在同一个 GitHub Pages 站点下，由 `main` 分支根目录发布；旧版本内容原样保留；4.0 在 `4.0/` 下。
+- 4.0 目录额外包含 `download/PaperBloom-4.0-Setup.exe`（安装程序）与 `installer/`（构建源）；`/4.0/` 是下载/预览入口，在线预览为 `/4.0/html/index.html`。
 - 发布时保留 CC BY-SA 7 张照片的署名与来源；代码许可可自行决定，第三方素材遵循各自授权。
