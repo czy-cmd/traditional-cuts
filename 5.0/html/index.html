@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f7f3ea" />
+  <title>纸上生花 · 开始</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      background-color: #f7f3ea;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.8), transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(196, 160, 110, 0.16), transparent 42%),
+        repeating-linear-gradient(0deg, rgba(139, 90, 43, 0.025) 0 1px, transparent 1px 4px);
+      color: #1a1a1a;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      overflow: hidden;
+    }
+    .launch { text-align: center; padding: 24px; animation: launch-in 0.45s ease both; }
+    .launch__seal {
+      display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 20px;
+      border-radius: 15px; background: #c0392b; color: #fff6e8;
+      font-size: 1.85rem; font-weight: 700; line-height: 1;
+      box-shadow: 0 12px 28px rgba(192, 57, 43, 0.28);
+      transform: rotate(-4deg);
+    }
+    .launch__title { margin: 0; font-size: clamp(2.1rem, 7vw, 3rem); font-weight: 900; letter-spacing: 0.2em; text-indent: 0.2em; }
+    .launch__hint { margin: 16px 0 0; color: #6a5a4a; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 0.86rem; letter-spacing: 0.14em; }
+    .launch__link { display: inline-block; margin-top: 20px; color: #8b5a2b; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 0.82rem; }
+    @keyframes launch-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .launch { animation: none; } }
+  </style>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=开局logo.html?launch=1" />
+  </noscript>
+</head>
+<body>
+  <div class="launch" aria-label="纸上生花，正在开始">
+    <div class="launch__seal" aria-hidden="true">剪</div>
+    <h1 class="launch__title">纸上生花</h1>
+    <p class="launch__hint">正在进入…</p>
+    <a class="launch__link" href="开局logo.html?launch=1">如果未自动跳转，请点击这里</a>
+  </div>
+  <script>
+    // 启动顺序：开场 Logo 与剪纸小游戏 → 纸上生花主循环。
+    window.location.replace('开局logo.html?launch=1');
+  </script>
+</body>
+</html>

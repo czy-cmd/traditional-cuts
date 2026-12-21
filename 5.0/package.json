@@ -1,0 +1,15 @@
+{
+  "name": "paper-bloom",
+  "version": "2.0.0",
+  "private": true,
+  "description": "纸上生花 · 剪纸数字工坊（v2.0）：单文件剪纸互动网页 + 渐进加载的 3D 江南雨夜四合院",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:3d": "node src/build-house3d.mjs",
+    "build:all": "node src/build-house3d.mjs && node src/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.175.0"
+  }
+}
