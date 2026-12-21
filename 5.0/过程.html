@@ -562,7 +562,7 @@
               <li><b>界面精简</b>：全站去掉副标题与补充说明，只留标题、按钮与必要标签；首页、设置、告示、学习、裁剪、工坊、我的房子同步；</li>
               <li><b>版本</b>：<code>APP_VERSION = 5.0.0</code>、<code>version 5.0</code>、存档 <code>paperBloom.state.v5</code>（读取兼容 v4 → v3 → v2 → v1）；大部分位置只写大版本号 5.0（如侧栏 <code>v5.0</code>），只在设置 → 关于里显示小版本号 <code>5.12.6</code>；告示已读升级为 <code>paperBloom.welcome.v5</code>（4.0 → 5.0 首次打开会再弹一次告示），开发者模式 key 仍为 <code>paperBloom.devtools.enabled</code>；</li>
               <li><b>没有框架</b>：仍手写 HTML / CSS / 原生 JS + Three.js + WebGL；未引入 React / Vue 等任何前端框架，无后端、无外部字体 / 图片 / 音频依赖；雨声与窗花 SVG 都由本地代码生成；4.0 全部功能保留；</li>
-              <li><b>发布与安装包</b>：5.0 已发布 GitHub Pages（新增 <code>5.0/</code>，根选择页 5.0 为主卡片，<code>5.0/index.html</code> 即当前 5.0 首页）；重打并发布 <code>PaperBloom-5.0-Setup.exe</code>（完整 5.0 本地网页）；4.0 及更早版本与 4.0 安装包原样保留；H 盘未挂载，暂未同步。</li>
+              <li><b>发布与安装包</b>：5.0 已发布 GitHub Pages（新增 <code>5.0/</code>，根选择页 5.0 为主卡片，<code>5.0/index.html</code> 即当前 5.0 首页）；重打并发布 <code>PaperBloom-5.0-Setup.exe</code>（完整 5.0 本地网页）；4.0 及更早版本与 4.0 安装包原样保留；同日已同步到 H 盘 <code>H:\信息课作业</code>（153 文件逐文件 SHA-256 一致，替换原文件夹）。</li>
             </ul>
             <div class="tl-card__foot"><b>这一版解决的是“再往前走一步”</b>：不靠新框架，用原生代码把“做窗花”和“雨声”补上，把过程留下；并已发布 GitHub、重打 5.0 安装包。</div>
           </article>
@@ -712,7 +712,7 @@
               <li><b>5.0 构建</b>：CSS 顺序在 4.0 基础上加入 <code>workshop</code>、<code>ambient</code>（<code>base, home, overlays, welcome, learn, cut, panel, house, devtools, workshop, ambient</code>，以最终 <code>build.mjs</code> 为准）；根 <code>index.html</code> 改为 5.0 首页（下载安装程序 / 在线预览 / 制作过程）；</li>
               <li><b>线上</b>：GitHub Pages 根目录保留 1.0–5.0 五个版本，根选择页 5.0 为主卡片；<code>5.0/</code> 内含当前 <code>index.html</code>（5.0 首页）、<code>过程.html</code>、<code>html/</code>、<code>screenshots/</code>、<code>download/PaperBloom-5.0-Setup.exe</code>、<code>installer/</code>、<code>src/</code>、README 等，入口 <code>/5.0/</code>；</li>
               <li><b>安装包</b>：已重打 <code>PaperBloom-5.0-Setup.exe</code>（Inno Setup 6，完整 5.0 本地网页：5.0 首页、过程页、<code>html/</code> 四页、截图、ico 与说明；桌面快捷方式打开安装目录 <code>index.html</code>）；4.0 安装包保留；</li>
-              <li><b>同步</b>：4.0 已于 2026-12-20 同步到 <code>H://信息课作业</code>（145 文件逐文件哈希一致）；5.0 待 H 盘挂载后再同步。</li>
+              <li><b>同步</b>：4.0 已于 2026-12-20 同步到 <code>H:\信息课作业</code>；5.0 已于 2026-12-21 同步并替换原文件夹（153 文件逐文件哈希一致）。</li>
             </ul>
             <div class="tags"><span class="tag">esbuild 单文件</span><span class="tag">GitHub Pages（5.0）</span><span class="tag">Inno Setup 6（5.0 安装包）</span><span class="tag">MCP 校验</span><span class="tag">5.0 已发布</span></div>
           </div>
@@ -919,7 +919,7 @@
             <div class="qa-num"><b>198</b><span>设置 / 告示 / 移动端 / 减少动效 / 回归 / 离线断言</span></div>
             <div class="qa-num"><b>67 / 67</b><span>开发者模式专项通过</span></div>
             <div class="qa-num"><b>3,041<small>ms</small></b><span>实测开场加载（要求 ≥2,600ms）</span></div>
-            <div class="qa-num"><b>145 / 0</b><span>4.0 H 盘同步文件数 / 哈希不一致数</span></div>
+            <div class="qa-num"><b>153 / 0</b><span>5.0 H 盘同步文件数 / 哈希不一致数</span></div>
             <div class="qa-num"><b>5</b><span>版本：1.0 → 5.0（旧版都保留）</span></div>
             <div class="qa-num"><b>0</b><span>前端框架 · 后端 · 外部字体 / 图片 / 音频</span></div>
           </div>
@@ -1009,7 +1009,7 @@
         <h2>还可以往哪里走</h2>
       </div>
       <div class="next">
-        <article class="next-item card reveal"><b>同步 5.0 到 H 盘</b><span>5.0 已发布 GitHub 并重打安装程序；等 H 盘挂载后再做一份离线同步备份（旧版 4.0 的同步继续保留）。</span><em>待 H 盘挂载</em></article>
+        <article class="next-item card reveal"><b>H 盘镜像更新</b><span>5.0 已同步并替换 <code>H:\信息课作业</code>；之后每次更新沿用「复制 → 逐文件 SHA-256 核对 → 替换」流程保持离线备份一致。</span><em>例行维护</em></article>
         <article class="next-item card reveal"><b>工坊继续加料</b><span>更多纹样与祝福字、更多纸色与折数；自定义下剪点；分享图与拼图；把优秀作品收进图鉴。</span><em>内容扩展</em></article>
         <article class="next-item card reveal"><b>院子里的声音与节日</b><span>檐滴、风、虫鸣等更多本地合成环境声与音量控制；春节 / 元宵 / 中秋换灯笼、对联与雨夜氛围。</span><em>氛围扩展</em></article>
         <article class="next-item card reveal"><b>分享与导出</b><span>把「我的房子」当前布置导出成海报或短视频；窗花 SVG 已有导出，可以再做拼图 / 明信片。</span><em>传播向</em></article>
