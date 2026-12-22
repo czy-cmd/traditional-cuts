@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#f7f3ea" />
 <title>纸上生花 6.0 · 制作过程</title>
-<meta name="description" content="纸上生花 · 剪纸数字工坊 5.0 的制作过程：从 1.0 到 5.0 的迭代时间线、做一张窗花与雨声的实现思路、4.0 三轮返工、踩坑与验证记录。" />
+<meta name="description" content="纸上生花 · 剪纸数字工坊 6.0 的制作过程：从 1.0 到 6.0 的迭代时间线、做一张窗花与雨声的实现思路、4.0 三轮返工与 6.0 存档修复、踩坑与验证记录。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
@@ -374,7 +374,7 @@
       <span class="brand__name">纸上生花</span>
     </span>
   </a>
-  <span class="draft-pill"><i aria-hidden="true"></i>5.0</span>
+  <span class="draft-pill"><i aria-hidden="true"></i>6.0</span>
   <nav class="nav" aria-label="页面目录">
     <a href="#overview">概览</a>
     <a href="#timeline">时间线</a>
@@ -396,15 +396,15 @@
         <div>
           <h1>纸上<em>生花</em></h1>
           <div class="hero__chips">
-            <span class="chip"><b>5</b> 个版本</span>
-            <span class="chip"><b>2026.12.17 – 12.21</b></span>
+            <span class="chip"><b>6</b> 个版本</span>
+            <span class="chip"><b>2026.12.17 – 12.22</b></span>
             <span class="chip">手工 HTML / CSS / JS</span>
             <span class="chip">Three.js + WebGL</span>
             <span class="chip">WebAudio + 内联 SVG</span>
             <span class="chip">无框架 · 纯本地 · 离线可玩</span>
           </div>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="html/纸上生花.html">先打开 5.0 看看 →</a>
+            <a class="btn btn--primary" href="html/纸上生花.html">先打开 6.0 看看 →</a>
             <a class="btn btn--ghost" href="#timeline">看制作过程</a>
             <a class="btn btn--ghost" href="过程.md">3D 过程原文（过程.md）</a>
           </div>
@@ -412,7 +412,7 @@
         <div class="hero-art" aria-label="纸上生花界面截图拼贴">
           <figure class="hero-art__main">
             <img src="screenshots/house-immersive.jpg" alt="我的房子：身临其境站在江南雨夜四合院中" width="1440" height="900" />
-            <figcaption class="hero-art__cap"><span><b>我的房子 · 身临其境</b></span><span>5.0</span></figcaption>
+            <figcaption class="hero-art__cap"><span><b>我的房子 · 身临其境</b></span><span>6.0</span></figcaption>
           </figure>
           <figure class="hero-art__mini hero-art__mini--a">
             <img src="screenshots/home.jpg" alt="主界面：纸上生花" width="1440" height="900" />
@@ -425,9 +425,9 @@
         </div>
       </div>
       <div class="stats card reveal" aria-label="作品数据">
-        <div class="stat"><b>5<small>版</small></b><span>1.0 → 5.0，旧版都保留</span></div>
-        <div class="stat"><b>6.1<small>MB</small></b><span>单文件主页面，离线运行</span></div>
-        <div class="stat"><b>约 170</b><span>项目文件 · 约 35MB（以最终构建为准）</span></div>
+        <div class="stat"><b>6<small>版</small></b><span>1.0 → 6.0，旧版都保留</span></div>
+        <div class="stat"><b>6.2<small>MB</small></b><span>单文件主页面，离线运行</span></div>
+        <div class="stat"><b>166</b><span>项目文件 · 约 42MB（含安装包）</span></div>
         <div class="stat"><b>15</b><span>张真实摄影素材（5 背景 + 10 窗花）</span></div>
         <div class="stat"><b>38</b><span>张离线烘焙 PBR 贴图</span></div>
         <div class="stat"><b>0</b><span>前端框架 · 后端 · 运行期网络请求</span></div>
@@ -480,14 +480,14 @@
         <article class="pillar card reveal">
           <div class="pillar__no">05 / 看</div>
           <h3>制作过程正式并入</h3>
-          <p>「制作过程」放进设置 → 关于（就在 GitHub 仓库按钮旁边），点开就是这一页（新窗口）。时间线从 1.0 写到 5.0，把 4.0 的三轮返工、十来个踩坑、验证方式和工具分工都留在里面——它不再是一份临时审阅稿。</p>
+          <p>「制作过程」放进设置 → 关于（就在 GitHub 仓库按钮旁边），点开就是这一页（新窗口）。时间线从 1.0 写到 6.0，把 4.0 的三轮返工、6.0 的存档修复、十来个踩坑、验证方式和工具分工都留在里面——它不再是一份临时审阅稿。</p>
           <span class="pillar__tag">设置 → 关于 · 过程.html · 新窗口</span>
         </article>
         <article class="pillar card reveal">
           <div class="pillar__no">06 / 玩</div>
           <h3>一些“没必要但想做”的</h3>
           <p>4.0 重做了设置，加了纯文字「告示」、连点标题 8 下的开发者模式与实时调试面板、能拖能最小化的面板、一个约 6MB 的本地网页安装程序，以及“重置全部数据”后的从 Logo 重走。</p>
-          <span class="pillar__tag">告示 · 开发者模式 · 5.0 安装程序</span>
+          <span class="pillar__tag">告示 · 开发者模式 · 6.0 安装程序</span>
         </article>
       </div>
     </div>
@@ -499,7 +499,7 @@
   <section class="section" id="timeline">
     <div class="wrap">
       <div class="sec-head reveal">
-        <h2>四个版本，是怎么长出来的</h2>
+        <h2>六个版本，是怎么长出来的</h2>
       </div>
       <div class="timeline">
         <div class="tl-item reveal">
@@ -954,8 +954,8 @@
             <div class="qa-num"><b>198</b><span>设置 / 告示 / 移动端 / 减少动效 / 回归 / 离线断言</span></div>
             <div class="qa-num"><b>67 / 67</b><span>开发者模式专项通过</span></div>
             <div class="qa-num"><b>3,041<small>ms</small></b><span>实测开场加载（要求 ≥2,600ms）</span></div>
-            <div class="qa-num"><b>153 / 0</b><span>5.0 H 盘同步文件数 / 哈希不一致数</span></div>
-            <div class="qa-num"><b>5</b><span>版本：1.0 → 5.0（旧版都保留）</span></div>
+            <div class="qa-num"><b>166 / 0</b><span>6.0 H 盘同步文件数 / 哈希不一致数</span></div>
+            <div class="qa-num"><b>6</b><span>版本：1.0 → 6.0（旧版都保留）</span></div>
             <div class="qa-num"><b>0</b><span>前端框架 · 后端 · 外部字体 / 图片 / 音频</span></div>
           </div>
           <div class="qa-gallery">
@@ -1022,14 +1022,14 @@
           <li><code>src/js/ambient.js</code><span>5.0 我的房子「雨声」：WebAudio 本地合成、开关、尊重音效、离开停止、沉浸继续；无音频文件、无网络</span></li>
           <li><code>src/styles/ambient.css</code><span>5.0 雨声开关与提示样式</span></li>
           <li><code>screenshots/</code><span>约 13 张预览截图：home（4 卡 + 副标题）、cut-mode（模式选择）、cut（自由剪刀与花样灰显）、workshop、about（含制作过程按钮）、mobile-home、welcome、settings、devtools、gallery、house 等</span></li>
-          <li><code>download/PaperBloom-5.0-Setup.exe</code><span>Windows 本地网页安装程序（5.0，含 5.0 首页、过程页、html 四页、截图、ico 与说明）；同目录保留 4.0 安装包</span></li>
+          <li><code>download/PaperBloom-6.0-Setup.exe</code><span>Windows 本地网页安装程序（6.0，含 6.0 首页、过程页、html 四页、截图、ico 与说明，约 8.3MB）；同目录保留 5.0 / 4.0 安装包</span></li>
           <li><code>installer/</code><span>安装器构建源：<code>setup.iss</code>、<code>paperbloom.ico</code>、中文语言文件、使用说明、README</span></li>
           <li><code>README.md</code><span>完整使用说明（v6.0）：6.0 / 5.0 / 4.0 改动、功能、素材授权、源码结构、验收对照、已知限制</span></li>
           <li><code>过程.md</code><span>3D 四合院专项技术长文：防算崩铁律、38 张贴图、GLSL、阴影/反射预算、踩坑复盘</span></li>
           <li><code>markdown/</code><span>流程与界面设计文档（主游戏流程、主界面）</span></li>
-          <li><code>index.html</code><span>5.0 首页（下载安装程序 / 在线预览 / 制作过程）；本地安装目录（file://）自动隐藏下载按钮；另留旧版本链接</span></li>
+          <li><code>index.html</code><span>6.0 首页（下载安装程序 / 在线预览 / 制作过程）；本地安装目录（file://）自动隐藏下载按钮；另留旧版本链接</span></li>
           <li><code>启动.cmd</code><span>Windows 本地双击启动（打开 <code>html/index.html</code>）</span></li>
-          <li><code>过程.html</code><span>本页：5.0 制作过程页（设置 → 关于 →「制作过程」新窗口打开；图片点击放大）</span></li>
+          <li><code>过程.html</code><span>本页：6.0 制作过程页（设置 → 关于 →「制作过程」新窗口打开；图片点击放大）</span></li>
         </ul>
       </div>
     </div>
@@ -1044,7 +1044,7 @@
         <h2>还可以往哪里走</h2>
       </div>
       <div class="next">
-        <article class="next-item card reveal"><b>H 盘镜像更新</b><span>5.0 已同步并替换 <code>H:\信息课作业</code>；之后每次更新沿用「复制 → 逐文件 SHA-256 核对 → 替换」流程保持离线备份一致。</span><em>例行维护</em></article>
+        <article class="next-item card reveal"><b>H 盘镜像更新</b><span>6.0 已同步并替换 <code>H:\信息课作业</code>（166 文件，0 不一致）；之后每次更新沿用「复制 → 逐文件 SHA-256 核对 → 替换」流程保持离线备份一致。</span><em>例行维护</em></article>
         <article class="next-item card reveal"><b>工坊继续加料</b><span>更多纹样与祝福字、更多纸色与折数；自定义下剪点；分享图与拼图；把优秀作品收进图鉴。</span><em>内容扩展</em></article>
         <article class="next-item card reveal"><b>院子里的声音与节日</b><span>檐滴、风、虫鸣等更多本地合成环境声与音量控制；春节 / 元宵 / 中秋换灯笼、对联与雨夜氛围。</span><em>氛围扩展</em></article>
         <article class="next-item card reveal"><b>分享与导出</b><span>把「我的房子」当前布置导出成海报或短视频；窗花 SVG 已有导出，可以再做拼图 / 明信片。</span><em>传播向</em></article>
@@ -1072,10 +1072,10 @@
       </div>
     </div>
     <div class="footer__links">
-      <span><code>过程.html</code> · 5.0 已发布（2026-12-21）</span>
-      <a href="html/纸上生花.html">打开 5.0 主页面</a>
-      <a href="index.html">5.0 首页</a>
-      <a href="https://czy-cmd.github.io/traditional-cuts/5.0/" target="_blank" rel="noopener noreferrer">线上 5.0（当前已发布）</a>
+      <span><code>过程.html</code> · 6.0 已发布（2026-12-22）</span>
+      <a href="html/纸上生花.html">打开 6.0 主页面</a>
+      <a href="index.html">6.0 首页</a>
+      <a href="https://czy-cmd.github.io/traditional-cuts/6.0/" target="_blank" rel="noopener noreferrer">线上 6.0（当前已发布）</a>
       <a href="过程.md">过程.md（3D 技术过程）</a>
       <a href="README.md">README.md</a>
       <a href="https://github.com/czy-cmd/traditional-cuts" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
