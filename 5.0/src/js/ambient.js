@@ -82,9 +82,20 @@ function isHouseHash() {
 function soundEnabled() {
   try {
     const s = ctxRef && ctxRef.state && ctxRef.state.settings;
+    if (s && s.safeMode) return false;
     return !s || s.sound !== false;
   } catch (err) {
     return true;
+  }
+}
+
+function masterTarget() {
+  try {
+    const s = ctxRef && ctxRef.state && ctxRef.state.settings;
+    const v = s && Number.isFinite(Number(s.volume)) ? Number(s.volume) : 100;
+    return MASTER_GAIN * Math.max(0, Math.min(100, v)) / 100;
+  } catch (err) {
+    return MASTER_GAIN;
   }
 }
 
@@ -186,7 +197,7 @@ function ensureContext() {
         if (!on) return;
         if (ac && ac.state === 'running' && hiddenSuspend) {
           hiddenSuspend = false;
-          if (graph) rampMaster(graph, MASTER_GAIN, 0.35);
+          if (graph) rampMaster(graph, masterTarget(), 0.35);
         }
       });
     } catch (err) {
@@ -404,7 +415,7 @@ async function start(reason) {
     const ok = await tryResume(RESUME_TIMEOUT_MS);
     if (ok) {
       hiddenSuspend = false;
-      rampMaster(graph, MASTER_GAIN, 0.35);
+      rampMaster(graph, masterTarget(), 0.35);
     }
     updateButton();
     return true;
@@ -431,7 +442,7 @@ async function start(reason) {
     }
     on = true;
     hiddenSuspend = false;
-    rampMaster(graph, MASTER_GAIN, FADE_IN_SEC);
+    rampMaster(graph, masterTarget(), FADE_IN_SEC);
     updateButton();
     if (context.state !== 'running') {
       // 自动播放策略拦截：先保持“开”，下次点击/可见性恢复时再 resume
@@ -488,12 +499,21 @@ function stop(reason) {
   if (fromClick) toast('已关闭院子雨声。', 'info');
 }
 
+let rainToggleCount = 0;
 async function toggle(reason) {
   if (on) {
     stop(reason || 'api');
     return false;
   }
-  return start(reason || 'api');
+  const started = await start(reason || 'api');
+  if (started) {
+    rainToggleCount += 1;
+    if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === 'function') {
+      ctxRef.unlockEgg('leisheng');
+      try { if (typeof ctxRef.toast === 'function') ctxRef.toast('夜雨剪春韭，新炊间黄粱。', 'info'); } catch (err) { /* ignore */ }
+    }
+  }
+  return started;
 }
 
 /* ------------------------------ 按钮 / DOM ------------------------------ */
@@ -540,7 +560,7 @@ async function onClick(ev) {
       const ok = await tryResume(RESUME_TIMEOUT_MS);
       if (ok && graph) {
         hiddenSuspend = false;
-        rampMaster(graph, MASTER_GAIN, 0.35);
+        rampMaster(graph, masterTarget(), 0.35);
         updateButton();
       } else {
         stop('click');
@@ -676,7 +696,7 @@ function onVisibility() {
       const ok = await tryResume(RESUME_TIMEOUT_MS);
       if (ok && graph && on) {
         hiddenSuspend = false;
-        rampMaster(graph, MASTER_GAIN, 0.35);
+        rampMaster(graph, masterTarget(), 0.35);
       }
     })();
   }
@@ -748,6 +768,9 @@ function bind() {
         if (!initializedLocal) return;
         // 设置里关掉音效：立即停止正在播放的雨声（不弹 toast，设置面板里已有反馈）
         if (!soundEnabled() && (on || graph || pendingCleanup)) stop('sound-off');
+        else if (graph && on) {
+          try { rampMaster(graph, masterTarget(), 0.15); } catch (err) { /* ignore */ }
+        }
         updateButton();
       });
     }

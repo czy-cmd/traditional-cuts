@@ -300,7 +300,9 @@ export function normalizeMeta(raw) {
     }
   }
   const name = typeof src.name === 'string' ? src.name.slice(0, 24) : '';
-  return { mode, folds, special, font, variant, placed, strokes, name };
+  const mirrorVals = [0, 2, 4, 6, 8];
+  const mirror = mode === 'special' && mirrorVals.includes(Number(src.mirror)) ? Number(src.mirror) : 0;
+  return { mode, folds, special, font, variant, placed, strokes, mirror, name };
 }
 
 function strokePathD(pts) {
@@ -368,6 +370,24 @@ let svgSeq = 0;
  * - 福/喜：外圈留红边，85–90 处开一圈透明细环，字样（福 / 喜 / 囍）镂空；可叠加纹样
  * 注意：输出为严格 XML（可作 data URL / 独立 .svg 打开），全部属性用双引号，文本已转义。
  */
+function mirrorTransforms(n) {
+  if (!n) return [''];
+  const out = [];
+  for (let k = 0; k < n; k++) out.push(`rotate(${fmt((k * 360) / n)})${k % 2 ? ' scale(-1,1)' : ''}`);
+  return out;
+}
+
+function mirrorWrap(markup, n) {
+  if (!n || !markup) return markup;
+  let out = '';
+  for (let k = 0; k < n; k++) {
+    const deg = (k * 360) / n;
+    const flip = k % 2 ? ' scale(-1,1)' : '';
+    out += `<g transform="rotate(${fmt(deg)})${flip}">${markup}</g>`;
+  }
+  return out;
+}
+
 export function buildFlowerSvg(rawMeta) {
   const m = normalizeMeta(rawMeta);
   const maskId = 'pbcut-' + ++svgSeq + '-' + Math.random().toString(36).slice(2, 7);
@@ -402,7 +422,7 @@ export function buildFlowerSvg(rawMeta) {
     maskInner +=
       `<text x="0" y="1" text-anchor="middle" dominant-baseline="central" ` +
       `font-family="${esc(font.family)}" font-size="${fontSize}" font-weight="${font.weight}" fill="#000">${esc(ch)}</text>`;
-    maskInner += `<g fill="#000" fill-rule="evenodd">${cuts}</g>`;
+    maskInner += `<g fill="#000" fill-rule="evenodd">${mirrorWrap(cuts, m.mirror)}</g>`;
   } else {
     maskInner += `<g fill="#000" fill-rule="evenodd">${cuts}</g>`;
   }
@@ -576,6 +596,7 @@ export function createCutter(ctx, options) {
     font: 'kai',
     variant: 'shuang',
     motifId: 'circle',
+    mirror: 0,
     placed: [],
     tool: 'stamp', // 'stamp' 纹样印章 / 'free' 自由剪刀（仅 opts.freeScissors）
     strokes: [], // [{ w, pts: [[x,y],...] }] 自由剪刀线
@@ -701,6 +722,7 @@ export function createCutter(ctx, options) {
       return meta;
     }
     const meta = { mode: 'special', special: state.special, font: state.font, placed, name: '' };
+    if (state.mirror) meta.mirror = state.mirror;
     if (strokes.length) meta.strokes = strokes;
     if (state.special === '喜') meta.variant = state.variant;
     return meta;
@@ -810,6 +832,7 @@ export function createCutter(ctx, options) {
     state.font = meta.font;
     state.variant = meta.variant;
     state.placed = meta.placed.map((p) => ({ x: p.x, y: p.y, motifId: p.motifId }));
+    state.mirror = meta.mirror || 0;
     state.strokes = (meta.strokes || []).map((st) => ({ w: st.w || STROKE_W, pts: st.pts.map((q) => [q[0], q[1]]) }));
     state.draft = null;
     state.tool = 'stamp';
@@ -835,6 +858,7 @@ export function createCutter(ctx, options) {
     state.font = 'kai';
     state.variant = 'shuang';
     state.motifId = 'circle';
+    state.mirror = 0;
     state.tool = 'stamp';
     state.placed = [];
     state.strokes = [];
@@ -855,35 +879,7 @@ export function createCutter(ctx, options) {
     internalSaved = new Set();
     const redo = readRedo();
     if (redo) applyRedo(redo);
-    else if (opts.preset) applyPreset(opts.preset);
     state.lastCount = currentCount();
-  }
-
-  // 模式选择页的快捷模式：直接带好对应折法 / 字样 / 花样
-  function applyPreset(preset) {
-    switch (preset) {
-      case 'fu':
-        state.mode = 'special';
-        state.special = '福';
-        break;
-      case 'xi':
-        state.mode = 'special';
-        state.special = '喜';
-        state.variant = 'dan';
-        break;
-      case 'shuangxi':
-        state.mode = 'special';
-        state.special = '喜';
-        state.variant = 'shuang';
-        break;
-      case 'tuanhua':
-        state.mode = 'fold';
-        state.folds = 8;
-        state.motifId = 'petal';
-        break;
-      default:
-        break;
-    }
   }
 
   /* ------------------------------ DOM 模板 ------------------------------ */
@@ -948,7 +944,13 @@ export function createCutter(ctx, options) {
       `<div class="cut-stage__titlewrap">` +
       `<span class="cut-stage__name pb-serif" data-cut-title>四折团花</span>` +
       `</div>` +
+      `<div class="cut-stage__tools">` +
       `<span class="cut-stage__badge" data-cut-badge>不限数量</span>` +
+      `<div class="cut-mirror" data-cut-mirror role="group" aria-label="镜像" hidden>` +
+      `<span class="cut-mirror__label">镜像</span>` +
+      [0, 2, 4, 6, 8].map((n) => `<button type="button" class="cut-mirror__btn" data-action="mirror" data-mirror="${n}" aria-pressed="false">${n ? n + '倍' : '无'}</button>`).join('') +
+      `</div>` +
+      `</div>` +
       `</div>` +
       `<div class="cut-paper">` +
       `<svg class="cut-paper__svg" viewBox="-${VIEW} -${VIEW} ${VIEW * 2} ${VIEW * 2}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-label="红纸：点击可剪出花样；方向键移动位置，回车放置" aria-describedby="cut-hint-${instUid}"></svg>` +
@@ -994,7 +996,20 @@ export function createCutter(ctx, options) {
     } else if (state.hover && state.hover.valid) {
       target = state.hover;
     }
+    const mirrorN = state.mode === 'special' ? state.mirror || 0 : 0;
     if (!target || state.preview || state.unfolding || limitReached()) {
+      // 福 / 喜 镜像：未落点时也先给一个虚影预览（像折数预览一样），选了镜像就能看到排布
+      if (!target && !state.preview && !state.unfolding && !limitReached() && mirrorN > 0) {
+        const demo = motifPath(state.motifId, 0, -44, MOTIF_S);
+        if (demo) {
+          let ghost = '';
+          for (const tr of mirrorTransforms(mirrorN)) {
+            ghost += `<g class="cut-hover__preview is-ghost" transform="${tr}"><path class="cut-hover__shape" d="${demo}" fill-rule="evenodd"/></g>`;
+          }
+          g.innerHTML = ghost;
+          return;
+        }
+      }
       g.innerHTML = '';
       return;
     }
@@ -1010,6 +1025,12 @@ export function createCutter(ctx, options) {
         html += `<g class="cut-hover__preview is-ghost" transform="rotate(${fmt((k * 360) / n)})"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
       }
       html += `<g class="cut-hover__preview is-active"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
+      g.innerHTML = html;
+    } else if (mirrorN > 0) {
+      let html = '';
+      mirrorTransforms(mirrorN).forEach((tr, i) => {
+        html += `<g class="cut-hover__preview ${i === 0 ? 'is-active' : 'is-ghost'}" transform="${tr}"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
+      });
       g.innerHTML = html;
     } else {
       g.innerHTML = `<g class="cut-hover__preview is-active"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
@@ -1060,7 +1081,7 @@ export function createCutter(ctx, options) {
         `<rect x="-${VIEW}" y="-${VIEW}" width="${VIEW * 2}" height="${VIEW * 2}" fill="#fff"/>` +
         `<path d="${RING_GAP_D}" fill="#000" fill-rule="evenodd"/>` +
         `<text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="${esc(font.family)}" font-size="${fs}" font-weight="${font.weight}" fill="#000">${esc(ch)}</text>` +
-        `<g fill="#000" fill-rule="evenodd">${cuts}</g>`;
+        `<g fill="#000" fill-rule="evenodd">${mirrorWrap(cuts, state.mirror || 0)}</g>`;
       redShape = `<circle cx="0" cy="0" r="${PAPER_R}" fill="${PAPER_RED}"/>`;
       guides = '';
     }
@@ -1110,6 +1131,7 @@ export function createCutter(ctx, options) {
     root.dataset.cutMode = mode;
     root.dataset.cutEdit = state.editing ? '1' : '0';
     root.dataset.cutTool = state.tool;
+    root.dataset.cutMirror = String(state.mode === 'special' ? state.mirror || 0 : 0);
     root.dataset.cutPlaced = String(state.placed.length);
     root.dataset.cutStrokes = String(state.strokes.length);
     root.classList.toggle('is-tool-free', toolFree());
@@ -1154,6 +1176,15 @@ export function createCutter(ctx, options) {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
 
+    const mirrorBox = root.querySelector('[data-cut-mirror]');
+    if (mirrorBox) {
+      mirrorBox.hidden = state.mode !== 'special';
+      mirrorBox.querySelectorAll('[data-action="mirror"]').forEach((b) => {
+        const on = Number(b.dataset.mirror) === (state.mirror || 0);
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
     const specialOpts = root.querySelector('.cut-special-opts');
     if (specialOpts) specialOpts.hidden = state.mode !== 'special';
     const variantRow = root.querySelector('.cut-variant-row');
@@ -1225,6 +1256,7 @@ export function createCutter(ctx, options) {
     if (state.mode === 'fold' && state.folds === n) return;
     state.mode = 'fold';
     state.folds = n;
+    state.mirror = 0;
     resetCuts();
     renderAll();
     sfx('click');
@@ -1236,6 +1268,7 @@ export function createCutter(ctx, options) {
     const wasFold = state.mode === 'fold';
     state.mode = 'special';
     state.special = ch;
+    state.mirror = 0;
     if (wasFold) resetCuts();
     else {
       state.hover = null;
@@ -1268,6 +1301,16 @@ export function createCutter(ctx, options) {
     if (toolFree()) return;
     if (!MOTIF_BY_ID[id] || state.motifId === id) return;
     state.motifId = id;
+    state.hint = null;
+    renderAll();
+    sfx('click');
+  }
+
+  function setMirror(n) {
+    if (state.mode !== 'special') return;
+    const v = [0, 2, 4, 6, 8].includes(Number(n)) ? Number(n) : 0;
+    if (state.mirror === v) return;
+    state.mirror = v;
     state.hint = null;
     renderAll();
     sfx('click');
@@ -1363,6 +1406,14 @@ export function createCutter(ctx, options) {
       y: Math.round(y * 100) / 100,
       motifId: state.motifId,
     });
+    const eggMotifs = ['drop', 'star', 'cloud', 'ingot', 'heart', 'gourd'];
+    if (eggMotifs.includes(state.motifId)) {
+      if (!Array.isArray(state.usedNewMotifs)) state.usedNewMotifs = [];
+      if (!state.usedNewMotifs.includes(state.motifId)) state.usedNewMotifs.push(state.motifId);
+      if (state.usedNewMotifs.length >= eggMotifs.length && ctx && typeof ctx.unlockEgg === 'function') {
+        try { ctx.unlockEgg('xinghuo'); } catch (err) { /* ignore */ }
+      }
+    }
     state.hint = null;
     renderAll();
     sfx('place');
@@ -1990,6 +2041,9 @@ export function createCutter(ctx, options) {
       case 'motif':
         if (!state.unfolding && !toolFree()) setMotif(el.dataset.motif);
         break;
+      case 'mirror':
+        if (!state.unfolding) setMirror(Number(el.dataset.mirror));
+        break;
       case 'tool':
         if (!state.unfolding) setTool(el.dataset.tool);
         break;
@@ -2262,6 +2316,7 @@ export function createCutter(ctx, options) {
       font: state.font,
       variant: state.variant,
       motifId: state.motifId,
+      mirror: state.mirror || 0,
       tool: state.tool,
       placed: state.placed.map((p) => ({ ...p })),
       strokes: state.strokes.map((st) => ({ w: st.w, pts: st.pts.map((q) => [q[0], q[1]]) })),
@@ -2414,26 +2469,6 @@ export function createCutModule(ctx) {
       `<b>做一张窗花</b>` +
       `<span class="cut-mode-card__go" aria-hidden="true">${icon('arrowRight', 20)}</span>` +
       `</button>` +
-      `<button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="fu">` +
-      `<span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">福</span>` +
-      `<b>剪福字</b>` +
-      `<span class="cut-mode-card__go" aria-hidden="true">${icon('arrowRight', 20)}</span>` +
-      `</button>` +
-      `<button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="xi">` +
-      `<span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">喜</span>` +
-      `<b>剪喜字</b>` +
-      `<span class="cut-mode-card__go" aria-hidden="true">${icon('arrowRight', 20)}</span>` +
-      `</button>` +
-      `<button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="shuangxi">` +
-      `<span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">囍</span>` +
-      `<b>剪双喜</b>` +
-      `<span class="cut-mode-card__go" aria-hidden="true">${icon('arrowRight', 20)}</span>` +
-      `</button>` +
-      `<button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="tuanhua">` +
-      `<span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">花</span>` +
-      `<b>剪团花</b>` +
-      `<span class="cut-mode-card__go" aria-hidden="true">${icon('arrowRight', 20)}</span>` +
-      `</button>` +
       `</div>` +
       `</div>` +
       `</main>`
@@ -2450,8 +2485,7 @@ export function createCutModule(ctx) {
       } catch (err) {
         /* ignore */
       }
-      const preset = el.getAttribute('data-cut-preset');
-      const target = mode === 'workshop' ? '#/workshop' : '#/cut/free' + (preset ? '?preset=' + encodeURIComponent(preset) : '');
+      const target = mode === 'workshop' ? '#/workshop' : '#/cut/free';
       if (typeof ctxObj.go === 'function') ctxObj.go(target);
       else window.location.hash = target;
       return;
@@ -2464,7 +2498,6 @@ export function createCutModule(ctx) {
   function mount(root, params, route) {
     const host = root && root.nodeType === 1 ? root : document.getElementById('screen') || document.body;
     const isPicker = !(route && route.segs && route.segs[1] === 'free');
-    const preset = params && typeof params.get === 'function' ? params.get('preset') || '' : '';
     page = document.createElement('div');
     page.className = 'cut-page' + (isPicker ? ' cut-page--picker' : '');
     if (isPicker) {
@@ -2510,7 +2543,6 @@ export function createCutModule(ctx) {
       mode: 'free',
       maxCount: Infinity,
       freeScissors: true,
-      preset,
       onSaved: (flower) => {
         const svg = flower && flower.image ? svgFromDataUrl(flower.image) : '';
         if (svg) lastSaved = { svg, name: flower.name || '我的窗花' };

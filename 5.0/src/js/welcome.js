@@ -415,6 +415,7 @@ export function initWelcome(ctx) {
     autoScheduled = true;
     window.setTimeout(() => {
       if (autoDone || root || closing || readSeen()) return;
+      if (ctx && ctx.state && ctx.state.settings && ctx.state.settings.safeMode) return;
       if (document.querySelector('.pcl-welcome')) return;
       show();
     }, AUTO_DELAY_MS);

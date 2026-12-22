@@ -166,14 +166,7 @@ function boot() {
         navigate('#/home');
         return;
       }
-      if (route.name === 'learn' && !route.segs[1]) {
-        const idx = Math.max(0, Math.min(7, Number(state.mainLoop.stage) || 0));
-        const key = STAGE_DEFS[idx].key;
-        rendering = false;
-        navigate('#/learn/' + key);
-        return;
-      }
-      if (route.name === 'learn') {
+      if (route.name === 'learn' && route.segs[1]) {
         const def = STAGE_DEFS.find((s) => s.key === route.segs[1]);
         if (!def) {
           rendering = false;

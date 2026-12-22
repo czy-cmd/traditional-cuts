@@ -1367,6 +1367,14 @@ a.home-card:visited {
   transition: none;
 }
 
+/* ===== 5.12.7 · 安全模式条 / 印章彩蛋 ===== */
+.home-safe { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); z-index: 4; min-height: 32px; padding: 0 14px; border: 1px solid rgba(255, 228, 180, 0.65); border-radius: 999px; background: rgba(192, 57, 43, 0.78); color: #fff6e8; font-family: var(--font-sans); font-size: 0.74rem; letter-spacing: 0.08em; cursor: pointer; backdrop-filter: blur(8px); }
+.home-safe:hover { background: rgba(192, 57, 43, 0.96); }
+.home-logo-line i { cursor: pointer; user-select: none; }
+.home-logo-line i.is-spin { animation: home-seal-spin 0.5s var(--ease-out); }
+.home-logo-line i.is-rainbow { box-shadow: 0 0 0 3px rgba(255, 214, 120, 0.7), 0 0 24px rgba(255, 190, 90, 0.8); }
+@keyframes home-seal-spin { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } to { transform: rotate(360deg) scale(1); } }
+
 
 /* ===== overlays.css ===== */
 /* ==========================================================================
@@ -2284,6 +2292,91 @@ body.pb-reduce-motion .ov-danger-btn,
 body.pb-reduce-motion .ov-linkbtn,
 body.pb-reduce-motion .ov-credit {
   transition: none !important;
+}
+
+/* ===== 5.12.7 · 高级 / 百宝箱 / 窗诗 / 彩蛋清单 ===== */
+.ov-row--stack { align-items: flex-start; }
+.ov-row--stack .ov-row__icon { margin-top: 2px; }
+.ov-row__sub { margin-top: 4px; color: var(--muted); font-size: 0.74rem; line-height: 1.55; }
+.ov-row__sub--danger { color: #c0392b; font-size: 0.72rem; }
+.ov-mini-btn { flex: none; min-height: 32px; padding: 0 12px; border: 1px solid rgba(139, 90, 43, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.7); color: var(--gold); font-family: var(--font-sans); font-size: 0.78rem; cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease; }
+.ov-mini-btn:hover { border-color: var(--red); color: var(--red); background: #fff; }
+.ov-range { display: inline-flex; align-items: center; gap: 9px; flex: none; }
+.ov-range input[type="range"] { width: 132px; accent-color: var(--red); }
+.ov-range__val { min-width: 42px; color: var(--muted); font-size: 0.78rem; text-align: right; }
+.ov-diag { margin-top: 10px; padding: 12px 14px; border: 1px dashed rgba(139, 90, 43, 0.3); border-radius: 12px; background: rgba(255, 255, 255, 0.6); }
+.ov-diag__pre { margin: 0 0 10px; white-space: pre-wrap; word-break: break-word; color: var(--ink-soft); font-family: var(--font-mono, Consolas, monospace); font-size: 0.74rem; line-height: 1.75; }
+
+.ov-treasure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.ov-treasure-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 15px 15px 13px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 14px; background: rgba(255, 255, 255, 0.66); color: var(--ink); text-align: left; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+.ov-treasure-tile:hover, .ov-treasure-tile:focus-visible { transform: translateY(-2px); border-color: var(--red); box-shadow: 0 10px 22px rgba(26, 20, 14, 0.1); outline: none; }
+.ov-treasure-tile__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(192, 57, 43, 0.08); color: var(--red); }
+.ov-treasure-tile__name { font-family: var(--font-serif); font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; }
+.ov-treasure-tile__desc { color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+.ov-treasure-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ov-treasure-head__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ov-treasure-head__title b { font-family: var(--font-serif); font-size: 1.02rem; letter-spacing: 0.08em; }
+.ov-treasure-head__title span { color: var(--muted); font-size: 0.72rem; }
+
+.ov-poem-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; }
+.ov-poem { width: min(430px, 100%); min-height: 230px; padding: 0; border: 0; background: transparent; cursor: pointer; perspective: 900px; font-family: var(--font-serif); }
+.ov-poem__inner { position: relative; display: block; width: 100%; min-height: 230px; border-radius: 16px; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.ov-poem.is-shown .ov-poem__inner { transform: rotateY(180deg); }
+.ov-poem__face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 22px; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 12px 28px rgba(26, 20, 14, 0.12); }
+.ov-poem__face--back { border: 1px solid rgba(192, 57, 43, 0.32); background: linear-gradient(160deg, #fffaf2, #f3e3cc); color: var(--red); }
+.ov-poem__face--front { border: 1px solid rgba(192, 57, 43, 0.32); background: linear-gradient(160deg, #fffdf8, #f8ecd9); color: var(--ink); transform: rotateY(180deg); text-align: center; }
+.ov-poem.is-gold .ov-poem__face { border-color: #c9a227; background: linear-gradient(160deg, #fffaf0, #f1dfae); }
+.ov-poem__mark { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--red); border-radius: 10px; font-size: 1.6rem; font-weight: 700; transform: rotate(-4deg); }
+.ov-poem__hint { color: var(--muted); font-family: var(--font-sans); font-size: 0.76rem; letter-spacing: 0.12em; }
+.ov-poem__line { font-size: clamp(1.05rem, 2.4vw, 1.28rem); font-weight: 700; letter-spacing: 0.08em; line-height: 1.7; }
+.ov-poem__meta { margin-top: 6px; color: var(--gold); font-family: var(--font-sans); font-size: 0.8rem; letter-spacing: 0.06em; }
+.ov-poem-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.ov-poem-count { margin: 0; color: var(--muted); font-size: 0.72rem; }
+
+.ov-guide { display: flex; flex-direction: column; gap: 14px; }
+.ov-guide__list { padding: 4px 16px; }
+.ov-guide__row { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px dashed rgba(139, 90, 43, 0.16); }
+.ov-guide__row:last-child { border-bottom: 0; }
+.ov-guide__row b { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-family: var(--font-serif); font-size: 0.9rem; letter-spacing: 0.04em; }
+.ov-guide__row span { color: var(--muted); font-size: 0.76rem; line-height: 1.65; }
+.ov-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.12); }
+
+.ov-draw { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ov-draw__card { width: min(420px, 100%); padding: 18px 20px 16px; border: 1px solid rgba(139, 90, 43, 0.22); border-radius: 16px; background: rgba(255, 253, 248, 0.86); box-shadow: 0 10px 24px rgba(26, 20, 14, 0.08); }
+.ov-draw__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(139, 90, 43, 0.16); color: var(--muted); font-size: 0.8rem; }
+.ov-draw__row b { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-family: var(--font-serif); font-size: 0.98rem; }
+.ov-draw__idea { margin: 12px 0 0; color: #6a5a4a; font-family: var(--font-serif); font-size: 0.84rem; line-height: 1.8; text-align: center; }
+
+.ov-colors { display: flex; flex-direction: column; gap: 8px; }
+.ov-color { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid rgba(139, 90, 43, 0.18); border-radius: 12px; background: rgba(255, 255, 255, 0.62); color: var(--ink); text-align: left; cursor: pointer; }
+.ov-color:hover { border-color: var(--red); background: #fff; }
+.ov-color__chip { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.ov-color__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ov-color__text b { font-family: var(--font-serif); font-size: 0.9rem; }
+.ov-color__text span { color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+
+.ov-riddle { display: flex; flex-direction: column; gap: 12px; }
+.ov-riddle__q { margin: 0; color: var(--ink); font-family: var(--font-serif); font-size: 1rem; line-height: 1.75; }
+.ov-riddle__opts { display: flex; flex-direction: column; gap: 8px; }
+.ov-riddle__opt { min-height: 42px; padding: 8px 14px; border: 1px solid rgba(139, 90, 43, 0.22); border-radius: 12px; background: rgba(255, 255, 255, 0.68); color: var(--ink); font-family: var(--font-sans); font-size: 0.86rem; text-align: left; cursor: pointer; }
+.ov-riddle__opt:hover { border-color: var(--red); }
+.ov-riddle__opt.is-right { border-color: #2e8b57; background: rgba(46, 139, 87, 0.1); color: #1e6b40; }
+.ov-riddle__opt.is-wrong { border-color: var(--red); background: rgba(192, 57, 43, 0.08); color: var(--red); }
+
+.ov-egg-list { display: flex; flex-direction: column; gap: 8px; }
+.ov-egg { display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px; border: 1px dashed rgba(139, 90, 43, 0.22); border-radius: 12px; background: rgba(255, 255, 255, 0.46); opacity: 0.82; }
+.ov-egg.is-on { border-style: solid; border-color: rgba(192, 57, 43, 0.32); background: rgba(255, 250, 242, 0.86); opacity: 1; }
+.ov-egg__seal { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(139, 90, 43, 0.14); color: var(--muted); font-family: var(--font-serif); font-weight: 700; }
+.ov-egg.is-on .ov-egg__seal { background: var(--red); color: #fff6e8; }
+.ov-egg__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ov-egg__text b { color: var(--ink); font-family: var(--font-serif); font-size: 0.9rem; }
+.ov-egg__text span { color: var(--muted); font-size: 0.74rem; line-height: 1.6; }
+.ov-ver-egg { margin: 0 0 10px; color: #9c7a3c; font-family: var(--font-serif); font-size: 0.78rem; letter-spacing: 0.04em; text-align: center; }
+.ov-eggs-guide { margin-top: 4px; }
+@media (max-width: 560px) {
+  .ov-treasure-grid { grid-template-columns: 1fr; }
+  .ov-row--stack { flex-wrap: wrap; }
+  .ov-range input[type="range"] { width: 100px; }
 }
 
 
@@ -6423,6 +6516,45 @@ body.pb-reduce-motion .pcl-welcome.is-closing .pcl-frame {
   }
 }
 
+/* ===== 5.12.7 · 关卡地图 / 关卡导览 / 奖励窗花 ===== */
+.learn-map-root { min-height: 100%; background: var(--paper, #fbf6ec); }
+.learn-map { width: min(860px, 100%); margin: 0 auto; padding: 26px 20px 48px; }
+.learn-map__title { margin: 0 0 6px; font-family: var(--font-serif); font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: 0.14em; color: var(--ink); text-align: center; }
+.learn-map__sub { margin: 0 0 22px; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.06em; text-align: center; }
+.learn-map__grid { display: flex; flex-direction: column; gap: 10px; }
+.learn-map-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 14px; background: rgba(255, 253, 249, 0.86); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 6px 16px rgba(26, 20, 14, 0.06); transition: transform 0.16s ease, border-color 0.16s ease; }
+.learn-map-card:hover { transform: translateY(-2px); border-color: var(--red); }
+.learn-map-card.is-locked { opacity: 0.5; cursor: not-allowed; }
+.learn-map-card__no { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(192, 57, 43, 0.1); color: var(--red); font-family: var(--font-serif); font-weight: 700; }
+.learn-map-card.is-done .learn-map-card__no { background: var(--red); color: #fff6e8; }
+.learn-map-card__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.learn-map-card__text b { font-family: var(--font-serif); font-size: 1rem; letter-spacing: 0.08em; }
+.learn-map-card__text span { color: var(--muted); font-size: 0.74rem; }
+.learn-map-card__reward { flex: none; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.04em; }
+.learn-gate { display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 20px; }
+.learn-gate__inner { width: min(560px, 100%); padding: 26px 24px 22px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 18px; background: rgba(255, 253, 249, 0.9); box-shadow: 0 14px 34px rgba(26, 20, 14, 0.1); text-align: center; }
+.learn-gate__no { color: var(--gold); font-size: 0.76rem; letter-spacing: 0.16em; }
+.learn-gate__title { margin: 8px 0 14px; font-family: var(--font-serif); font-size: 1.6rem; letter-spacing: 0.12em; }
+.learn-gate__lines { margin: 0 0 16px; padding: 0; list-style: none; text-align: left; }
+.learn-gate__lines li { position: relative; padding: 6px 0 6px 16px; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.75; }
+.learn-gate__lines li::before { content: ""; position: absolute; left: 0; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.learn-gate__reward { display: flex; flex-direction: column; gap: 3px; margin: 0 0 18px; padding: 10px 12px; border: 1px dashed rgba(192, 57, 43, 0.3); border-radius: 12px; background: rgba(192, 57, 43, 0.04); }
+.learn-gate__reward-label { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.12em; }
+.learn-gate__reward-name { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; letter-spacing: 0.08em; }
+.learn-gate__reward-mean { color: var(--muted); font-size: 0.74rem; }
+.learn-gate__btn { display: inline-flex; align-items: center; gap: 8px; }
+.learn-reward { position: fixed; inset: 0; z-index: 340; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(18, 12, 8, 0.72); backdrop-filter: blur(5px); }
+.learn-reward__card { width: min(360px, 100%); padding: 22px 22px 20px; border: 1px solid rgba(255, 230, 190, 0.35); border-radius: 20px; background: linear-gradient(165deg, #fffaf2, #f4e4cc); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); text-align: center; animation: learn-reward-in 0.35s var(--ease-out, ease); }
+.learn-reward__kicker { color: var(--red); font-size: 0.74rem; letter-spacing: 0.16em; }
+.learn-reward__flower { width: 170px; height: 170px; margin: 10px auto 6px; }
+.learn-reward__flower img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(120, 20, 10, 0.25)); }
+.learn-reward__name { margin: 0 0 6px; font-family: var(--font-serif); font-size: 1.3rem; letter-spacing: 0.1em; }
+.learn-reward__mean { margin: 0 0 16px; color: #7a6a58; font-size: 0.8rem; line-height: 1.7; }
+.learn-reward__btn { min-width: 160px; }
+@keyframes learn-reward-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .learn-reward__card { animation: none; } }
+@media (max-width: 600px) { .learn-map-card { flex-wrap: wrap; } .learn-map-card__reward { width: 100%; padding-left: 52px; } }
+
 
 /* ===== cut.css ===== */
 /* ==========================================================================
@@ -8045,6 +8177,29 @@ body.pb-reduce-motion .pcl-welcome.is-closing .pcl-frame {
     width: 16px;
     height: 16px;
   }
+}
+
+/* ===== 5.12.7 · 模式选择恢复 2 卡 + 福/喜镜像 ===== */
+.cut-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 640px; margin: 0 auto; }
+.cut-mode-card { min-height: 220px; gap: 14px; padding: 28px 20px; }
+.cut-mode-card__icon { width: 68px; height: 68px; }
+.cut-mode-card b { font-size: 1.35rem; letter-spacing: 0.16em; text-indent: 0.16em; }
+.cut-stage__tools { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.cut-mirror { display: inline-flex; align-items: center; gap: 3px; padding: 2px 4px 2px 8px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
+.cut-mirror[hidden] { display: none; }
+.cut-mirror__label { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.06em; }
+.cut-mirror__btn { min-height: 24px; padding: 0 7px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font-family: var(--font-sans); font-size: 0.7rem; cursor: pointer; }
+.cut-mirror__btn:hover { color: var(--red); }
+.cut-mirror__btn.is-active { background: var(--red); color: #fff6e8; }
+@media (max-width: 600px) {
+  .cut-picker__grid { grid-template-columns: 1fr; gap: 12px; }
+  .cut-mode-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 96px; padding: 18px 20px; }
+  .cut-mode-card__icon { width: 54px; height: 54px; }
+  .cut-mode-card b { font-size: 1.12rem; }
+  .cut-mode-card__go { right: 18px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .cut-mode-card:hover .cut-mode-card__go { transform: translateY(-50%) translateX(3px); }
+  .cut-stage__tools { gap: 4px; }
+  .cut-mirror__btn { padding: 0 5px; font-size: 0.64rem; }
 }
 
 
@@ -12595,6 +12750,9 @@ body.pb-reduce-motion .ws-cut-bar i {
     position: static;
   }
 }
+
+/* ===== 5.12.7 · 松烟墨八折双鱼 · 藏印彩蛋 ===== */
+.ws-ink-seal { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 8px; border: 1.5px solid #2c292b; border-radius: 6px; color: #2c292b; font-family: var(--font-serif, serif); font-size: 0.78rem; font-weight: 700; line-height: 1; transform: rotate(-6deg); vertical-align: middle; }
 
 
 /* ===== ambient.css ===== */
@@ -17324,16 +17482,28 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     }
   };
 
+  // src/js/eggs.js
+  var EGGS = [
+    { id: "wanjia", name: "万家灯火", how: "主界面把背景切到第 5 张，或在该背景停留 5 秒", hint: "第五盏灯亮起的时候" },
+    { id: "konami", name: "老玩家密码", how: "主界面键盘依次按 ↑ ↑ ↓ ↓ ← → ← → B A，再点「剪」印章", hint: "上上下下，左右左右，B，A" },
+    { id: "xinghuo", name: "剪出星火", how: "自由裁剪同一轮里，把 水滴 / 星形 / 云纹 / 元宝 / 桃心 / 葫芦 各放一次", hint: "六种新花样，各落一刀" },
+    { id: "songyan", name: "松烟双鱼", how: "做一张窗花选「松烟墨 + 八折 + 双鱼」并落成", hint: "最深的墨，最静的一对鱼" },
+    { id: "leisheng", name: "雨夜春韭", how: "在我的房子里把「雨声」开关连续打开 3 次", hint: "夜雨剪春韭" },
+    { id: "banben", name: "版本背后", how: "设置 → 关于，连续点击版本号 3 次", hint: "小版本号里藏着话" },
+    { id: "shicheng", name: "第一百首", how: "百宝箱 → 窗诗，抽到隐藏的第 100 首", hint: "第一百张诗签是金色的" },
+    { id: "yinzhang", name: "印章生花", how: "主界面连续点击「剪」印章 5 次（未触发老玩家密码时）", hint: "印章也会开花" }
+  ];
+
   // src/js/data.js
   var STAGE_DEFS = [
-    { key: "intro", index: 0, label: "开场", short: "序" },
-    { key: "minigames", index: 1, label: "小游戏", short: "玩" },
-    { key: "gallery", index: 2, label: "赏窗花", short: "赏" },
-    { key: "choose", index: 3, label: "选窗花", short: "选" },
-    { key: "trial", index: 4, label: "试贴", short: "贴" },
-    { key: "explain", index: 5, label: "讲解", short: "学" },
-    { key: "cut", index: 6, label: "裁剪", short: "剪" },
-    { key: "end", index: 7, label: "结束", short: "成" }
+    { key: "intro", index: 0, label: "初识剪纸", short: "1" },
+    { key: "minigames", index: 1, label: "五关小游戏", short: "2" },
+    { key: "gallery", index: 2, label: "赏窗花", short: "3" },
+    { key: "choose", index: 3, label: "选窗花", short: "4" },
+    { key: "trial", index: 4, label: "试贴窗花", short: "5" },
+    { key: "explain", index: 5, label: "五屏讲解", short: "6" },
+    { key: "cut", index: 6, label: "自己剪一张", short: "7" },
+    { key: "end", index: 7, label: "万家灯火", short: "8" }
   ];
   var FLOWER_CATALOG = [
     {
@@ -17537,12 +17707,24 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
   function createDefaultState() {
     return {
       version: 5,
-      settings: { sound: true, motion: "auto" },
+      settings: {
+        sound: true,
+        motion: "auto",
+        volume: 100,
+        homeAutoplay: true,
+        homeInterval: 5,
+        disableGpu: false,
+        killPreload: false,
+        safeMode: false,
+        houseAutoRotate: false
+      },
       mainLoop: freshMainLoop(),
       ownedFlowers: [],
       houseSlots: defaultHouseSlots(),
       hasSeenIntro: false,
-      pendingRedo: null
+      pendingRedo: null,
+      learn: { gates: {}, rewards: {} },
+      eggs: {}
     };
   }
   function uniqueStrings(arr, limit) {
@@ -17663,7 +17845,20 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     const settings = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
     base.settings.sound = settings.sound !== false;
     base.settings.motion = ["auto", "reduce", "full"].includes(settings.motion) ? settings.motion : "auto";
+    base.settings.volume = Math.min(100, Math.max(0, Number.isFinite(Number(settings.volume)) ? Math.round(Number(settings.volume)) : 100));
+    base.settings.homeAutoplay = settings.homeAutoplay !== false;
+    base.settings.homeInterval = [5, 10, 20].includes(Number(settings.homeInterval)) ? Number(settings.homeInterval) : 5;
+    base.settings.disableGpu = settings.disableGpu === true;
+    base.settings.killPreload = settings.killPreload === true;
+    base.settings.safeMode = settings.safeMode === true;
+    base.settings.houseAutoRotate = settings.houseAutoRotate === true;
     base.hasSeenIntro = !!raw.hasSeenIntro;
+    const lr = raw.learn && typeof raw.learn === "object" ? raw.learn : {};
+    base.learn = {
+      gates: lr.gates && typeof lr.gates === "object" ? lr.gates : {},
+      rewards: lr.rewards && typeof lr.rewards === "object" ? lr.rewards : {}
+    };
+    base.eggs = raw.eggs && typeof raw.eggs === "object" ? { ...raw.eggs } : {};
     const ml = raw.mainLoop && typeof raw.mainLoop === "object" ? raw.mainLoop : {};
     base.mainLoop = {
       stage: Number.isInteger(ml.stage) && ml.stage >= 0 && ml.stage <= 7 ? ml.stage : 0,
@@ -17756,6 +17951,21 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     saveState();
     emit("state", state);
     return result;
+  }
+  function unlockEgg(id) {
+    const def = EGGS.find((e) => e.id === id);
+    if (!def || state.eggs[id]) return false;
+    update((s) => {
+      s.eggs = s.eggs && typeof s.eggs === "object" ? s.eggs : {};
+      s.eggs[id] = true;
+    });
+    toast(`彩蛋 · ${def.name}`, "success");
+    try {
+      playSfx("success");
+    } catch (err) {
+    }
+    emit("egg", { id, name: def.name });
+    return true;
   }
   function getOwnedFlowers() {
     const out = [];
@@ -18177,6 +18387,9 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     }
   }
   function tone(ac2, { freq = 660, to = null, dur = 0.08, type = "sine", gain = 0.045, delay = 0 }) {
+    const vol = Math.max(0, Math.min(100, Number(state.settings.volume == null ? 100 : state.settings.volume))) / 100;
+    if (vol <= 0) return;
+    gain *= vol;
     const t0 = ac2.currentTime + delay;
     const osc = ac2.createOscillator();
     const g = ac2.createGain();
@@ -18191,6 +18404,9 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     osc.stop(t0 + dur + 0.02);
   }
   function noise(ac2, { dur = 0.07, gain = 0.05, delay = 0 }) {
+    const vol = Math.max(0, Math.min(100, Number(state.settings.volume == null ? 100 : state.settings.volume))) / 100;
+    if (vol <= 0) return;
+    gain *= vol;
     const t0 = ac2.currentTime + delay;
     const size = Math.floor(ac2.sampleRate * dur);
     const buffer = ac2.createBuffer(1, size, ac2.sampleRate);
@@ -18273,6 +18489,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       requestRedo,
       toast,
       confirm: confirmDialog,
+      unlockEgg,
       playSfx,
       motionReduced,
       applyMotionClass,
@@ -18339,6 +18556,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     let currentIndex = 0;
     let stateOff = null;
     let hasMountedOnce = false;
+    let cleanupFns = [];
     const reduce = () => ctx.motionReduced();
     function bgUrl(image) {
       return `url("${String(image || "").replace(/"/g, "%22")}")`;
@@ -18445,6 +18663,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         activeLayer = nextLayer;
       }
       updateChrome(!immediate);
+      if (currentIndex === 4 && typeof ctx.unlockEgg === "function") ctx.unlockEgg("wanjia");
     }
     function stopTimer2() {
       if (timer) {
@@ -18452,14 +18671,21 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         timer = null;
       }
     }
+    function homeAutoplayOn() {
+      const st = ctx.state && ctx.state.settings || {};
+      if (st.homeAutoplay === false || st.safeMode) return false;
+      return true;
+    }
     function scheduleNext() {
       stopTimer2();
-      if (!mounted || !running || reduce() || bgs.length < 2) return;
-      const delay = 5e3 + (Math.random() * 600 - 300);
+      if (!mounted || !running || reduce() || bgs.length < 2 || !homeAutoplayOn()) return;
+      const st = ctx.state && ctx.state.settings || {};
+      const base = Math.max(3, Number(st.homeInterval) || 5) * 1e3;
+      const delay = base + (Math.random() * 600 - 300);
       timer = window.setTimeout(() => {
         timer = null;
         if (!mounted || !running) return;
-        if (reduce()) return;
+        if (reduce() || !homeAutoplayOn()) return;
         show(currentIndex + 1, false);
         scheduleNext();
       }, delay);
@@ -18493,23 +18719,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         return;
       }
       if (section === "learn") {
-        const ml = ctx.state.mainLoop;
-        if (ml.mainLoopDone) {
-          ctx.goLearn(7);
-          return;
-        }
-        if (ml.stage > 0) {
-          const label = ctx.STAGES[ml.stage]?.label || "";
-          ctx.toast(`已为你续上学习进度：${label}`, "info");
-          ctx.goLearn(ml.stage);
-          return;
-        }
-        if (ml.miniGamesDone || ml.chosenFlowers && ml.chosenFlowers.length) {
-          ctx.toast("已为你续上学习进度", "info");
-          ctx.goLearn(Math.max(1, ml.stage));
-          return;
-        }
-        ctx.goLearn(0);
+        ctx.go("#/learn");
         return;
       }
       if (section === "cut") {
@@ -18565,6 +18775,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         <div class="home-glow" aria-hidden="true"></div>
 
         <header class="home-top">
+          ${ctx.state.settings && ctx.state.settings.safeMode ? `<button type="button" class="home-safe" id="homeSafeExit">安全模式 · 点击退出</button>` : ""}
           <div class="home-top__actions">
             <button type="button" class="home-top__btn" id="homeNoticeBtn" aria-label="打开告示" title="告示">
               ${ctx.icon("info", 15)}
@@ -18576,7 +18787,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         <main class="home-main pb-scroll">
           <div class="home-brand">
             <div class="home-logo-line" aria-hidden="true">
-              <span></span><i>剪</i><span></span>
+              <span></span><i data-home-seal role="button" tabindex="0" aria-label="剪">剪</i><span></span>
             </div>
             <h1 class="home-logo" aria-label="纸上生花" data-dev-title>纸上生花</h1>
             <p class="home-sub">传承之上的万家灯火</p>
@@ -18629,7 +18840,8 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         dots: root.querySelector(".home-dots"),
         layers
       };
-      if (!preloaders.length) {
+      const st0 = ctx.state.settings || {};
+      if (!preloaders.length && !st0.killPreload && !st0.safeMode) {
         bgs.forEach((bg) => {
           const img = new Image();
           img.decoding = "async";
@@ -18668,14 +18880,134 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       });
       root.querySelector("#homePrev").addEventListener("click", prevBackground);
       root.querySelector("#homeNext").addEventListener("click", nextBackground);
-      document.addEventListener("visibilitychange", onVisibilityChange2);
+      let sealClicks = 0;
+      let sealTimer = null;
+      let konamiReady = false;
+      const konamiSeq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "KeyB", "KeyA"];
+      let konamiPos = 0;
+      const sealEl = root.querySelector("[data-home-seal]");
+      const clickSeal = () => {
+        if (!sealEl) return;
+        ctx.playSfx("click");
+        if (konamiReady) {
+          konamiReady = false;
+          sealEl.classList.remove("is-rainbow");
+          if (typeof ctx.unlockEgg === "function") ctx.unlockEgg("konami");
+          return;
+        }
+        sealClicks += 1;
+        sealEl.classList.add("is-spin");
+        window.setTimeout(() => sealEl.classList.remove("is-spin"), 520);
+        if (sealTimer) window.clearTimeout(sealTimer);
+        sealTimer = window.setTimeout(() => {
+          sealClicks = 0;
+        }, 1600);
+        if (sealClicks >= 5) {
+          sealClicks = 0;
+          if (typeof ctx.unlockEgg === "function") ctx.unlockEgg("yinzhang");
+        }
+      };
+      sealEl?.addEventListener("click", clickSeal);
+      sealEl?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          clickSeal();
+        }
+      });
+      const onKeySeq = (e) => {
+        const code = e.code || e.key;
+        if (code === konamiSeq[konamiPos]) {
+          konamiPos += 1;
+          if (konamiPos >= konamiSeq.length) {
+            konamiPos = 0;
+            konamiReady = true;
+            sealEl?.classList.add("is-rainbow");
+            ctx.toast("好像有什么被唤醒了…点一下「剪」试试", "info");
+          }
+        } else {
+          konamiPos = code === konamiSeq[0] ? 1 : 0;
+        }
+      };
+      document.addEventListener("keydown", onKeySeq);
+      root.querySelector("#homeSafeExit")?.addEventListener("click", () => {
+        ctx.update((s) => {
+          s.settings.safeMode = false;
+        });
+        window.location.reload();
+      });
+      const killPreload = () => {
+        for (const img of preloaders) {
+          try {
+            img.src = "";
+          } catch (err) {
+          }
+        }
+        preloaders.length = 0;
+        stopTimer2();
+      };
+      const restorePreload = () => {
+        if (!preloaders.length) bgs.forEach((bg) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = bg.image;
+          preloaders.push(img);
+        });
+      };
+      const onSettingsReset = () => {
+        stopTimer2();
+        if (running) scheduleNext();
+        restorePreload();
+      };
+      const onVis = onVisibilityChange2;
+      window.addEventListener("pb:kill-preload", killPreload);
+      window.addEventListener("pb:preload-restore", restorePreload);
+      window.addEventListener("pb:release-cache", killPreload);
+      window.addEventListener("pb:clear-bg-cache", killPreload);
+      window.addEventListener("pb:settings-reset", onSettingsReset);
+      cleanupFns.push(() => {
+        window.removeEventListener("pb:kill-preload", killPreload);
+        window.removeEventListener("pb:preload-restore", restorePreload);
+        window.removeEventListener("pb:release-cache", killPreload);
+        window.removeEventListener("pb:clear-bg-cache", killPreload);
+        window.removeEventListener("pb:settings-reset", onSettingsReset);
+        document.removeEventListener("keydown", onKeySeq);
+      });
+      document.addEventListener("visibilitychange", onVis);
+      const syncSafeBanner = () => {
+        const want = !!(ctx.state.settings && ctx.state.settings.safeMode);
+        const cur = root.querySelector(".home-safe");
+        if (want && !cur) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "home-safe";
+          b.id = "homeSafeExit";
+          b.textContent = "安全模式 · 点击退出";
+          b.addEventListener("click", () => {
+            ctx.update((s) => {
+              s.settings.safeMode = false;
+            });
+            window.location.reload();
+          });
+          root.querySelector(".home-top")?.prepend(b);
+        } else if (!want && cur) {
+          cur.remove();
+        }
+      };
+      let lastAutoKey = "";
       stateOff = ctx.on("state", () => {
         if (!mounted) return;
+        syncSafeBanner();
         updateLearnBadge();
-        if (reduce()) stopTimer2();
-        else if (running && !timer) scheduleNext();
+        const st = ctx.state.settings || {};
+        const autoKey = `${st.homeAutoplay}|${st.homeInterval}|${st.safeMode}|${st.motion}`;
+        if (autoKey !== lastAutoKey) {
+          lastAutoKey = autoKey;
+          stopTimer2();
+          if (!reduce() && running && homeAutoplayOn()) scheduleNext();
+        } else if (reduce()) stopTimer2();
+        else if (running && !timer && homeAutoplayOn()) scheduleNext();
       });
-      start2();
+      lastAutoKey = `${(ctx.state.settings || {}).homeAutoplay}|${(ctx.state.settings || {}).homeInterval}|${(ctx.state.settings || {}).safeMode}|${(ctx.state.settings || {}).motion}`;
       hasMountedOnce = true;
       window.homeScreen = {
         start: start2,
@@ -18699,6 +19031,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       window.clearTimeout(captionTimer);
       captionTimer = null;
       document.removeEventListener("visibilitychange", onVisibilityChange2);
+      for (const fn of cleanupFns.splice(0)) {
+        try {
+          fn();
+        } catch (err) {
+        }
+      }
       if (stateOff) {
         stateOff();
         stateOff = null;
@@ -18719,12 +19057,1016 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     "程序渲染有Three.js + WebGL同时渲染，不使用独立引擎，内存占用相对较少。",
     "文件全部由本地js+ts+html+css+webp本地处理，如果你使用的是GitHub Pages版本，那我只能说，你牛逼，这个是一般打不开的。",
     "agents使用：DeepSeek-V4.1-Flash-1214，DeepSeek-V4.1-Flash-1017，Gemini 4 Neon",
-    "制作成本：约32.47CNY",
+    "制作成本：约40.31CNY",
     "制作：初一（16）班 蔡卓翼，初一（36）班 单泊宁"
   ];
   var ABOUT_REPO_URL = "https://github.com/czy-cmd/traditional-cuts";
-  var ABOUT_VERSION = "5.12.6";
+  var ABOUT_VERSION = "5.12.7";
   var WELCOME_STORAGE_KEY = "paperBloom.welcome.v5";
+
+  // src/js/poems.js
+  var POEMS = [
+    {
+      "id": "p1",
+      "lines": [
+        "春眠不觉晓",
+        "处处闻啼鸟"
+      ],
+      "dynasty": "唐",
+      "author": "孟浩然",
+      "title": "春晓"
+    },
+    {
+      "id": "p2",
+      "lines": [
+        "床前明月光",
+        "疑是地上霜"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "静夜思"
+    },
+    {
+      "id": "p3",
+      "lines": [
+        "举头望明月",
+        "低头思故乡"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "静夜思"
+    },
+    {
+      "id": "p4",
+      "lines": [
+        "海上生明月",
+        "天涯共此时"
+      ],
+      "dynasty": "唐",
+      "author": "张九龄",
+      "title": "望月怀远"
+    },
+    {
+      "id": "p5",
+      "lines": [
+        "露从今夜白",
+        "月是故乡明"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "月夜忆舍弟"
+    },
+    {
+      "id": "p6",
+      "lines": [
+        "明月松间照",
+        "清泉石上流"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "山居秋暝"
+    },
+    {
+      "id": "p7",
+      "lines": [
+        "独在异乡为异客",
+        "每逢佳节倍思亲"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "九月九日忆山东兄弟"
+    },
+    {
+      "id": "p8",
+      "lines": [
+        "爆竹声中一岁除",
+        "春风送暖入屠苏"
+      ],
+      "dynasty": "宋",
+      "author": "王安石",
+      "title": "元日"
+    },
+    {
+      "id": "p9",
+      "lines": [
+        "千门万户曈曈日",
+        "总把新桃换旧符"
+      ],
+      "dynasty": "宋",
+      "author": "王安石",
+      "title": "元日"
+    },
+    {
+      "id": "p10",
+      "lines": [
+        "洛阳亲友如相问",
+        "一片冰心在玉壶"
+      ],
+      "dynasty": "唐",
+      "author": "王昌龄",
+      "title": "芙蓉楼送辛渐"
+    },
+    {
+      "id": "p11",
+      "lines": [
+        "秦时明月汉时关",
+        "万里长征人未还"
+      ],
+      "dynasty": "唐",
+      "author": "王昌龄",
+      "title": "出塞"
+    },
+    {
+      "id": "p12",
+      "lines": [
+        "但使龙城飞将在",
+        "不教胡马度阴山"
+      ],
+      "dynasty": "唐",
+      "author": "王昌龄",
+      "title": "出塞"
+    },
+    {
+      "id": "p13",
+      "lines": [
+        "春风又绿江南岸",
+        "明月何时照我还"
+      ],
+      "dynasty": "宋",
+      "author": "王安石",
+      "title": "泊船瓜洲"
+    },
+    {
+      "id": "p14",
+      "lines": [
+        "月落乌啼霜满天",
+        "江枫渔火对愁眠"
+      ],
+      "dynasty": "唐",
+      "author": "张继",
+      "title": "枫桥夜泊"
+    },
+    {
+      "id": "p15",
+      "lines": [
+        "姑苏城外寒山寺",
+        "夜半钟声到客船"
+      ],
+      "dynasty": "唐",
+      "author": "张继",
+      "title": "枫桥夜泊"
+    },
+    {
+      "id": "p16",
+      "lines": [
+        "沧海月明珠有泪",
+        "蓝田日暖玉生烟"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "锦瑟"
+    },
+    {
+      "id": "p17",
+      "lines": [
+        "何当共剪西窗烛",
+        "却话巴山夜雨时"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "夜雨寄北"
+    },
+    {
+      "id": "p18",
+      "lines": [
+        "君问归期未有期",
+        "巴山夜雨涨秋池"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "夜雨寄北"
+    },
+    {
+      "id": "p19",
+      "lines": [
+        "春蚕到死丝方尽",
+        "蜡炬成灰泪始干"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "无题"
+    },
+    {
+      "id": "p20",
+      "lines": [
+        "身无彩凤双飞翼",
+        "心有灵犀一点通"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "无题"
+    },
+    {
+      "id": "p21",
+      "lines": [
+        "夕阳无限好",
+        "只是近黄昏"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "登乐游原"
+    },
+    {
+      "id": "p22",
+      "lines": [
+        "嫦娥应悔偷灵药",
+        "碧海青天夜夜心"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "嫦娥"
+    },
+    {
+      "id": "p23",
+      "lines": [
+        "镂金作胜传荆俗",
+        "剪彩为人起晋风"
+      ],
+      "dynasty": "唐",
+      "author": "李商隐",
+      "title": "人日即事"
+    },
+    {
+      "id": "p24",
+      "lines": [
+        "暖汤濯我足",
+        "剪纸招我魂"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "彭衙行"
+    },
+    {
+      "id": "p25",
+      "lines": [
+        "欲剪宜春字",
+        "春寒入剪刀"
+      ],
+      "dynasty": "唐",
+      "author": "崔道融",
+      "title": "春闺"
+    },
+    {
+      "id": "p26",
+      "lines": [
+        "二十四桥明月夜",
+        "玉人何处教吹箫"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "寄扬州韩绰判官"
+    },
+    {
+      "id": "p27",
+      "lines": [
+        "停车坐爱枫林晚",
+        "霜叶红于二月花"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "山行"
+    },
+    {
+      "id": "p28",
+      "lines": [
+        "千里莺啼绿映红",
+        "水村山郭酒旗风"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "江南春"
+    },
+    {
+      "id": "p29",
+      "lines": [
+        "清明时节雨纷纷",
+        "路上行人欲断魂"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "清明"
+    },
+    {
+      "id": "p30",
+      "lines": [
+        "银烛秋光冷画屏",
+        "轻罗小扇扑流萤"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "秋夕"
+    },
+    {
+      "id": "p31",
+      "lines": [
+        "天阶夜色凉如水",
+        "卧看牵牛织女星"
+      ],
+      "dynasty": "唐",
+      "author": "杜牧",
+      "title": "秋夕"
+    },
+    {
+      "id": "p32",
+      "lines": [
+        "落霞与孤鹜齐飞",
+        "秋水共长天一色"
+      ],
+      "dynasty": "唐",
+      "author": "王勃",
+      "title": "滕王阁序"
+    },
+    {
+      "id": "p33",
+      "lines": [
+        "海内存知己",
+        "天涯若比邻"
+      ],
+      "dynasty": "唐",
+      "author": "王勃",
+      "title": "送杜少府之任蜀州"
+    },
+    {
+      "id": "p34",
+      "lines": [
+        "白日依山尽",
+        "黄河入海流"
+      ],
+      "dynasty": "唐",
+      "author": "王之涣",
+      "title": "登鹳雀楼"
+    },
+    {
+      "id": "p35",
+      "lines": [
+        "欲穷千里目",
+        "更上一层楼"
+      ],
+      "dynasty": "唐",
+      "author": "王之涣",
+      "title": "登鹳雀楼"
+    },
+    {
+      "id": "p36",
+      "lines": [
+        "黄河远上白云间",
+        "一片孤城万仞山"
+      ],
+      "dynasty": "唐",
+      "author": "王之涣",
+      "title": "凉州词"
+    },
+    {
+      "id": "p37",
+      "lines": [
+        "羌笛何须怨杨柳",
+        "春风不度玉门关"
+      ],
+      "dynasty": "唐",
+      "author": "王之涣",
+      "title": "凉州词"
+    },
+    {
+      "id": "p38",
+      "lines": [
+        "劝君更尽一杯酒",
+        "西出阳关无故人"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "送元二使安西"
+    },
+    {
+      "id": "p39",
+      "lines": [
+        "大漠孤烟直",
+        "长河落日圆"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "使至塞上"
+    },
+    {
+      "id": "p40",
+      "lines": [
+        "行到水穷处",
+        "坐看云起时"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "终南别业"
+    },
+    {
+      "id": "p41",
+      "lines": [
+        "红豆生南国",
+        "春来发几枝"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "相思"
+    },
+    {
+      "id": "p42",
+      "lines": [
+        "愿君多采撷",
+        "此物最相思"
+      ],
+      "dynasty": "唐",
+      "author": "王维",
+      "title": "相思"
+    },
+    {
+      "id": "p43",
+      "lines": [
+        "春江潮水连海平",
+        "海上明月共潮生"
+      ],
+      "dynasty": "唐",
+      "author": "张若虚",
+      "title": "春江花月夜"
+    },
+    {
+      "id": "p44",
+      "lines": [
+        "江畔何人初见月",
+        "江月何年初照人"
+      ],
+      "dynasty": "唐",
+      "author": "张若虚",
+      "title": "春江花月夜"
+    },
+    {
+      "id": "p45",
+      "lines": [
+        "人生代代无穷已",
+        "江月年年望相似"
+      ],
+      "dynasty": "唐",
+      "author": "张若虚",
+      "title": "春江花月夜"
+    },
+    {
+      "id": "p46",
+      "lines": [
+        "不知乘月几人归",
+        "落月摇情满江树"
+      ],
+      "dynasty": "唐",
+      "author": "张若虚",
+      "title": "春江花月夜"
+    },
+    {
+      "id": "p47",
+      "lines": [
+        "明月几时有",
+        "把酒问青天"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "水调歌头"
+    },
+    {
+      "id": "p48",
+      "lines": [
+        "但愿人长久",
+        "千里共婵娟"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "水调歌头"
+    },
+    {
+      "id": "p49",
+      "lines": [
+        "人有悲欢离合",
+        "月有阴晴圆缺"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "水调歌头"
+    },
+    {
+      "id": "p50",
+      "lines": [
+        "转朱阁，低绮户",
+        "照无眠"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "水调歌头"
+    },
+    {
+      "id": "p51",
+      "lines": [
+        "竹外桃花三两枝",
+        "春江水暖鸭先知"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "惠崇春江晚景"
+    },
+    {
+      "id": "p52",
+      "lines": [
+        "欲把西湖比西子",
+        "淡妆浓抹总相宜"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "饮湖上初晴后雨"
+    },
+    {
+      "id": "p53",
+      "lines": [
+        "不识庐山真面目",
+        "只缘身在此山中"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "题西林壁"
+    },
+    {
+      "id": "p54",
+      "lines": [
+        "一年好景君须记",
+        "最是橙黄橘绿时"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "赠刘景文"
+    },
+    {
+      "id": "p55",
+      "lines": [
+        "儿童强不睡",
+        "相守夜欢哗"
+      ],
+      "dynasty": "宋",
+      "author": "苏轼",
+      "title": "守岁"
+    },
+    {
+      "id": "p56",
+      "lines": [
+        "旅馆寒灯独不眠",
+        "客心何事转凄然"
+      ],
+      "dynasty": "唐",
+      "author": "高适",
+      "title": "除夜作"
+    },
+    {
+      "id": "p57",
+      "lines": [
+        "故乡今夜思千里",
+        "霜鬓明朝又一年"
+      ],
+      "dynasty": "唐",
+      "author": "高适",
+      "title": "除夜作"
+    },
+    {
+      "id": "p58",
+      "lines": [
+        "北风吹雪四更初",
+        "嘉瑞天教及岁除"
+      ],
+      "dynasty": "宋",
+      "author": "陆游",
+      "title": "除夜雪"
+    },
+    {
+      "id": "p59",
+      "lines": [
+        "半盏屠苏犹未举",
+        "灯前小草写桃符"
+      ],
+      "dynasty": "宋",
+      "author": "陆游",
+      "title": "除夜雪"
+    },
+    {
+      "id": "p60",
+      "lines": [
+        "昨夜斗回北",
+        "今朝岁起东"
+      ],
+      "dynasty": "唐",
+      "author": "孟浩然",
+      "title": "田家元日"
+    },
+    {
+      "id": "p61",
+      "lines": [
+        "千门开锁万灯明",
+        "正月中旬动帝京"
+      ],
+      "dynasty": "唐",
+      "author": "张祜",
+      "title": "正月十五夜灯"
+    },
+    {
+      "id": "p62",
+      "lines": [
+        "火树银花合",
+        "星桥铁锁开"
+      ],
+      "dynasty": "唐",
+      "author": "苏味道",
+      "title": "正月十五夜"
+    },
+    {
+      "id": "p63",
+      "lines": [
+        "东风夜放花千树",
+        "更吹落、星如雨"
+      ],
+      "dynasty": "宋",
+      "author": "辛弃疾",
+      "title": "青玉案·元夕"
+    },
+    {
+      "id": "p64",
+      "lines": [
+        "众里寻他千百度",
+        "蓦然回首，那人却在，灯火阑珊处"
+      ],
+      "dynasty": "宋",
+      "author": "辛弃疾",
+      "title": "青玉案·元夕"
+    },
+    {
+      "id": "p65",
+      "lines": [
+        "去年元夜时",
+        "花市灯如昼"
+      ],
+      "dynasty": "宋",
+      "author": "欧阳修",
+      "title": "生查子·元夕"
+    },
+    {
+      "id": "p66",
+      "lines": [
+        "月上柳梢头",
+        "人约黄昏后"
+      ],
+      "dynasty": "宋",
+      "author": "欧阳修",
+      "title": "生查子·元夕"
+    },
+    {
+      "id": "p67",
+      "lines": [
+        "国破山河在",
+        "城春草木深"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "春望"
+    },
+    {
+      "id": "p68",
+      "lines": [
+        "烽火连三月",
+        "家书抵万金"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "春望"
+    },
+    {
+      "id": "p69",
+      "lines": [
+        "好雨知时节",
+        "当春乃发生"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "春夜喜雨"
+    },
+    {
+      "id": "p70",
+      "lines": [
+        "随风潜入夜",
+        "润物细无声"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "春夜喜雨"
+    },
+    {
+      "id": "p71",
+      "lines": [
+        "两个黄鹂鸣翠柳",
+        "一行白鹭上青天"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "绝句"
+    },
+    {
+      "id": "p72",
+      "lines": [
+        "窗含西岭千秋雪",
+        "门泊东吴万里船"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "绝句"
+    },
+    {
+      "id": "p73",
+      "lines": [
+        "安得广厦千万间",
+        "大庇天下寒士俱欢颜"
+      ],
+      "dynasty": "唐",
+      "author": "杜甫",
+      "title": "茅屋为秋风所破歌"
+    },
+    {
+      "id": "p74",
+      "lines": [
+        "日暮苍山远",
+        "天寒白屋贫"
+      ],
+      "dynasty": "唐",
+      "author": "刘长卿",
+      "title": "逢雪宿芙蓉山主人"
+    },
+    {
+      "id": "p75",
+      "lines": [
+        "柴门闻犬吠",
+        "风雪夜归人"
+      ],
+      "dynasty": "唐",
+      "author": "刘长卿",
+      "title": "逢雪宿芙蓉山主人"
+    },
+    {
+      "id": "p76",
+      "lines": [
+        "千山鸟飞绝",
+        "万径人踪灭"
+      ],
+      "dynasty": "唐",
+      "author": "柳宗元",
+      "title": "江雪"
+    },
+    {
+      "id": "p77",
+      "lines": [
+        "孤舟蓑笠翁",
+        "独钓寒江雪"
+      ],
+      "dynasty": "唐",
+      "author": "柳宗元",
+      "title": "江雪"
+    },
+    {
+      "id": "p78",
+      "lines": [
+        "北风卷地白草折",
+        "胡天八月即飞雪"
+      ],
+      "dynasty": "唐",
+      "author": "岑参",
+      "title": "白雪歌送武判官归京"
+    },
+    {
+      "id": "p79",
+      "lines": [
+        "忽如一夜春风来",
+        "千树万树梨花开"
+      ],
+      "dynasty": "唐",
+      "author": "岑参",
+      "title": "白雪歌送武判官归京"
+    },
+    {
+      "id": "p80",
+      "lines": [
+        "墙角数枝梅",
+        "凌寒独自开"
+      ],
+      "dynasty": "宋",
+      "author": "王安石",
+      "title": "梅花"
+    },
+    {
+      "id": "p81",
+      "lines": [
+        "遥知不是雪",
+        "为有暗香来"
+      ],
+      "dynasty": "宋",
+      "author": "王安石",
+      "title": "梅花"
+    },
+    {
+      "id": "p82",
+      "lines": [
+        "众芳摇落独暄妍",
+        "占尽风情向小园"
+      ],
+      "dynasty": "宋",
+      "author": "林逋",
+      "title": "山园小梅"
+    },
+    {
+      "id": "p83",
+      "lines": [
+        "疏影横斜水清浅",
+        "暗香浮动月黄昏"
+      ],
+      "dynasty": "宋",
+      "author": "林逋",
+      "title": "山园小梅"
+    },
+    {
+      "id": "p84",
+      "lines": [
+        "更深月色半人家",
+        "北斗阑干南斗斜"
+      ],
+      "dynasty": "唐",
+      "author": "刘方平",
+      "title": "月夜"
+    },
+    {
+      "id": "p85",
+      "lines": [
+        "今夜偏知春气暖",
+        "虫声新透绿窗纱"
+      ],
+      "dynasty": "唐",
+      "author": "刘方平",
+      "title": "月夜"
+    },
+    {
+      "id": "p86",
+      "lines": [
+        "天街小雨润如酥",
+        "草色遥看近却无"
+      ],
+      "dynasty": "唐",
+      "author": "韩愈",
+      "title": "早春呈水部张十八员外"
+    },
+    {
+      "id": "p87",
+      "lines": [
+        "最是一年春好处",
+        "绝胜烟柳满皇都"
+      ],
+      "dynasty": "唐",
+      "author": "韩愈",
+      "title": "早春呈水部张十八员外"
+    },
+    {
+      "id": "p88",
+      "lines": [
+        "几处早莺争暖树",
+        "谁家新燕啄春泥"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "钱塘湖春行"
+    },
+    {
+      "id": "p89",
+      "lines": [
+        "乱花渐欲迷人眼",
+        "浅草才能没马蹄"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "钱塘湖春行"
+    },
+    {
+      "id": "p90",
+      "lines": [
+        "日出江花红胜火",
+        "春来江水绿如蓝"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "忆江南"
+    },
+    {
+      "id": "p91",
+      "lines": [
+        "人间四月芳菲尽",
+        "山寺桃花始盛开"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "大林寺桃花"
+    },
+    {
+      "id": "p92",
+      "lines": [
+        "离离原上草",
+        "一岁一枯荣"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "赋得古原草送别"
+    },
+    {
+      "id": "p93",
+      "lines": [
+        "野火烧不尽",
+        "春风吹又生"
+      ],
+      "dynasty": "唐",
+      "author": "白居易",
+      "title": "赋得古原草送别"
+    },
+    {
+      "id": "p94",
+      "lines": [
+        "举杯邀明月",
+        "对影成三人"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "月下独酌"
+    },
+    {
+      "id": "p95",
+      "lines": [
+        "青天有月来几时",
+        "我今停杯一问之"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "把酒问月"
+    },
+    {
+      "id": "p96",
+      "lines": [
+        "今人不见古时月",
+        "今月曾经照古人"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "把酒问月"
+    },
+    {
+      "id": "p97",
+      "lines": [
+        "谁家玉笛暗飞声",
+        "散入春风满洛城"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "春夜洛城闻笛"
+    },
+    {
+      "id": "p98",
+      "lines": [
+        "此夜曲中闻折柳",
+        "何人不起故园情"
+      ],
+      "dynasty": "唐",
+      "author": "李白",
+      "title": "春夜洛城闻笛"
+    },
+    {
+      "id": "p99",
+      "lines": [
+        "明月别枝惊鹊",
+        "清风半夜鸣蝉"
+      ],
+      "dynasty": "宋",
+      "author": "辛弃疾",
+      "title": "西江月·夜行黄沙道中"
+    },
+    {
+      "id": "p100",
+      "lines": [
+        "稻花香里说丰年",
+        "听取蛙声一片"
+      ],
+      "dynasty": "宋",
+      "author": "辛弃疾",
+      "title": "西江月·夜行黄沙道中"
+    }
+  ];
 
   // src/js/overlays.js
   function clearAllAppStorage() {
@@ -18736,14 +20078,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         if (k && (k.startsWith("paperBloom.") || k.startsWith("pb.") || k.toLowerCase().includes("paperbloom"))) keys.push(k);
       }
       for (const k of keys) ls.removeItem(k);
-      for (const k of [
-        "paperBloom.state.v4",
-        "paperBloom.state.v3",
-        "paperBloom.state.v2",
-        "paperBloom.state.v1",
-        "paperBloom.welcome.v4",
-        "paperBloom.devtools.enabled"
-      ]) {
+      for (const k of ["paperBloom.state.v4", "paperBloom.state.v3", "paperBloom.state.v2", "paperBloom.state.v1", "paperBloom.welcome.v4", "paperBloom.welcome.v5", "paperBloom.devtools.enabled"]) {
         try {
           ls.removeItem(k);
         } catch (err) {
@@ -18785,13 +20120,69 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
   }
   var TABS = [
     { id: "general", label: "通用", icon: "settings" },
+    { id: "advanced", label: "高级", icon: "lock" },
+    { id: "treasure", label: "百宝箱", icon: "sparkle" },
     { id: "about", label: "关于", icon: "info" },
     { id: "credits", label: "素材", icon: "eye" }
   ];
-  var MOTION_OPTIONS = [
-    ["auto", "跟随系统"],
-    ["reduce", "减少动效"],
-    ["full", "完整动效"]
+  var MOTION_OPTIONS = [["auto", "跟随系统"], ["reduce", "减少动效"], ["full", "完整动效"]];
+  var INTERVAL_OPTIONS = [5, 10, 20];
+  var SETTINGS_DEFAULT = {
+    sound: true,
+    motion: "auto",
+    volume: 100,
+    homeAutoplay: true,
+    homeInterval: 5,
+    disableGpu: false,
+    killPreload: false,
+    safeMode: false,
+    houseAutoRotate: false
+  };
+  var MOTIF_GUIDE = [
+    ["circle", "圆点", "团圆、圆满，最朴素的一刀。"],
+    ["diamond", "菱形", "方胜纹的简化，寓意同心相合。"],
+    ["petal", "花瓣", "花开富贵，折剪里最百搭的一笔。"],
+    ["triangle", "三角", "山的轮廓，也有“稳当”的意思。"],
+    ["coin", "铜钱", "外圆内方，招财纳福。"],
+    ["crescent", "月牙", "月缺月圆，寄托团圆与思念。"],
+    ["drop", "水滴", "春雨润物，也有“滴水穿石”的韧劲。"],
+    ["star", "星形", "星火与灯火，照亮归家的路。"],
+    ["cloud", "云纹", "祥云瑞气，寓意吉祥如意。"],
+    ["ingot", "元宝", "招财进宝，年节里的好彩头。"],
+    ["heart", "桃心", "喜结连理，表达喜爱与祝福。"],
+    ["gourd", "葫芦", "谐音“福禄”，多子多福。"]
+  ];
+  var WORKSHOP_GUIDE = [
+    ["团花", "层层花瓣向外舒展，寓意花好月圆、团圆美满。"],
+    ["双鱼", "鱼与“余”同音，双鱼寓意年年有余、和合美满。"],
+    ["蝴蝶", "“蝶”与“耋”同音，寓意长寿，也象征相伴。"],
+    ["梅花", "凌寒独开，象征坚韧与高洁，五瓣又寓五福。"],
+    ["莲花", "出淤泥而不染，寓意清正、平安与连年有余。"],
+    ["如意", "取如意之形，寓意万事顺遂、心想事成。"]
+  ];
+  var PAPER_GUIDE = [
+    ["朱砂红", "#c0392b", "最传统的窗花红，喜庆、热烈。"],
+    ["洒金红", "#b5332a", "红底洒金，富贵而不喧闹。"],
+    ["绛紫", "#7b2d4e", "沉稳的紫红，多用于婚庆与寿诞。"],
+    ["靛青", "#2e5a7a", "青出于蓝，清冷典雅。"],
+    ["松烟墨", "#2c292b", "墨色如夜，适合素雅的窗花。"],
+    ["竹青", "#2f6b57", "竹报平安，带一点春天的青。"]
+  ];
+  var FOLD_GUIDE = [
+    ["二折", "对折一次，剪出左右对称的窗花。"],
+    ["四折", "对折两次，四方对称，最常用的折法。"],
+    ["六折", "六方对称，纹样会显得更密、更圆。"],
+    ["八折", "八方对称，适合团花与细密纹样。"]
+  ];
+  var RIDDLES = [
+    { q: "“剪画聪明胜剪书”说的最可能是哪种非遗？", options: ["剪纸", "皮影", "刺绣"], a: 0 },
+    { q: "过年贴窗花，主要是贴在什么上？", options: ["窗纸或玻璃上", "门楣上", "房梁上"], a: 0 },
+    { q: "“葫芦”在民间谐音哪一种祝福？", options: ["福禄", "如意", "平安"], a: 0 },
+    { q: "“鱼”在年节窗花里常寓意什么？", options: ["年年有余", "步步高升", "寿比南山"], a: 0 },
+    { q: "剪纸里的“折剪”靠什么让纹样重复？", options: ["折叠纸张后剪", "复制粘贴图案", "用模具压印"], a: 0 },
+    { q: "“喜”字窗花里，双喜通常写作哪个字？", options: ["囍", "双", "喜喜"], a: 0 },
+    { q: "梅花、莲花、牡丹在传统纹样中通常象征什么？", options: ["品格与吉祥", "天气变化", "音乐节奏"], a: 0 },
+    { q: "贴窗花最常出现的传统节日是？", options: ["春节", "端午", "重阳"], a: 0 }
   ];
   function createOverlays(ctx) {
     let backdrop = null;
@@ -18800,13 +20191,50 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     let opener = null;
     let keyHandler = null;
     let closing = false;
+    let treasureView = "home";
+    let poemState = { idx: -1, shown: false, used: [] };
+    let drawState = null;
+    let riddleState = { idx: 0, picked: -1 };
+    let diagOpen = false;
+    let verClicks = 0;
+    let verClickTimer = null;
+    let poemSeq = 1;
     function version() {
-      return String(ctx.VERSION || "4.0.0");
+      return String(ctx.VERSION || "5.0.0");
+    }
+    function settings() {
+      return ctx.state && ctx.state.settings || SETTINGS_DEFAULT;
     }
     function normalizeTab(value) {
       const v = String(value == null ? "" : value);
       if (v === "prefs") return "general";
       return TABS.some((t) => t.id === v) ? v : "general";
+    }
+    function play(name) {
+      try {
+        ctx.playSfx(name);
+      } catch (err) {
+      }
+    }
+    function toast3(msg, type = "info") {
+      try {
+        ctx.toast(msg, type);
+      } catch (err) {
+      }
+    }
+    function icon3(name, size = 20) {
+      try {
+        return ctx.icon(name, size);
+      } catch (err) {
+        return "";
+      }
+    }
+    function updateSettings(patch, opts = {}) {
+      ctx.update((s) => {
+        s.settings = Object.assign({}, SETTINGS_DEFAULT, s.settings, patch);
+      });
+      if (opts.motion) ctx.applyMotionClass();
+      if (opts.emit) window.dispatchEvent(new CustomEvent(opts.emit));
     }
     function creditMeta(credit) {
       const c = credit || {};
@@ -18828,35 +20256,58 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           <span class="ov-credit__name">${ctx.esc(label)}</span>
           <span class="ov-credit__meta">${ctx.esc(creditMeta(c))}</span>
         </span>
-        ${hasSource ? `<span class="ov-credit__tag">来源${ctx.icon("arrowRight", 13)}</span>` : ""}
+        ${hasSource ? `<span class="ov-credit__tag">来源${icon3("arrowRight", 13)}</span>` : ""}
       </${tag}>`;
     }
     function generalHtml() {
-      const s = ctx.state.settings || {};
+      const s = settings();
       const sound = s.sound !== false;
       const motion = ["auto", "reduce", "full"].includes(s.motion) ? s.motion : "auto";
+      const volume = Number.isFinite(Number(s.volume)) ? Number(s.volume) : 100;
       return `
       <section class="ov-section" aria-labelledby="ov-sec-prefs">
         <h3 class="ov-section__title" id="ov-sec-prefs">声音与动效</h3>
         <div class="ov-card">
           <div class="ov-row">
-            <span class="ov-row__icon" aria-hidden="true">${ctx.icon(sound ? "volume" : "volumeOff", 20)}</span>
-            <div class="ov-row__text">
-              <div class="ov-row__label" id="ov-sound-label">音效</div>
-            </div>
-            <button type="button" class="ov-switch" id="ovSoundToggle" role="switch" aria-checked="${sound ? "true" : "false"}" aria-labelledby="ov-sound-label">
-              <span class="pb-sr-only">音效开关</span>
-            </button>
+            <span class="ov-row__icon" aria-hidden="true">${icon3(sound ? "volume" : "volumeOff", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-sound-label">音效</div></div>
+            <button type="button" class="ov-switch" id="ovSoundToggle" role="switch" aria-checked="${sound ? "true" : "false"}" aria-labelledby="ov-sound-label"><span class="pb-sr-only">音效开关</span></button>
           </div>
           <div class="ov-row ov-row--motion">
-            <span class="ov-row__icon" aria-hidden="true">${ctx.icon("motion", 20)}</span>
-            <div class="ov-row__text">
-              <div class="ov-row__label" id="ov-motion-label">动效</div>
-            </div>
+            <span class="ov-row__icon" aria-hidden="true">${icon3("motion", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-motion-label">动效</div></div>
             <div class="ov-segment" role="group" aria-labelledby="ov-motion-label">
-              ${MOTION_OPTIONS.map(
-        ([key, label]) => `<button type="button" class="ov-segment__btn${motion === key ? " is-active" : ""}" data-motion="${key}" aria-pressed="${motion === key ? "true" : "false"}">${label}</button>`
-      ).join("")}
+              ${MOTION_OPTIONS.map(([key, label]) => `<button type="button" class="ov-segment__btn${motion === key ? " is-active" : ""}" data-motion="${key}" aria-pressed="${motion === key ? "true" : "false"}">${label}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="ov-section" aria-labelledby="ov-sec-volume">
+        <h3 class="ov-section__title" id="ov-sec-volume">音量</h3>
+        <div class="ov-card">
+          <div class="ov-row">
+            <span class="ov-row__icon" aria-hidden="true">${icon3("volume", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-volume-label">音效与雨声音量</div></div>
+            <div class="ov-range">
+              <input type="range" id="ovVolumeRange" min="0" max="100" step="5" value="${volume}" aria-labelledby="ov-volume-label" />
+              <span class="ov-range__val" id="ovVolumeVal">${volume}%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="ov-section" aria-labelledby="ov-sec-home">
+        <h3 class="ov-section__title" id="ov-sec-home">首页背景</h3>
+        <div class="ov-card">
+          <div class="ov-row">
+            <span class="ov-row__icon" aria-hidden="true">${icon3("grid", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-autoplay-label">自动轮播</div></div>
+            <button type="button" class="ov-switch" id="ovAutoplayToggle" role="switch" aria-checked="${s.homeAutoplay !== false ? "true" : "false"}" aria-labelledby="ov-autoplay-label"><span class="pb-sr-only">首页背景自动轮播</span></button>
+          </div>
+          <div class="ov-row ov-row--motion">
+            <span class="ov-row__icon" aria-hidden="true">${icon3("motion", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-interval-label">轮播间隔</div></div>
+            <div class="ov-segment" role="group" aria-labelledby="ov-interval-label">
+              ${INTERVAL_OPTIONS.map((n) => `<button type="button" class="ov-segment__btn${Number(s.homeInterval) === n ? " is-active" : ""}" data-interval="${n}" aria-pressed="${Number(s.homeInterval) === n ? "true" : "false"}">${n} 秒</button>`).join("")}
             </div>
           </div>
         </div>
@@ -18865,36 +20316,275 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         <h3 class="ov-section__title" id="ov-sec-data">数据</h3>
         <div class="ov-card">
           <div class="ov-row">
-            <span class="ov-row__icon ov-row__icon--danger" aria-hidden="true">${ctx.icon("reset", 20)}</span>
-            <div class="ov-row__text">
-              <div class="ov-row__label" id="ov-reset-label">重置全部数据</div>
-            </div>
+            <span class="ov-row__icon ov-row__icon--danger" aria-hidden="true">${icon3("reset", 20)}</span>
+            <div class="ov-row__text"><div class="ov-row__label" id="ov-reset-label">重置全部数据</div></div>
             <button type="button" class="ov-danger-btn" id="ovResetBtn" aria-labelledby="ov-reset-label">重置</button>
           </div>
         </div>
       </section>`;
     }
+    function diagText() {
+      let gl = "未知";
+      try {
+        const c = document.createElement("canvas");
+        const g = c.getContext("webgl2") || c.getContext("webgl");
+        gl = g ? "WebGL 可用" : "WebGL 不可用";
+      } catch (err) {
+        gl = "WebGL 检测失败";
+      }
+      let used = 0;
+      try {
+        used = JSON.stringify(ctx.state).length;
+      } catch (err) {
+      }
+      const hash = window.location && window.location.hash || "";
+      return [
+        `纸上生花 ${version()}（关于小版本 ${ABOUT_VERSION}）`,
+        `页面：${window.location.pathname.split("/").pop() || "index.html"} ${hash}`,
+        `视口：${window.innerWidth}×${window.innerHeight} · DPR ${window.devicePixelRatio || 1}`,
+        `存档：约 ${used} 字符 · 窗花 ${(ctx.state.ownedFlowers || []).length} 枚`,
+        `图形：${gl} · 禁用 GPU 开关 ${settings().disableGpu ? "开" : "关"}`,
+        `预加载：${settings().killPreload ? "已杀死" : "正常"} · 安全模式 ${settings().safeMode ? "开" : "关"}`,
+        `动效：${settings().motion} · 音量：${settings().volume}%`
+      ].join("\n");
+    }
+    function advancedHtml() {
+      const s = settings();
+      const rowSwitch = (key, id, iconName, label, sub, danger) => `
+      <div class="ov-row ov-row--stack">
+        <span class="ov-row__icon${danger ? " ov-row__icon--danger" : ""}" aria-hidden="true">${icon3(iconName, 20)}</span>
+        <div class="ov-row__text">
+          <div class="ov-row__label" id="${id}-label">${label}</div>
+          ${sub ? `<div class="ov-row__sub${danger ? " ov-row__sub--danger" : ""}">${sub}</div>` : ""}
+        </div>
+        <button type="button" class="ov-switch" id="${id}" role="switch" aria-checked="${s[key] ? "true" : "false"}" aria-labelledby="${id}-label"><span class="pb-sr-only">${label}</span></button>
+      </div>`;
+      const rowBtn = (id, iconName, label, sub, btnText, danger) => `
+      <div class="ov-row ov-row--stack">
+        <span class="ov-row__icon${danger ? " ov-row__icon--danger" : ""}" aria-hidden="true">${icon3(iconName, 20)}</span>
+        <div class="ov-row__text">
+          <div class="ov-row__label" id="${id}-label">${label}</div>
+          ${sub ? `<div class="ov-row__sub${danger ? " ov-row__sub--danger" : ""}">${sub}</div>` : ""}
+        </div>
+        <${danger ? 'button type="button" class="ov-danger-btn"' : 'button type="button" class="ov-mini-btn"'} id="${id}" aria-labelledby="${id}-label">${btnText}</button>
+      </div>`;
+      return `
+      <section class="ov-section" aria-labelledby="ov-sec-adv-perf">
+        <h3 class="ov-section__title" id="ov-sec-adv-perf">性能与兼容</h3>
+        <div class="ov-card">
+          ${rowSwitch("disableGpu", "ovDisableGpu", "lock", "禁用 GPU", "可能会导致房子崩溃", true)}
+          ${rowSwitch("killPreload", "ovKillPreload", "download", "杀死后台预加载", "极度卡顿，非内存极小不建议开启", true)}
+          ${rowSwitch("safeMode", "ovSafeMode", "eye", "安全模式", "下次启动跳过开场、告示、3D 与雨声；主界面顶部可退出", false)}
+        </div>
+      </section>
+      <section class="ov-section" aria-labelledby="ov-sec-adv-emg">
+        <h3 class="ov-section__title" id="ov-sec-adv-emg">应急工具</h3>
+        <div class="ov-card">
+          ${rowBtn("ovResetSettings", "reset", "重置设置开关", "音效、动效、音量、背景轮播等恢复默认；保留作品与进度", "重置", false)}
+          ${rowBtn("ovDiagBtn", "info", "诊断信息", "版本、存档占用、WebGL 与预加载状态", "查看", false)}
+          ${rowBtn("ovReloadBtn", "redo", "应急重载", "清掉本次会话临时状态后刷新页面；不删存档", "重载", false)}
+          ${rowBtn("ovExportSave", "download", "导出存档备份", "把当前存档导出为 JSON 文件", "导出", false)}
+          ${rowBtn("ovImportSave", "scroll", "导入存档备份", "校验后覆盖当前存档；导入前会先本地备份旧档", "导入", false)}
+          ${rowBtn("ovReleaseCache", "trash", "释放图片 / 纹理缓存", "丢弃已预热的图片与贴图引用，缓解内存压力", "释放", false)}
+          ${rowBtn("ovClearBgCache", "grid", "清空背景缓存", "清空首页背景图片缓存，下次切换时重新加载", "清空", false)}
+          ${rowBtn("ovReplayOpening", "play", "强制重播开场", "回到开场 Logo 重新走一遍（保留存档）", "重播", true)}
+        </div>
+        <input type="file" id="ovImportFile" accept=".json,application/json" hidden />
+        <div class="ov-diag" id="ovDiagBox"${diagOpen ? "" : " hidden"}>
+          <pre class="ov-diag__pre" id="ovDiagOut">${ctx.esc(diagText())}</pre>
+          <button type="button" class="ov-mini-btn" id="ovDiagCopy">复制</button>
+        </div>
+      </section>`;
+    }
+    const TREASURE_TOOLS = [
+      ["poems", "窗诗", "100 首经典诗词名句", "scroll"],
+      ["motifs", "纹样寓意", "12 花样 · 6 纹样 · 6 纸色", "flower"],
+      ["draw", "灵感抽签", "随机纸色、折法与纹样", "sparkle"],
+      ["colors", "传统色卡", "六种纸色与色值", "eye"],
+      ["riddles", "窗花灯谜", "8 道窗花小知识", "heart"],
+      ["eggs", "彩蛋册", "已解锁与未解锁的彩蛋", "star"]
+    ];
+    function treasureHtml() {
+      if (treasureView !== "home" && treasureView !== "poems") {
+      }
+      const views = {
+        home: treasureHomeHtml,
+        poems: treasurePoemsHtml,
+        motifs: treasureMotifsHtml,
+        draw: treasureDrawHtml,
+        colors: treasureColorsHtml,
+        riddles: treasureRiddlesHtml,
+        eggs: treasureEggsHtml
+      };
+      const fn = views[treasureView] || treasureHomeHtml;
+      return fn();
+    }
+    function treasureHead(title, sub) {
+      return `<div class="ov-treasure-head">
+      <button type="button" class="ov-mini-btn" data-treasure-back>← 百宝箱</button>
+      <div class="ov-treasure-head__title"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div>
+    </div>`;
+    }
+    function treasureHomeHtml() {
+      return `
+      <div class="ov-treasure">
+        <div class="ov-treasure-grid">
+          ${TREASURE_TOOLS.map(([id, name, desc, ico]) => `
+            <button type="button" class="ov-treasure-tile" data-treasure-go="${id}">
+              <span class="ov-treasure-tile__icon" aria-hidden="true">${icon3(ico, 22)}</span>
+              <span class="ov-treasure-tile__name">${name}</span>
+              <span class="ov-treasure-tile__desc">${desc}</span>
+            </button>`).join("")}
+        </div>
+      </div>`;
+    }
+    function poemPick() {
+      if (poemState.used.length >= POEMS.length - 1) poemState.used = [];
+      let idx = -1;
+      let guard = 0;
+      while ((idx < 0 || poemState.used.includes(idx) || idx === 99) && guard++ < 400) {
+        idx = Math.floor(Math.random() * (POEMS.length - 1));
+      }
+      poemState.idx = idx;
+      poemState.used.push(idx);
+      poemState.shown = false;
+    }
+    function poemIsHidden() {
+      return poemState.used.length >= POEMS.length - 1;
+    }
+    function treasurePoemsHtml() {
+      if (poemState.idx < 0) poemPick();
+      const p = POEMS[poemState.idx] || POEMS[0];
+      const gold = poemState.idx === 99 ? " is-gold" : "";
+      return `
+      ${treasureHead("窗诗", `收录 ${POEMS.length} 首 · 点击诗签展开`)}
+      <div class="ov-poem-wrap">
+        <button type="button" class="ov-poem${gold}${poemState.shown ? " is-shown" : ""}" id="ovPoemCard" aria-label="诗签，点击展开或合上">
+          <span class="ov-poem__inner">
+            <span class="ov-poem__face ov-poem__face--back">
+              <span class="ov-poem__mark" aria-hidden="true">诗</span>
+              <span class="ov-poem__hint">点击展笺</span>
+            </span>
+            <span class="ov-poem__face ov-poem__face--front">
+              <span class="ov-poem__line">${ctx.esc(p.lines[0])}</span>
+              <span class="ov-poem__line">${ctx.esc(p.lines[1])}</span>
+              <span class="ov-poem__meta">${ctx.esc(p.dynasty)} · ${ctx.esc(p.author)} 《${ctx.esc(p.title)}》</span>
+            </span>
+          </span>
+        </button>
+        <div class="ov-poem-actions">
+          <button type="button" class="ov-mini-btn" id="ovPoemNext">换一首</button>
+          <button type="button" class="ov-mini-btn" id="ovPoemCopy">复制</button>
+        </div>
+        <p class="ov-poem-count">本轮已抽 ${poemState.used.length} / ${POEMS.length}</p>
+      </div>`;
+    }
+    function treasureMotifsHtml() {
+      return `
+      ${treasureHead("纹样寓意", "剪纸里的好彩头")}
+      <div class="ov-guide">
+        <section class="ov-section"><h3 class="ov-section__title"><span>自由裁剪 · 花样</span><span class="ov-count">${MOTIF_GUIDE.length} 种</span></h3>
+          <div class="ov-card ov-guide__list">${MOTIF_GUIDE.map(([id, name, desc]) => `<div class="ov-guide__row"><b>${name}</b><span>${desc}</span></div>`).join("")}</div>
+        </section>
+        <section class="ov-section"><h3 class="ov-section__title"><span>做一张窗花 · 纹样</span><span class="ov-count">${WORKSHOP_GUIDE.length} 种</span></h3>
+          <div class="ov-card ov-guide__list">${WORKSHOP_GUIDE.map(([name, desc]) => `<div class="ov-guide__row"><b>${name}</b><span>${desc}</span></div>`).join("")}</div>
+        </section>
+        <section class="ov-section"><h3 class="ov-section__title"><span>纸色</span><span class="ov-count">${PAPER_GUIDE.length} 色</span></h3>
+          <div class="ov-card ov-guide__list">${PAPER_GUIDE.map(([name, hex, desc]) => `<div class="ov-guide__row"><b><i class="ov-swatch" style="background:${hex}"></i>${name}</b><span>${desc}</span></div>`).join("")}</div>
+        </section>
+        <section class="ov-section"><h3 class="ov-section__title"><span>折法</span><span class="ov-count">${FOLD_GUIDE.length} 种</span></h3>
+          <div class="ov-card ov-guide__list">${FOLD_GUIDE.map(([name, desc]) => `<div class="ov-guide__row"><b>${name}</b><span>${desc}</span></div>`).join("")}</div>
+        </section>
+      </div>`;
+    }
+    function treasureDrawHtml() {
+      if (!drawState) drawState = drawOne();
+      const d = drawState;
+      return `
+      ${treasureHead("灵感抽签", "不知道剪什么时，交给运气")}
+      <div class="ov-draw">
+        <div class="ov-draw__card">
+          <div class="ov-draw__row"><span>纸色</span><b><i class="ov-swatch" style="background:${d.color.hex}"></i>${d.color.name}</b></div>
+          <div class="ov-draw__row"><span>折法</span><b>${d.fold}</b></div>
+          <div class="ov-draw__row"><span>纹样</span><b>${d.motif}</b></div>
+          <p class="ov-draw__idea">${d.line}</p>
+        </div>
+        <div class="ov-poem-actions">
+          <button type="button" class="ov-mini-btn" id="ovDrawNext">再抽一签</button>
+          <button type="button" class="ov-mini-btn" id="ovDrawCut">去自由裁剪</button>
+          <button type="button" class="ov-mini-btn" id="ovDrawWorkshop">去做一张窗花</button>
+        </div>
+      </div>`;
+    }
+    function drawOne() {
+      const color = PAPER_GUIDE[Math.floor(Math.random() * PAPER_GUIDE.length)];
+      const folds = [2, 4, 6, 8];
+      const fold = folds[Math.floor(Math.random() * folds.length)] + "折";
+      const motif = MOTIF_GUIDE[Math.floor(Math.random() * MOTIF_GUIDE.length)][1];
+      const lines = ["慢一点下剪，红纸会记住你的手。", "先剪一个大形，再补细处。", "把今天的心情剪进去。", "留白也是窗花的一部分。", "剪坏了就重来，红纸多的是。"];
+      return { color: { name: color[0], hex: color[1] }, fold, motif, line: lines[Math.floor(Math.random() * lines.length)] };
+    }
+    function treasureColorsHtml() {
+      return `
+      ${treasureHead("传统色卡", "点击色块复制色值")}
+      <div class="ov-colors">
+        ${PAPER_GUIDE.map(([name, hex, desc]) => `
+          <button type="button" class="ov-color" data-color="${hex}" data-color-name="${name}">
+            <span class="ov-color__chip" style="background:${hex}"></span>
+            <span class="ov-color__text"><b>${name}</b><span>${hex} · ${desc}</span></span>
+          </button>`).join("")}
+      </div>`;
+    }
+    function treasureRiddlesHtml() {
+      const item = RIDDLES[riddleState.idx] || RIDDLES[0];
+      const picked = riddleState.picked;
+      return `
+      ${treasureHead("窗花灯谜", `第 ${riddleState.idx + 1} / ${RIDDLES.length} 题`)}
+      <div class="ov-riddle">
+        <p class="ov-riddle__q">${item.q}</p>
+        <div class="ov-riddle__opts">
+          ${item.options.map((opt, i) => {
+        let cls = "";
+        if (picked >= 0) cls = i === item.a ? " is-right" : i === picked ? " is-wrong" : "";
+        return `<button type="button" class="ov-riddle__opt${cls}" data-riddle-opt="${i}"${picked >= 0 ? " disabled" : ""}>${opt}</button>`;
+      }).join("")}
+        </div>
+        <div class="ov-poem-actions">
+          <button type="button" class="ov-mini-btn" id="ovRiddleNext">${picked >= 0 ? "下一题" : "跳过"}</button>
+        </div>
+      </div>`;
+    }
+    function treasureEggsHtml() {
+      const unlocked = ctx.state && ctx.state.eggs || {};
+      const n = EGGS.filter((e) => unlocked[e.id]).length;
+      return `
+      ${treasureHead("彩蛋册", `已找到 ${n} / ${EGGS.length} 枚`)}
+      <div class="ov-egg-list">
+        ${EGGS.map((e) => {
+        const on3 = !!unlocked[e.id];
+        return `<div class="ov-egg${on3 ? " is-on" : ""}">
+            <span class="ov-egg__seal" aria-hidden="true">${on3 ? "剪" : "？"}</span>
+            <span class="ov-egg__text"><b>${on3 ? ctx.esc(e.name) : "未解锁"}</b><span>${ctx.esc(on3 ? e.how : e.hint)}</span></span>
+          </div>`;
+      }).join("")}
+      </div>`;
+    }
     function aboutHtml() {
-      const lines = ABOUT_LINES.map(
-        (line, i) => `
-      <li class="ov-aboutline">
-        <span class="ov-aboutline__text" data-about-line="${i}">${ctx.esc(line)}</span>
-      </li>`
-      ).join("");
+      const lines = ABOUT_LINES.map((line, i) => `
+      <li class="ov-aboutline"><span class="ov-aboutline__text" data-about-line="${i}">${ctx.esc(line)}</span></li>`).join("");
       return `
       <div class="ov-about">
         <div class="ov-brandcard">
           <div class="ov-brandcard__text">
             <div class="ov-brandcard__name">纸上生花</div>
-            <div class="ov-brandcard__ver">版本 ${ctx.esc(ABOUT_VERSION)}</div>
+            <div class="ov-brandcard__ver" id="ovVersion" role="button" tabindex="0" title="版本 ${ctx.esc(ABOUT_VERSION)}">版本 ${ctx.esc(ABOUT_VERSION)}</div>
           </div>
         </div>
         <section class="ov-section" aria-labelledby="ov-sec-about">
           <h3 class="ov-section__title" id="ov-sec-about">关于</h3>
-          <div class="ov-card ov-card--about">
-            <ul class="ov-aboutlines" id="ov-aboutlines">${lines}</ul>
-          </div>
+          <div class="ov-card ov-card--about"><ul class="ov-aboutlines" id="ov-aboutlines">${lines}</ul></div>
         </section>
+        <p class="ov-ver-egg" id="ovVerEgg" hidden>这行小字只在点亮版本号后才出现：纸短情长，慢慢开。</p>
         <div class="ov-about__actions">
           <a class="ov-linkbtn" id="ovProcessLink" data-ov-process href="../过程.html" target="_blank" rel="noopener noreferrer"><span>制作过程</span></a>
           <a class="ov-linkbtn" id="ovGithubLink" data-ov-github href="${ctx.esc(ABOUT_REPO_URL)}" target="_blank" rel="noopener noreferrer"><span>GitHub 仓库</span></a>
@@ -18907,6 +20597,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       const flowers = Array.isArray(ctx.catalog) ? ctx.catalog : [];
       const bgItems = bgs.map((bg) => creditCard({ name: bg.title, image: bg.image, credit: bg.credit })).join("");
       const flowerItems = flowers.map((f) => creditCard(f)).join("");
+      const unlocked = ctx.state && ctx.state.eggs || {};
       return `
       <div class="ov-credits-wrap">
         <section class="ov-section" aria-labelledby="ov-sec-bg">
@@ -18917,7 +20608,20 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           <h3 class="ov-section__title" id="ov-sec-flower"><span>窗花照片</span><span class="ov-count">${flowers.length} 张</span></h3>
           <div class="ov-credits" id="ovCreditsFlower">${flowerItems}</div>
         </section>
+        <section class="ov-section ov-eggs-guide" aria-labelledby="ov-sec-eggs">
+          <h3 class="ov-section__title" id="ov-sec-eggs"><span>彩蛋与触发方式</span><span class="ov-count">${EGGS.filter((e) => unlocked[e.id]).length} / ${EGGS.length} 已解锁</span></h3>
+          <div class="ov-card ov-eggs-guide__list">
+            ${EGGS.map((e, i) => `<div class="ov-guide__row"><b>${i + 1}. ${ctx.esc(e.name)}</b><span>${ctx.esc(e.how)}</span></div>`).join("")}
+          </div>
+        </section>
       </div>`;
+    }
+    function bodyHtml() {
+      if (tab === "advanced") return advancedHtml();
+      if (tab === "treasure") return treasureHtml();
+      if (tab === "about") return aboutHtml();
+      if (tab === "credits") return creditsHtml();
+      return generalHtml();
     }
     function render() {
       if (!panel) return;
@@ -18926,28 +20630,22 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         <aside class="ov-side">
           <div class="ov-side__brand">
             <span class="ov-brandmark ov-brandmark--sm" aria-hidden="true">剪</span>
-            <div class="ov-side__brandtext">
-              <div class="ov-side__name">纸上生花</div>
-            </div>
+            <div class="ov-side__brandtext"><div class="ov-side__name">纸上生花</div></div>
           </div>
           <nav class="ov-nav" role="tablist" aria-label="设置分类">
-            ${TABS.map(
-        (t) => `
+            ${TABS.map((t) => `
             <button type="button" class="ov-tab${t.id === tab ? " is-active" : ""}" role="tab" id="ovTab-${t.id}" data-tab="${t.id}" aria-selected="${t.id === tab ? "true" : "false"}" aria-controls="ovBody" tabindex="${t.id === tab ? "0" : "-1"}">
-              ${ctx.icon(t.icon, 16)}<span>${t.label}</span>
-            </button>`
-      ).join("")}
+              ${icon3(t.icon, 16)}<span>${t.label}</span>
+            </button>`).join("")}
           </nav>
           <div class="ov-side__foot">v${ctx.esc(version().split(".").slice(0, 2).join("."))}</div>
         </aside>
         <section class="ov-main">
           <header class="ov-head">
             <h2 class="ov-title" id="ov-settings-title">设置</h2>
-            <button type="button" class="ov-close" id="ovCloseBtn" aria-label="关闭" title="关闭">${ctx.icon("close", 20)}</button>
+            <button type="button" class="ov-close" id="ovCloseBtn" aria-label="关闭" title="关闭">${icon3("close", 20)}</button>
           </header>
-          <div class="ov-body pb-scroll" id="ovBody" role="tabpanel" aria-labelledby="ovTab-${tab}">
-            ${tab === "general" ? generalHtml() : tab === "about" ? aboutHtml() : creditsHtml()}
-          </div>
+          <div class="ov-body pb-scroll" id="ovBody" role="tabpanel" aria-labelledby="ovTab-${tab}">${bodyHtml()}</div>
         </section>
       </div>`;
       bind2();
@@ -18955,10 +20653,271 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     function switchTab(next) {
       const target = normalizeTab(next);
       if (target === tab) return;
-      ctx.playSfx("click");
+      play("click");
       tab = target;
+      if (tab === "treasure") treasureView = "home";
       render();
       panel?.querySelector(`.ov-tab[data-tab="${tab}"]`)?.focus();
+    }
+    function downloadJson(name, obj) {
+      try {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        toast3("导出失败", "error");
+      }
+    }
+    async function confirmAction(opts) {
+      try {
+        return await ctx.confirm(opts);
+      } catch (err) {
+        return false;
+      }
+    }
+    function bindAdvanced() {
+      const s = settings();
+      const sw = (id, key, after) => {
+        panel.querySelector(id)?.addEventListener("click", () => {
+          const next = !s[key];
+          updateSettings({ [key]: next }, { emit: after && next ? after : "" });
+          play("click");
+          if (key === "killPreload") window.dispatchEvent(new CustomEvent(next ? "pb:kill-preload" : "pb:preload-restore"));
+          if (key === "disableGpu") window.dispatchEvent(new CustomEvent("pb:gpu-pref-changed"));
+          render();
+          panel?.querySelector(id)?.focus();
+        });
+      };
+      sw("#ovKillPreload", "killPreload");
+      sw("#ovDisableGpu", "disableGpu");
+      sw("#ovSafeMode", "safeMode");
+      panel.querySelector("#ovResetSettings")?.addEventListener("click", async () => {
+        play("click");
+        const ok = await confirmAction({ title: "重置设置开关？", message: "音效、动效、音量、背景轮播与高级开关会恢复默认；作品、进度与房子布置保留。", okText: "重置设置", cancelText: "取消" });
+        if (!ok) return;
+        ctx.update((st) => {
+          st.settings = Object.assign({}, SETTINGS_DEFAULT);
+        });
+        ctx.applyMotionClass();
+        window.dispatchEvent(new CustomEvent("pb:settings-reset"));
+        toast3("设置已恢复默认（作品保留）", "success");
+        render();
+      });
+      panel.querySelector("#ovDiagBtn")?.addEventListener("click", () => {
+        diagOpen = !diagOpen;
+        const box = panel.querySelector("#ovDiagBox");
+        const out = panel.querySelector("#ovDiagOut");
+        if (out) out.textContent = diagText();
+        if (box) box.hidden = !diagOpen;
+        play("click");
+      });
+      panel.querySelector("#ovDiagCopy")?.addEventListener("click", async () => {
+        const text = diagText();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+          else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          toast3("已复制诊断信息", "success");
+        } catch (err) {
+          toast3("复制失败，请手动选择文本", "error");
+        }
+      });
+      panel.querySelector("#ovReloadBtn")?.addEventListener("click", async () => {
+        play("click");
+        const ok = await confirmAction({ title: "应急重载？", message: "清掉本次会话的临时状态并刷新页面，不会删除存档。", okText: "重载页面", cancelText: "取消" });
+        if (!ok) return;
+        try {
+          sessionStorage.removeItem("paperBloom.safeBoot");
+        } catch (err) {
+        }
+        window.location.reload();
+      });
+      panel.querySelector("#ovExportSave")?.addEventListener("click", () => {
+        play("click");
+        const stamp = (/* @__PURE__ */ new Date()).toISOString().slice(0, 19).replace(/[:T]/g, "-");
+        downloadJson(`paperBloom-state-${stamp}.json`, ctx.state);
+        toast3("已导出存档备份", "success");
+      });
+      panel.querySelector("#ovImportSave")?.addEventListener("click", () => {
+        play("click");
+        panel.querySelector("#ovImportFile")?.click();
+      });
+      panel.querySelector("#ovImportFile")?.addEventListener("change", async (ev) => {
+        const file = ev.target && ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const obj = JSON.parse(text);
+          if (!obj || typeof obj !== "object" || !Array.isArray(obj.ownedFlowers) || !obj.mainLoop) throw new Error("结构不符");
+          const ok = await confirmAction({ title: "导入存档？", message: "当前存档会先在本机备份，然后被导入的存档覆盖并刷新页面。", okText: "导入并刷新", cancelText: "取消", danger: true });
+          if (!ok) return;
+          try {
+            localStorage.setItem("paperBloom.state.v5.bak", JSON.stringify(ctx.state));
+          } catch (err) {
+          }
+          obj.version = 5;
+          localStorage.setItem("paperBloom.state.v5", JSON.stringify(obj));
+          toast3("已导入存档，正在刷新…", "success");
+          setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+          toast3("导入失败：不是有效的存档文件", "error");
+        } finally {
+          try {
+            ev.target.value = "";
+          } catch (err) {
+          }
+        }
+      });
+      panel.querySelector("#ovReleaseCache")?.addEventListener("click", () => {
+        play("click");
+        window.dispatchEvent(new CustomEvent("pb:release-cache"));
+        try {
+          if (window.gc) window.gc();
+        } catch (err) {
+        }
+        toast3("已请求释放图片 / 纹理缓存", "success");
+      });
+      panel.querySelector("#ovClearBgCache")?.addEventListener("click", () => {
+        play("click");
+        window.dispatchEvent(new CustomEvent("pb:clear-bg-cache"));
+        toast3("已清空背景缓存", "success");
+      });
+      panel.querySelector("#ovReplayOpening")?.addEventListener("click", async () => {
+        play("click");
+        const ok = await confirmAction({ title: "重播开场？", message: "会回到开场 Logo 重新走一遍；存档、窗花与房子布置保留。", okText: "重播开场", cancelText: "取消", danger: true });
+        if (!ok) return;
+        closeSettings();
+        window.setTimeout(() => {
+          try {
+            const base = window.location.href.split("#")[0];
+            window.location.href = new URL("开局logo.html?launch=1", base).href;
+          } catch (err) {
+            window.location.reload();
+          }
+        }, 200);
+      });
+    }
+    function bindTreasure() {
+      panel.querySelectorAll("[data-treasure-back]").forEach((btn2) => btn2.addEventListener("click", () => {
+        play("click");
+        treasureView = "home";
+        render();
+      }));
+      panel.querySelectorAll("[data-treasure-go]").forEach((btn2) => btn2.addEventListener("click", () => {
+        play("click");
+        treasureView = btn2.getAttribute("data-treasure-go");
+        render();
+      }));
+      if (treasureView === "poems") {
+        const card = panel.querySelector("#ovPoemCard");
+        card?.addEventListener("click", () => {
+          poemState.shown = !poemState.shown;
+          card.classList.toggle("is-shown", poemState.shown);
+          play("click");
+          if (poemState.shown && poemState.idx === 99) ctx.unlockEgg("shicheng");
+        });
+        panel.querySelector("#ovPoemNext")?.addEventListener("click", () => {
+          play("click");
+          if (poemIsHidden()) {
+            poemState.idx = 99;
+            poemState.used = Array.from({ length: POEMS.length - 1 }, (_, i) => i);
+            poemState.used.push(99);
+          } else poemPick();
+          poemState.shown = false;
+          render();
+          if (poemState.idx === 99) toast3("抽到了隐藏的第一百首", "success");
+        });
+        panel.querySelector("#ovPoemCopy")?.addEventListener("click", async () => {
+          const p = POEMS[poemState.idx] || POEMS[0];
+          const text = `${p.lines[0]}，${p.lines[1]}。
+——${p.dynasty} · ${p.author}《${p.title}》`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+            else {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            }
+            toast3("已复制这首诗", "success");
+          } catch (err) {
+            toast3("复制失败", "error");
+          }
+        });
+      }
+      if (treasureView === "draw") {
+        panel.querySelector("#ovDrawNext")?.addEventListener("click", () => {
+          play("click");
+          drawState = drawOne();
+          render();
+        });
+        panel.querySelector("#ovDrawCut")?.addEventListener("click", () => {
+          play("click");
+          closeSettings();
+          try {
+            ctx.go("#/cut/free");
+          } catch (err) {
+          }
+        });
+        panel.querySelector("#ovDrawWorkshop")?.addEventListener("click", () => {
+          play("click");
+          closeSettings();
+          try {
+            ctx.go("#/workshop");
+          } catch (err) {
+          }
+        });
+      }
+      if (treasureView === "colors") {
+        panel.querySelectorAll("[data-color]").forEach((btn2) => btn2.addEventListener("click", async () => {
+          const hex = btn2.getAttribute("data-color");
+          const name = btn2.getAttribute("data-color-name");
+          play("click");
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(hex);
+            else {
+              const ta = document.createElement("textarea");
+              ta.value = hex;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            }
+            toast3(`已复制 ${name} ${hex}`, "success");
+          } catch (err) {
+            toast3(`${name} ${hex}`, "info");
+          }
+        }));
+      }
+      if (treasureView === "riddles") {
+        const item = RIDDLES[riddleState.idx] || RIDDLES[0];
+        panel.querySelectorAll("[data-riddle-opt]").forEach((btn2) => btn2.addEventListener("click", () => {
+          if (riddleState.picked >= 0) return;
+          riddleState.picked = Number(btn2.getAttribute("data-riddle-opt"));
+          play(riddleState.picked === item.a ? "success" : "error");
+          render();
+        }));
+        panel.querySelector("#ovRiddleNext")?.addEventListener("click", () => {
+          play("click");
+          riddleState.idx = (riddleState.idx + 1) % RIDDLES.length;
+          riddleState.picked = -1;
+          render();
+        });
+      }
     }
     function bind2() {
       if (!panel) return;
@@ -18976,7 +20935,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           else if (e.key === "Home") nextIdx = 0;
           else if (e.key === "End") nextIdx = TABS.length - 1;
           if (nextIdx === idx) return;
-          ctx.playSfx("click");
+          play("click");
           tab = TABS[nextIdx].id;
           render();
           panel?.querySelector(`.ov-tab[data-tab="${tab}"]`)?.focus();
@@ -18984,37 +20943,49 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       });
       if (tab === "general") {
         panel.querySelector("#ovSoundToggle")?.addEventListener("click", () => {
-          const next = !ctx.state.settings.sound;
-          ctx.update((s) => {
-            s.settings.sound = next;
-          });
-          if (next) ctx.playSfx("click");
+          const next = !settings().sound;
+          updateSettings({ sound: next });
+          if (next) play("click");
           render();
           panel?.querySelector("#ovSoundToggle")?.focus();
         });
-        panel.querySelectorAll(".ov-segment__btn").forEach((btn2) => {
+        panel.querySelectorAll(".ov-segment__btn[data-motion]").forEach((btn2) => {
           btn2.addEventListener("click", () => {
             const value = btn2.getAttribute("data-motion");
-            if (!["auto", "reduce", "full"].includes(value)) return;
-            if (ctx.state.settings.motion === value) return;
-            ctx.update((s) => {
-              s.settings.motion = value;
-            });
-            ctx.applyMotionClass();
-            ctx.playSfx("click");
+            if (!["auto", "reduce", "full"].includes(value) || settings().motion === value) return;
+            updateSettings({ motion: value }, { motion: true });
+            play("click");
             render();
             panel?.querySelector(`.ov-segment__btn[data-motion="${value}"]`)?.focus();
           });
         });
-        panel.querySelector("#ovResetBtn")?.addEventListener("click", async () => {
-          ctx.playSfx("click");
-          const ok = await ctx.confirm({
-            title: "重置全部数据？",
-            message: "学习进度、窗花、房子布置、设置与告示记录将全部清空，且无法恢复。",
-            okText: "确认重置",
-            cancelText: "取消",
-            danger: true
+        panel.querySelector("#ovAutoplayToggle")?.addEventListener("click", () => {
+          updateSettings({ homeAutoplay: settings().homeAutoplay === false });
+          play("click");
+          render();
+          panel?.querySelector("#ovAutoplayToggle")?.focus();
+        });
+        panel.querySelectorAll(".ov-segment__btn[data-interval]").forEach((btn2) => {
+          btn2.addEventListener("click", () => {
+            const n = Number(btn2.getAttribute("data-interval"));
+            if (!INTERVAL_OPTIONS.includes(n) || Number(settings().homeInterval) === n) return;
+            updateSettings({ homeInterval: n });
+            play("click");
+            render();
           });
+        });
+        const range = panel.querySelector("#ovVolumeRange");
+        const val = panel.querySelector("#ovVolumeVal");
+        range?.addEventListener("input", () => {
+          if (val) val.textContent = `${range.value}%`;
+        });
+        range?.addEventListener("change", () => {
+          updateSettings({ volume: Number(range.value) });
+          play("click");
+        });
+        panel.querySelector("#ovResetBtn")?.addEventListener("click", async () => {
+          play("click");
+          const ok = await ctx.confirm({ title: "重置全部数据？", message: "学习进度、窗花、房子布置、设置与告示记录将全部清空，且无法恢复。", okText: "确认重置", cancelText: "取消", danger: true });
           if (!ok) return;
           try {
             const dt = window.__devtools;
@@ -19022,15 +20993,39 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           } catch (err) {
           }
           clearAllAppStorage();
-          ctx.playSfx("success");
-          ctx.toast("已重置全部数据，正在重新开始…", "success");
+          play("success");
+          toast3("已重置全部数据，正在重新开始…", "success");
           leaveForFreshStart();
         });
       }
+      if (tab === "advanced") bindAdvanced();
+      if (tab === "treasure") bindTreasure();
       if (tab === "about") {
-        panel.querySelector("#ovGithubLink")?.addEventListener("click", () => ctx.playSfx("click"));
+        panel.querySelector("#ovGithubLink")?.addEventListener("click", () => play("click"));
+        const ver = panel.querySelector("#ovVersion");
+        const bumpVersion = () => {
+          verClicks += 1;
+          if (verClickTimer) clearTimeout(verClickTimer);
+          verClickTimer = setTimeout(() => {
+            verClicks = 0;
+          }, 1600);
+          if (verClicks >= 3) {
+            verClicks = 0;
+            const egg = panel.querySelector("#ovVerEgg");
+            if (egg) egg.hidden = false;
+            ctx.unlockEgg("banben");
+            play("success");
+          }
+        };
+        ver?.addEventListener("click", bumpVersion);
+        ver?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            bumpVersion();
+          }
+        });
         panel.querySelector("#ovReplayWelcome")?.addEventListener("click", () => {
-          ctx.playSfx("click");
+          play("click");
           closeSettings();
           window.setTimeout(() => {
             const fn = window.paperBloom && typeof window.paperBloom.showWelcome === "function" && window.paperBloom.showWelcome || (typeof ctx.showWelcome === "function" ? ctx.showWelcome : null);
@@ -19044,12 +21039,13 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           }, 240);
         });
       }
+      if (tab === "credits") {
+        panel.querySelectorAll(".ov-credit[href]").forEach((a) => a.addEventListener("click", () => play("click")));
+      }
     }
     function focusables() {
       if (!panel) return [];
-      return Array.from(
-        panel.querySelectorAll('button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-      ).filter((el2) => el2.offsetParent !== null || el2 === document.activeElement);
+      return Array.from(panel.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el2) => el2.offsetParent !== null || el2 === document.activeElement);
     }
     function onKeyDown(e) {
       if (!backdrop) return;
@@ -19103,7 +21099,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       window.setTimeout(() => {
         panel?.querySelector("#ovCloseBtn")?.focus();
       }, 40);
-      ctx.playSfx("click");
+      play("click");
     }
     function closeSettings() {
       if (!backdrop || closing) return;
@@ -19131,13 +21127,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     function isOpen() {
       return !!backdrop;
     }
-    return {
-      openSettings,
-      closeSettings,
-      isOpen,
-      open: openSettings,
-      close: closeSettings
-    };
+    return { openSettings, closeSettings, isOpen, open: openSettings, close: closeSettings };
   }
 
   // src/js/cut.js
@@ -19353,7 +21343,9 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       }
     }
     const name = typeof src.name === "string" ? src.name.slice(0, 24) : "";
-    return { mode, folds, special, font, variant, placed, strokes, name };
+    const mirrorVals = [0, 2, 4, 6, 8];
+    const mirror2 = mode === "special" && mirrorVals.includes(Number(src.mirror)) ? Number(src.mirror) : 0;
+    return { mode, folds, special, font, variant, placed, strokes, mirror: mirror2, name };
   }
   function strokePathD(pts) {
     if (!Array.isArray(pts) || !pts.length) return "";
@@ -19403,6 +21395,22 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     return describeMetaShort(rawMeta);
   }
   var svgSeq = 0;
+  function mirrorTransforms(n) {
+    if (!n) return [""];
+    const out = [];
+    for (let k = 0; k < n; k++) out.push(`rotate(${fmt(k * 360 / n)})${k % 2 ? " scale(-1,1)" : ""}`);
+    return out;
+  }
+  function mirrorWrap(markup, n) {
+    if (!n || !markup) return markup;
+    let out = "";
+    for (let k = 0; k < n; k++) {
+      const deg = k * 360 / n;
+      const flip = k % 2 ? " scale(-1,1)" : "";
+      out += `<g transform="rotate(${fmt(deg)})${flip}">${markup}</g>`;
+    }
+    return out;
+  }
   function buildFlowerSvg(rawMeta) {
     const m = normalizeMeta(rawMeta);
     const maskId = "pbcut-" + ++svgSeq + "-" + Math.random().toString(36).slice(2, 7);
@@ -19433,7 +21441,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       const fontSize = specialFontSize(m);
       maskInner += `<path d="${RING_GAP_D}" fill="#000" fill-rule="evenodd"/>`;
       maskInner += `<text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="${esc2(font.family)}" font-size="${fontSize}" font-weight="${font.weight}" fill="#000">${esc2(ch)}</text>`;
-      maskInner += `<g fill="#000" fill-rule="evenodd">${cuts}</g>`;
+      maskInner += `<g fill="#000" fill-rule="evenodd">${mirrorWrap(cuts, m.mirror)}</g>`;
     } else {
       maskInner += `<g fill="#000" fill-rule="evenodd">${cuts}</g>`;
     }
@@ -19563,6 +21571,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       font: "kai",
       variant: "shuang",
       motifId: "circle",
+      mirror: 0,
       placed: [],
       tool: "stamp",
       // 'stamp' 纹样印章 / 'free' 自由剪刀（仅 opts.freeScissors）
@@ -19679,6 +21688,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         return meta2;
       }
       const meta = { mode: "special", special: state2.special, font: state2.font, placed, name: "" };
+      if (state2.mirror) meta.mirror = state2.mirror;
       if (strokes.length) meta.strokes = strokes;
       if (state2.special === "喜") meta.variant = state2.variant;
       return meta;
@@ -19777,6 +21787,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       state2.font = meta.font;
       state2.variant = meta.variant;
       state2.placed = meta.placed.map((p) => ({ x: p.x, y: p.y, motifId: p.motifId }));
+      state2.mirror = meta.mirror || 0;
       state2.strokes = (meta.strokes || []).map((st) => ({ w: st.w || STROKE_W, pts: st.pts.map((q) => [q[0], q[1]]) }));
       state2.draft = null;
       state2.tool = "stamp";
@@ -19800,6 +21811,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       state2.font = "kai";
       state2.variant = "shuang";
       state2.motifId = "circle";
+      state2.mirror = 0;
       state2.tool = "stamp";
       state2.placed = [];
       state2.strokes = [];
@@ -19820,33 +21832,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       internalSaved = /* @__PURE__ */ new Set();
       const redo = readRedo();
       if (redo) applyRedo(redo);
-      else if (opts.preset) applyPreset(opts.preset);
       state2.lastCount = currentCount();
-    }
-    function applyPreset(preset) {
-      switch (preset) {
-        case "fu":
-          state2.mode = "special";
-          state2.special = "福";
-          break;
-        case "xi":
-          state2.mode = "special";
-          state2.special = "喜";
-          state2.variant = "dan";
-          break;
-        case "shuangxi":
-          state2.mode = "special";
-          state2.special = "喜";
-          state2.variant = "shuang";
-          break;
-        case "tuanhua":
-          state2.mode = "fold";
-          state2.folds = 8;
-          state2.motifId = "petal";
-          break;
-        default:
-          break;
-      }
     }
     function template() {
       const foldBtns = FOLD_VALUES.map(
@@ -19863,7 +21849,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         (m) => `<button type="button" class="cut-motif" data-action="motif" data-motif="${m.id}" aria-pressed="false" aria-label="花样：${esc2(m.name)}"><svg class="cut-motif__icon" viewBox="-16 -16 32 32" aria-hidden="true" focusable="false"><path d="${motifPath(m.id, 0, 0, 12)}" fill="currentColor" fill-rule="evenodd"/></svg><span class="cut-motif__name">${esc2(m.name)}</span></button>`
       ).join("");
       const toolRow = freeEnabled() ? `<div class="cut-group cut-group--tool"><span class="cut-group__label">工具</span><div class="cut-chips" role="group" aria-label="裁剪工具"><button type="button" class="cut-chip cut-chip--tool" data-action="tool" data-tool="stamp" aria-pressed="false">纹样</button><button type="button" class="cut-chip cut-chip--tool" data-action="tool" data-tool="free" aria-pressed="false">自由剪刀</button></div></div>` : "";
-      return `<div class="cut-redo-banner" hidden>${icon3("edit", 16) || plainIcon("edit", 16)}<span class="cut-redo-banner__text">正在重新制作「<strong class="cut-redo-banner__name"></strong>」</span><button type="button" class="cut-redo-cancel" data-action="redo-cancel">取消重做</button></div><div class="cut-layout"><aside class="cut-controls" aria-label="裁剪设置">` + (toolRow ? toolRow + `<div class="cut-modes">` : `<div class="cut-modes">`) + `<div class="cut-group"><span class="cut-group__label" id="cut-fold-label-${instUid}">折法</span><div class="cut-chips" role="group" aria-labelledby="cut-fold-label-${instUid}">${foldBtns}</div></div><div class="cut-group"><span class="cut-group__label" id="cut-special-label-${instUid}">字样</span><div class="cut-chips" role="group" aria-labelledby="cut-special-label-${instUid}">${specialBtns}</div></div></div><div class="cut-special-opts" hidden><div class="cut-group"><span class="cut-group__label">字体</span><div class="cut-chips cut-chips--sm" role="group" aria-label="字体">${fontBtns}</div></div><div class="cut-group cut-variant-row" hidden><span class="cut-group__label">喜字</span><div class="cut-chips cut-chips--sm" role="group" aria-label="喜字">${variantBtns}</div></div></div><section class="cut-sec" aria-labelledby="cut-sec-motif-${instUid}"><h3 class="cut-sec__title" id="cut-sec-motif-${instUid}">花样</h3><div class="cut-motifs" role="group" aria-label="花样">${motifBtns}</div></section></aside><section class="cut-stage" aria-label="纸面"><div class="cut-stage__head"><div class="cut-stage__titlewrap"><span class="cut-stage__name pb-serif" data-cut-title>四折团花</span></div><span class="cut-stage__badge" data-cut-badge>不限数量</span></div><div class="cut-paper"><svg class="cut-paper__svg" viewBox="-${VIEW} -${VIEW} ${VIEW * 2} ${VIEW * 2}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-label="红纸：点击可剪出花样；方向键移动位置，回车放置" aria-describedby="cut-hint-${instUid}"></svg><div class="cut-paper__empty" data-cut-empty aria-hidden="true">在红纸上点击</div></div><div class="cut-stage__foot"><p class="cut-status" id="cut-hint-${instUid}" role="status" aria-live="polite">—</p><div class="cut-stage__actions"><div class="cut-tools"><button type="button" class="cut-tool" data-action="undo" disabled>${icon3("back", 15) || plainIcon("back", 15)}<span>撤销</span></button><button type="button" class="cut-tool" data-action="clear" disabled>${icon3("trash", 15) || plainIcon("trash", 15)}<span>清空</span></button></div><button type="button" class="pb-btn pb-btn--primary cut-done" data-action="done">${icon3("scissors", 18) || plainIcon("scissors", 18)}<span>完成裁剪，预览窗花</span></button></div></div></section></div><div class="cut-limit" hidden><div class="cut-limit__card" role="status"><div class="cut-limit__medal" aria-hidden="true">${icon3("check", 26) || plainIcon("check", 26)}</div><h3 class="cut-limit__title pb-serif" data-cut-limit-title>本轮已保存 3 张</h3><p class="cut-limit__text">已达本轮上限，可在「我的窗花」查看</p><p class="cut-limit__sub" data-cut-limit-sub>删除一张后可继续裁剪</p><div class="cut-limit__actions"><button type="button" class="pb-btn pb-btn--primary cut-mine-btn" data-action="view-mine">${icon3("sparkle", 16) || plainIcon("sparkle", 16)}<span>查看我的窗花</span></button></div></div></div>`;
+      return `<div class="cut-redo-banner" hidden>${icon3("edit", 16) || plainIcon("edit", 16)}<span class="cut-redo-banner__text">正在重新制作「<strong class="cut-redo-banner__name"></strong>」</span><button type="button" class="cut-redo-cancel" data-action="redo-cancel">取消重做</button></div><div class="cut-layout"><aside class="cut-controls" aria-label="裁剪设置">` + (toolRow ? toolRow + `<div class="cut-modes">` : `<div class="cut-modes">`) + `<div class="cut-group"><span class="cut-group__label" id="cut-fold-label-${instUid}">折法</span><div class="cut-chips" role="group" aria-labelledby="cut-fold-label-${instUid}">${foldBtns}</div></div><div class="cut-group"><span class="cut-group__label" id="cut-special-label-${instUid}">字样</span><div class="cut-chips" role="group" aria-labelledby="cut-special-label-${instUid}">${specialBtns}</div></div></div><div class="cut-special-opts" hidden><div class="cut-group"><span class="cut-group__label">字体</span><div class="cut-chips cut-chips--sm" role="group" aria-label="字体">${fontBtns}</div></div><div class="cut-group cut-variant-row" hidden><span class="cut-group__label">喜字</span><div class="cut-chips cut-chips--sm" role="group" aria-label="喜字">${variantBtns}</div></div></div><section class="cut-sec" aria-labelledby="cut-sec-motif-${instUid}"><h3 class="cut-sec__title" id="cut-sec-motif-${instUid}">花样</h3><div class="cut-motifs" role="group" aria-label="花样">${motifBtns}</div></section></aside><section class="cut-stage" aria-label="纸面"><div class="cut-stage__head"><div class="cut-stage__titlewrap"><span class="cut-stage__name pb-serif" data-cut-title>四折团花</span></div><div class="cut-stage__tools"><span class="cut-stage__badge" data-cut-badge>不限数量</span><div class="cut-mirror" data-cut-mirror role="group" aria-label="镜像" hidden><span class="cut-mirror__label">镜像</span>` + [0, 2, 4, 6, 8].map((n) => `<button type="button" class="cut-mirror__btn" data-action="mirror" data-mirror="${n}" aria-pressed="false">${n ? n + "倍" : "无"}</button>`).join("") + `</div></div></div><div class="cut-paper"><svg class="cut-paper__svg" viewBox="-${VIEW} -${VIEW} ${VIEW * 2} ${VIEW * 2}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-label="红纸：点击可剪出花样；方向键移动位置，回车放置" aria-describedby="cut-hint-${instUid}"></svg><div class="cut-paper__empty" data-cut-empty aria-hidden="true">在红纸上点击</div></div><div class="cut-stage__foot"><p class="cut-status" id="cut-hint-${instUid}" role="status" aria-live="polite">—</p><div class="cut-stage__actions"><div class="cut-tools"><button type="button" class="cut-tool" data-action="undo" disabled>${icon3("back", 15) || plainIcon("back", 15)}<span>撤销</span></button><button type="button" class="cut-tool" data-action="clear" disabled>${icon3("trash", 15) || plainIcon("trash", 15)}<span>清空</span></button></div><button type="button" class="pb-btn pb-btn--primary cut-done" data-action="done">${icon3("scissors", 18) || plainIcon("scissors", 18)}<span>完成裁剪，预览窗花</span></button></div></div></section></div><div class="cut-limit" hidden><div class="cut-limit__card" role="status"><div class="cut-limit__medal" aria-hidden="true">${icon3("check", 26) || plainIcon("check", 26)}</div><h3 class="cut-limit__title pb-serif" data-cut-limit-title>本轮已保存 3 张</h3><p class="cut-limit__text">已达本轮上限，可在「我的窗花」查看</p><p class="cut-limit__sub" data-cut-limit-sub>删除一张后可继续裁剪</p><div class="cut-limit__actions"><button type="button" class="pb-btn pb-btn--primary cut-mine-btn" data-action="view-mine">${icon3("sparkle", 16) || plainIcon("sparkle", 16)}<span>查看我的窗花</span></button></div></div></div>`;
     }
     function renderHover() {
       const g = els2.hover;
@@ -19878,7 +21864,19 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       } else if (state2.hover && state2.hover.valid) {
         target = state2.hover;
       }
+      const mirrorN = state2.mode === "special" ? state2.mirror || 0 : 0;
       if (!target || state2.preview || state2.unfolding || limitReached()) {
+        if (!target && !state2.preview && !state2.unfolding && !limitReached() && mirrorN > 0) {
+          const demo = motifPath(state2.motifId, 0, -44, MOTIF_S);
+          if (demo) {
+            let ghost = "";
+            for (const tr of mirrorTransforms(mirrorN)) {
+              ghost += `<g class="cut-hover__preview is-ghost" transform="${tr}"><path class="cut-hover__shape" d="${demo}" fill-rule="evenodd"/></g>`;
+            }
+            g.innerHTML = ghost;
+            return;
+          }
+        }
         g.innerHTML = "";
         return;
       }
@@ -19894,6 +21892,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           html += `<g class="cut-hover__preview is-ghost" transform="rotate(${fmt(k * 360 / n)})"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
         }
         html += `<g class="cut-hover__preview is-active"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
+        g.innerHTML = html;
+      } else if (mirrorN > 0) {
+        let html = "";
+        mirrorTransforms(mirrorN).forEach((tr, i) => {
+          html += `<g class="cut-hover__preview ${i === 0 ? "is-active" : "is-ghost"}" transform="${tr}"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
+        });
         g.innerHTML = html;
       } else {
         g.innerHTML = `<g class="cut-hover__preview is-active"><path class="cut-hover__shape" d="${d}" fill-rule="evenodd"/></g>`;
@@ -19938,7 +21942,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           if (d) cuts += `<path d="${d}"/>`;
         }
         cuts += strokeTags(state2.strokes);
-        maskInner = `<rect x="-${VIEW}" y="-${VIEW}" width="${VIEW * 2}" height="${VIEW * 2}" fill="#fff"/><path d="${RING_GAP_D}" fill="#000" fill-rule="evenodd"/><text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="${esc2(font.family)}" font-size="${fs}" font-weight="${font.weight}" fill="#000">${esc2(ch)}</text><g fill="#000" fill-rule="evenodd">${cuts}</g>`;
+        maskInner = `<rect x="-${VIEW}" y="-${VIEW}" width="${VIEW * 2}" height="${VIEW * 2}" fill="#fff"/><path d="${RING_GAP_D}" fill="#000" fill-rule="evenodd"/><text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="${esc2(font.family)}" font-size="${fs}" font-weight="${font.weight}" fill="#000">${esc2(ch)}</text><g fill="#000" fill-rule="evenodd">${mirrorWrap(cuts, state2.mirror || 0)}</g>`;
         redShape = `<circle cx="0" cy="0" r="${PAPER_R}" fill="${PAPER_RED}"/>`;
         guides = "";
       }
@@ -19974,6 +21978,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       root.dataset.cutMode = mode;
       root.dataset.cutEdit = state2.editing ? "1" : "0";
       root.dataset.cutTool = state2.tool;
+      root.dataset.cutMirror = String(state2.mode === "special" ? state2.mirror || 0 : 0);
       root.dataset.cutPlaced = String(state2.placed.length);
       root.dataset.cutStrokes = String(state2.strokes.length);
       root.classList.toggle("is-tool-free", toolFree());
@@ -20015,6 +22020,15 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         b.classList.toggle("is-active", on3);
         b.setAttribute("aria-pressed", on3 ? "true" : "false");
       });
+      const mirrorBox = root.querySelector("[data-cut-mirror]");
+      if (mirrorBox) {
+        mirrorBox.hidden = state2.mode !== "special";
+        mirrorBox.querySelectorAll('[data-action="mirror"]').forEach((b) => {
+          const on3 = Number(b.dataset.mirror) === (state2.mirror || 0);
+          b.classList.toggle("is-active", on3);
+          b.setAttribute("aria-pressed", on3 ? "true" : "false");
+        });
+      }
       const specialOpts = root.querySelector(".cut-special-opts");
       if (specialOpts) specialOpts.hidden = state2.mode !== "special";
       const variantRow = root.querySelector(".cut-variant-row");
@@ -20066,6 +22080,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       if (state2.mode === "fold" && state2.folds === n) return;
       state2.mode = "fold";
       state2.folds = n;
+      state2.mirror = 0;
       resetCuts();
       renderAll();
       sfx("click");
@@ -20076,6 +22091,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       const wasFold = state2.mode === "fold";
       state2.mode = "special";
       state2.special = ch;
+      state2.mirror = 0;
       if (wasFold) resetCuts();
       else {
         state2.hover = null;
@@ -20105,6 +22121,15 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       if (toolFree()) return;
       if (!MOTIF_BY_ID[id] || state2.motifId === id) return;
       state2.motifId = id;
+      state2.hint = null;
+      renderAll();
+      sfx("click");
+    }
+    function setMirror(n) {
+      if (state2.mode !== "special") return;
+      const v = [0, 2, 4, 6, 8].includes(Number(n)) ? Number(n) : 0;
+      if (state2.mirror === v) return;
+      state2.mirror = v;
       state2.hint = null;
       renderAll();
       sfx("click");
@@ -20196,6 +22221,17 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         y: Math.round(y * 100) / 100,
         motifId: state2.motifId
       });
+      const eggMotifs = ["drop", "star", "cloud", "ingot", "heart", "gourd"];
+      if (eggMotifs.includes(state2.motifId)) {
+        if (!Array.isArray(state2.usedNewMotifs)) state2.usedNewMotifs = [];
+        if (!state2.usedNewMotifs.includes(state2.motifId)) state2.usedNewMotifs.push(state2.motifId);
+        if (state2.usedNewMotifs.length >= eggMotifs.length && ctx && typeof ctx.unlockEgg === "function") {
+          try {
+            ctx.unlockEgg("xinghuo");
+          } catch (err) {
+          }
+        }
+      }
       state2.hint = null;
       renderAll();
       sfx("place");
@@ -20745,6 +22781,9 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         case "motif":
           if (!state2.unfolding && !toolFree()) setMotif(el2.dataset.motif);
           break;
+        case "mirror":
+          if (!state2.unfolding) setMirror(Number(el2.dataset.mirror));
+          break;
         case "tool":
           if (!state2.unfolding) setTool(el2.dataset.tool);
           break;
@@ -20993,6 +23032,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         font: state2.font,
         variant: state2.variant,
         motifId: state2.motifId,
+        mirror: state2.mirror || 0,
         tool: state2.tool,
         placed: state2.placed.map((p) => ({ ...p })),
         strokes: state2.strokes.map((st) => ({ w: st.w, pts: st.pts.map((q) => [q[0], q[1]]) })),
@@ -21106,7 +23146,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       else if (act === "mine") openMine();
     }
     function pickerHtml() {
-      return `<header class="cut-topbar"><button type="button" class="pb-btn pb-btn--ghost pb-btn--sm cut-back" data-cut-top="home" aria-label="返回主界面">${icon3("back", 17) || plainIcon("back", 17)}<span class="cut-back__label">返回主界面</span></button><div class="cut-topbar__title"><h1 class="cut-page-title pb-serif">自由裁剪</h1></div><div class="cut-topbar__actions"><button type="button" class="pb-btn pb-btn--sm cut-mine" data-cut-top="mine" aria-label="打开我的窗花">${icon3("sparkle", 16) || plainIcon("sparkle", 16)}<span>我的窗花</span><span class="cut-badge" data-cut-mine-count>0</span></button></div></header><main class="cut-page__body pb-scroll"><div class="cut-page__inner cut-picker"><div class="cut-picker__grid"><button type="button" class="cut-mode-card" data-cut-mode="free"><span class="cut-mode-card__icon" aria-hidden="true">${icon3("scissors", 32) || plainIcon("scissors", 32)}</span><b>自由裁剪</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--workshop" data-cut-mode="workshop"><span class="cut-mode-card__icon" aria-hidden="true">${icon3("flower", 32) || plainIcon("flower", 32)}</span><b>做一张窗花</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="fu"><span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">福</span><b>剪福字</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="xi"><span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">喜</span><b>剪喜字</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="shuangxi"><span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">囍</span><b>剪双喜</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--quick" data-cut-mode="free" data-cut-preset="tuanhua"><span class="cut-mode-card__icon cut-mode-card__glyph" aria-hidden="true">花</span><b>剪团花</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button></div></div></main>`;
+      return `<header class="cut-topbar"><button type="button" class="pb-btn pb-btn--ghost pb-btn--sm cut-back" data-cut-top="home" aria-label="返回主界面">${icon3("back", 17) || plainIcon("back", 17)}<span class="cut-back__label">返回主界面</span></button><div class="cut-topbar__title"><h1 class="cut-page-title pb-serif">自由裁剪</h1></div><div class="cut-topbar__actions"><button type="button" class="pb-btn pb-btn--sm cut-mine" data-cut-top="mine" aria-label="打开我的窗花">${icon3("sparkle", 16) || plainIcon("sparkle", 16)}<span>我的窗花</span><span class="cut-badge" data-cut-mine-count>0</span></button></div></header><main class="cut-page__body pb-scroll"><div class="cut-page__inner cut-picker"><div class="cut-picker__grid"><button type="button" class="cut-mode-card" data-cut-mode="free"><span class="cut-mode-card__icon" aria-hidden="true">${icon3("scissors", 32) || plainIcon("scissors", 32)}</span><b>自由裁剪</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button><button type="button" class="cut-mode-card cut-mode-card--workshop" data-cut-mode="workshop"><span class="cut-mode-card__icon" aria-hidden="true">${icon3("flower", 32) || plainIcon("flower", 32)}</span><b>做一张窗花</b><span class="cut-mode-card__go" aria-hidden="true">${icon3("arrowRight", 20)}</span></button></div></div></main>`;
     }
     function onPickerClick(e) {
       const el2 = e.target && e.target.closest ? e.target.closest("[data-cut-top],[data-cut-mode]") : null;
@@ -21117,8 +23157,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           sfx("click");
         } catch (err) {
         }
-        const preset = el2.getAttribute("data-cut-preset");
-        const target = mode === "workshop" ? "#/workshop" : "#/cut/free" + (preset ? "?preset=" + encodeURIComponent(preset) : "");
+        const target = mode === "workshop" ? "#/workshop" : "#/cut/free";
         if (typeof ctxObj.go === "function") ctxObj.go(target);
         else window.location.hash = target;
         return;
@@ -21130,7 +23169,6 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     function mount(root, params, route) {
       const host = root && root.nodeType === 1 ? root : document.getElementById("screen") || document.body;
       const isPicker = !(route && route.segs && route.segs[1] === "free");
-      const preset = params && typeof params.get === "function" ? params.get("preset") || "" : "";
       page = document.createElement("div");
       page.className = "cut-page" + (isPicker ? " cut-page--picker" : "");
       if (isPicker) {
@@ -21160,7 +23198,6 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
         mode: "free",
         maxCount: Infinity,
         freeScissors: true,
-        preset,
         onSaved: (flower) => {
           const svg = flower && flower.image ? svgFromDataUrl(flower.image) : "";
           if (svg) lastSaved = { svg, name: flower.name || "我的窗花" };
@@ -21224,17 +23261,69 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     return { mount, unmount };
   }
 
+  // src/js/rewards.js
+  var LEVEL_REWARDS = [
+    { key: "l1", id: "reward_l1", name: "初红·团花", meaning: "第一刀落下，红纸初醒", meta: { mode: "fold", folds: 4, motifId: "petal", placed: [
+      { x: 0, y: -46, motifId: "petal" },
+      { x: 0, y: -74, motifId: "drop" },
+      { x: -24, y: -30, motifId: "circle" }
+    ] } },
+    { key: "l2", id: "reward_l2", name: "巧手·方胜", meaning: "五关连过，手稳心细", meta: { mode: "fold", folds: 4, motifId: "diamond", placed: [
+      { x: 0, y: -34, motifId: "diamond" },
+      { x: 0, y: -64, motifId: "diamond" },
+      { x: 0, y: -84, motifId: "triangle" }
+    ] } },
+    { key: "l3", id: "reward_l3", name: "映窗·星辉", meaning: "看见窗上的光，也看见纹样的来处", meta: { mode: "fold", folds: 6, motifId: "star", placed: [
+      { x: 0, y: -52, motifId: "star" },
+      { x: 0, y: -78, motifId: "circle" }
+    ] } },
+    { key: "l4", id: "reward_l4", name: "择吉·祥云", meaning: "把喜欢的福气留在身边", meta: { mode: "fold", folds: 6, motifId: "cloud", placed: [
+      { x: 0, y: -38, motifId: "cloud" },
+      { x: 0, y: -68, motifId: "circle" }
+    ] } },
+    { key: "l5", id: "reward_l5", name: "安窗·寒梅", meaning: "窗格安好，梅花先开", meta: { mode: "fold", folds: 8, motifId: "heart", placed: [
+      { x: 0, y: -42, motifId: "heart" },
+      { x: 0, y: -70, motifId: "drop" },
+      { x: 0, y: -86, motifId: "circle" }
+    ] } },
+    { key: "l6", id: "reward_l6", name: "明理·清莲", meaning: "知道为什么剪，也知道怎么剪", meta: { mode: "fold", folds: 8, motifId: "drop", placed: [
+      { x: 0, y: -40, motifId: "petal" },
+      { x: 0, y: -68, motifId: "drop" },
+      { x: 0, y: -86, motifId: "circle" }
+    ] } },
+    { key: "l7", id: "reward_l7", name: "亲剪·蝶影", meaning: "亲手剪下的第一只蝶", meta: { mode: "fold", folds: 4, motifId: "heart", placed: [
+      { x: 0, y: -46, motifId: "heart" },
+      { x: -20, y: -24, motifId: "drop" },
+      { x: 0, y: -76, motifId: "circle" }
+    ] } },
+    { key: "l8", id: "reward_l8", name: "灯火·团圆", meaning: "万家灯火，总有一盏为你亮着", meta: { mode: "fold", folds: 8, motifId: "star", placed: [
+      { x: 0, y: -46, motifId: "star" },
+      { x: 0, y: -72, motifId: "cloud" },
+      { x: 0, y: -90, motifId: "circle" }
+    ] } }
+  ];
+
   // src/js/learn.js
   var STAGE_KEYS = ["intro", "minigames", "gallery", "choose", "trial", "explain", "cut", "end"];
   var STAGE_FALLBACK = [
-    { key: "intro", index: 0, label: "开场", short: "序" },
-    { key: "minigames", index: 1, label: "小游戏", short: "玩" },
-    { key: "gallery", index: 2, label: "赏窗花", short: "赏" },
-    { key: "choose", index: 3, label: "选窗花", short: "选" },
-    { key: "trial", index: 4, label: "试贴", short: "贴" },
-    { key: "explain", index: 5, label: "讲解", short: "学" },
-    { key: "cut", index: 6, label: "裁剪", short: "剪" },
-    { key: "end", index: 7, label: "结束", short: "成" }
+    { key: "intro", index: 0, label: "初识剪纸", short: "1" },
+    { key: "minigames", index: 1, label: "五关小游戏", short: "2" },
+    { key: "gallery", index: 2, label: "赏窗花", short: "3" },
+    { key: "choose", index: 3, label: "选窗花", short: "4" },
+    { key: "trial", index: 4, label: "试贴窗花", short: "5" },
+    { key: "explain", index: 5, label: "五屏讲解", short: "6" },
+    { key: "cut", index: 6, label: "自己剪一张", short: "7" },
+    { key: "end", index: 7, label: "万家灯火", short: "8" }
+  ];
+  var LEVEL_GUIDES = [
+    { title: "初识剪纸", lines: ["剪纸不是“剪得细”就好，先看折叠与对称。", "这一关先认三样东西：红纸、剪刀、窗格。", "通关会得到第一枚新窗花：初红·团花。"] },
+    { title: "五关小游戏", lines: ["认一认、配对、找对称、选吉祥、排工序，五关连过。", "每题多留一点时间看看纹样，再作答。", "通关奖励：巧手·方胜。"] },
+    { title: "赏窗花", lines: ["把十张真实剪纸摄影都看一遍，记下喜欢的纹样。", "想一想：它为什么剪成这样？", "通关奖励：映窗·星辉。"] },
+    { title: "选窗花", lines: ["从图鉴里挑 1–5 枚最想贴在窗上的。", "选好的窗花会进入“我的窗花”。", "通关奖励：择吉·祥云。"] },
+    { title: "试贴窗花", lines: ["把窗花试贴到窗格上，看看大小与位置。", "试贴不会改动你的房子布置。", "通关奖励：安窗·寒梅。"] },
+    { title: "五屏讲解", lines: ["五屏讲解：地区、纹样、寓意、工具与步骤。", "看完再想想自己最喜欢哪一屏。", "通关奖励：明理·清莲。"] },
+    { title: "自己剪一张", lines: ["轮到你了：折纸、下剪、完成并保存一张。", "至少剪 3 刀，最多保存 3 张。", "通关奖励：亲剪·蝶影。"] },
+    { title: "万家灯火", lines: ["八关走完，把学到的窗花贴进院子。", "万家灯火，总有一盏为你亮着。", "通关奖励：灯火·团圆。"] }
   ];
   var RED = "#c0392b";
   var PAPER_TONE = "#fbf6ec";
@@ -22212,13 +24301,9 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       }
       const key = resolveStageKey(params);
       if (!key) {
-        const cur = readState().mainLoop;
-        const target = clamp2(cur && Number.isInteger(cur.stage) ? cur.stage : 0, 0, 7);
-        rootEl.innerHTML = `<div class="learn-root learn-root--boot"><div class="learn-boot"><span class="learn-boot__seal">纸</span><p>正在铺开红纸…</p></div></div>`;
-        redirectTimer = window.setTimeout(() => {
-          redirectTimer = null;
-          goStage(target);
-        }, 0);
+        mounted = true;
+        reduced = safeMotion();
+        mountLevelMap(rootEl);
         return;
       }
       stageKey = key;
@@ -22227,6 +24312,13 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       reduced = safeMotion();
       renderShell();
       syncStageOnMount();
+      const rewardIdx = stageIndex === 7 ? 7 : stageIndex - 1;
+      let newly = [];
+      try {
+        newly = grantUpTo(rewardIdx);
+      } catch (err) {
+        console.warn("[learn] 奖励发放失败", err);
+      }
       docKeyHandler = onDocKeyDown;
       document.addEventListener("keydown", docKeyHandler);
       stateOff = null;
@@ -22242,12 +24334,30 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       }
       rootEl.addEventListener("error", onImgError, true);
       const mounter = STAGE_MOUNTERS[stageKey];
+      const runMounter = () => {
+        const fn = STAGE_MOUNTERS[stageKey];
+        if (typeof fn === "function") {
+          try {
+            fn();
+          } catch (err) {
+            console.error("[learn] 阶段渲染失败：", stageKey, err);
+            renderError("页面出了点问题，回主界面再试试。");
+          }
+        } else {
+          renderError("没找到这个阶段。");
+        }
+      };
+      const learnState = ensureLearnState();
+      const needGate = stageIndex < 7 && !learnState.gates[gateKey(stageIndex)];
       if (typeof mounter === "function") {
-        try {
-          mounter();
-        } catch (err) {
-          console.error("[learn] 阶段渲染失败：", stageKey, err);
-          renderError("页面出了点问题，回主界面再试试。");
+        if (needGate) {
+          showLevelGate(stageIndex, () => {
+            runMounter();
+          });
+          if (newly.length) setTimeout(() => showRewardOverlay(newly), 180);
+        } else {
+          runMounter();
+          if (newly.length) setTimeout(() => showRewardOverlay(newly), 120);
         }
       } else {
         renderError("没找到这个阶段。");
@@ -22306,6 +24416,187 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       </section>`;
       const btn2 = stageEl.querySelector("[data-error-home]");
       if (btn2) btn2.addEventListener("click", () => goHome2());
+    }
+    function ensureLearnState() {
+      const s = readState();
+      if (!s.learn || typeof s.learn !== "object") s.learn = { gates: {}, rewards: {} };
+      if (!s.learn.gates || typeof s.learn.gates !== "object") s.learn.gates = {};
+      if (!s.learn.rewards || typeof s.learn.rewards !== "object") s.learn.rewards = {};
+      return s.learn;
+    }
+    function grantReward(levelIndex) {
+      const def = LEVEL_REWARDS[levelIndex];
+      if (!def) return null;
+      const learnState = ensureLearnState();
+      if (learnState.rewards[def.key]) return null;
+      const hasOwned = (readState().ownedFlowers || []).some((f) => f && f.id === def.id);
+      if (hasOwned) {
+        updateState((st) => {
+          if (!st.learn) st.learn = { gates: {}, rewards: {} };
+          st.learn.rewards[def.key] = true;
+        });
+        return null;
+      }
+      const meta = Object.assign({ name: def.name, reward: true, level: levelIndex + 1 }, def.meta);
+      const svg = buildFlowerSvg(meta);
+      const image = svgToDataUrl(svg);
+      const entry = { id: def.id, source: "made", name: def.name, image, meta };
+      updateState((st) => {
+        if (!Array.isArray(st.ownedFlowers)) st.ownedFlowers = [];
+        if (!st.ownedFlowers.some((f) => f && f.id === def.id)) st.ownedFlowers.push(entry);
+        if (!st.learn) st.learn = { gates: {}, rewards: {} };
+        if (!st.learn.rewards) st.learn.rewards = {};
+        st.learn.rewards[def.key] = true;
+        if (!Array.isArray(st.mainLoop.madeFlowers)) st.mainLoop.madeFlowers = [];
+        if (!st.mainLoop.madeFlowers.includes(def.id)) st.mainLoop.madeFlowers.push(def.id);
+      });
+      return def;
+    }
+    function grantUpTo(levelIndex) {
+      const out = [];
+      for (let i = 0; i <= levelIndex; i++) {
+        const d = grantReward(i);
+        if (d) out.push({ def: d, level: i + 1 });
+      }
+      return out;
+    }
+    function showRewardOverlay(items) {
+      if (!items || !items.length) return;
+      try {
+        document.querySelectorAll(".learn-reward").forEach((el2) => el2.remove());
+      } catch (err) {
+      }
+      const item = items[items.length - 1];
+      const def = item.def;
+      const meta = Object.assign({ name: def.name, reward: true, level: item.level }, def.meta);
+      let img = "";
+      try {
+        img = svgToDataUrl(buildFlowerSvg(meta));
+      } catch (err) {
+        img = "";
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "learn-reward";
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.setAttribute("aria-label", `第 ${item.level} 关通过，获得新窗花 ${def.name}`);
+      wrap.innerHTML = `<div class="learn-reward__card"><div class="learn-reward__kicker">第 ${item.level} 关 · 通过</div><div class="learn-reward__flower">${img ? `<img src="${img}" alt="${esc3(def.name)}" draggable="false" />` : ""}</div><h2 class="learn-reward__name">${esc3(def.name)}</h2><p class="learn-reward__mean">${esc3(def.meaning || "")}</p><button type="button" class="pb-btn pb-btn--primary learn-reward__btn">收下窗花</button></div>`;
+      document.body.appendChild(wrap);
+      const close = () => {
+        try {
+          wrap.remove();
+        } catch (err) {
+        }
+      };
+      wrap.addEventListener("click", (e) => {
+        if (e.target === wrap || e.target.closest && e.target.closest(".learn-reward__btn")) {
+          e.preventDefault();
+          sfx("success");
+          close();
+        }
+      });
+      try {
+        wrap.querySelector(".learn-reward__btn")?.focus();
+      } catch (err) {
+      }
+      sfx("success");
+    }
+    function gateKey(idx) {
+      return "g" + idx;
+    }
+    function showLevelGate(idx, startFn) {
+      const g = LEVEL_GUIDES[idx] || { title: "", lines: [] };
+      const reward = LEVEL_REWARDS[idx];
+      setHeaderAction("");
+      setFooter("");
+      footerHandlers = {};
+      const prev = stageIndex;
+      stageIndex = idx;
+      stageKey = STAGE_KEYS[idx];
+      if (els2 && els2.shell) {
+        els2.shell.dataset.stage = stageKey;
+        const nav = els2.shell.querySelector(".learn-steps");
+        if (nav) nav.setAttribute("aria-label", `学习进度：第 ${idx + 1} 关，共 ${STAGE_KEYS.length} 关`);
+        const list = els2.shell.querySelector(".learn-steps__list");
+        if (list) list.innerHTML = buildStepsHtml();
+      }
+      stageEl.innerHTML = `
+      <section class="learn-gate" aria-labelledby="learn-gate-title">
+        <div class="learn-gate__inner">
+          <div class="learn-gate__no">第 ${idx + 1} 关 / 共 ${STAGE_KEYS.length} 关</div>
+          <h1 class="learn-gate__title" id="learn-gate-title">${esc3(g.title)}</h1>
+          <ul class="learn-gate__lines">${g.lines.map((l) => `<li>${esc3(l)}</li>`).join("")}</ul>
+          <div class="learn-gate__reward">
+            <span class="learn-gate__reward-label">通关奖励</span>
+            <span class="learn-gate__reward-name">${reward ? esc3(reward.name) : ""}</span>
+            <span class="learn-gate__reward-mean">${reward ? esc3(reward.meaning || "") : ""}</span>
+          </div>
+          <button type="button" class="pb-btn pb-btn--primary pb-btn--lg learn-gate__btn" data-gate-start>开始本关${icon3("arrowRight", 18)}</button>
+        </div>
+      </section>`;
+      const btn2 = stageEl.querySelector("[data-gate-start]");
+      btn2?.addEventListener("click", () => {
+        sfx("click");
+        updateState((st) => {
+          if (!st.learn) st.learn = { gates: {}, rewards: {} };
+          if (!st.learn.gates) st.learn.gates = {};
+          st.learn.gates[gateKey(idx)] = true;
+        });
+        startFn();
+      });
+      btn2?.focus();
+      scrollTop("auto");
+    }
+    function mountLevelMap(root) {
+      const st = readState();
+      const mlState = st.mainLoop && st.mainLoop || {};
+      const learnState = ensureLearnState();
+      const reached = Math.max(Number.isInteger(mlState.stage) ? mlState.stage : 0, mlState.mainLoopDone ? 7 : 0, 0);
+      const cards = STAGE_KEYS.map((key, i) => {
+        const def = STAGE_FALLBACK[i];
+        const reward = LEVEL_REWARDS[i];
+        const done = !!learnState.rewards[reward.key] || i < reached;
+        const unlocked = i === 0 || done || i <= reached;
+        const stateCls = done ? " is-done" : unlocked ? " is-open" : " is-locked";
+        return `<button type="button" class="learn-map-card${stateCls}" data-level="${i}" ${unlocked ? "" : 'aria-disabled="true"'}>
+        <span class="learn-map-card__no">${done ? icon3("check", 16) : i + 1}</span>
+        <span class="learn-map-card__text"><b>${esc3(def.label)}</b><span>${unlocked ? done ? "已通过 · 已获得「" + esc3(reward.name) + "」" : "点击进入" : "先通过上一关"}</span></span>
+        <span class="learn-map-card__reward">${done ? "✓" : "奖励"} ${esc3(reward.name)}</span>
+      </button>`;
+      }).join("");
+      rootEl.innerHTML = `
+      <div class="learn-root learn-map-root">
+        <header class="learn-header">
+          <div class="learn-header__bar">
+            <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm learn-homebtn" data-map-home aria-label="返回主界面">${icon3("arrowLeft", 17)}<span class="learn-homebtn__long">返回主界面</span><span class="learn-homebtn__short">主界面</span></button>
+            <div class="learn-brand" aria-hidden="true"><span class="learn-brand__seal">纸</span><span class="learn-brand__name">纸上生花</span></div>
+            <div class="learn-header__action"></div>
+          </div>
+        </header>
+        <main class="learn-map pb-scroll">
+          <h1 class="learn-map__title">开始学习 · 八关</h1>
+          <p class="learn-map__sub">每关获得一枚新窗花 · 已获得 ${LEVEL_REWARDS.filter((r) => learnState.rewards[r.key]).length} / 8</p>
+          <div class="learn-map__grid">${cards}</div>
+        </main>
+      </div>`;
+      const mapEl = rootEl.querySelector(".learn-map-root");
+      mapEl?.addEventListener("click", (e) => {
+        const homeBtn = e.target.closest ? e.target.closest("[data-map-home]") : null;
+        if (homeBtn) {
+          e.preventDefault();
+          sfx("click");
+          goHome2();
+          return;
+        }
+        const card = e.target.closest ? e.target.closest("[data-level]") : null;
+        if (!card) return;
+        if (card.classList.contains("is-locked")) {
+          toast3("先通过上一关吧", "info");
+          return;
+        }
+        sfx("click");
+        goStage(Number(card.getAttribute("data-level")));
+      });
     }
     function mountIntro() {
       setHeaderAction(
@@ -24393,6 +26684,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           try {
             if (typeof ctx.resetMainLoop === "function") {
               ctx.resetMainLoop();
+              try {
+                updateState((s) => {
+                  s.learn = { gates: {}, rewards: {} };
+                });
+              } catch (err) {
+              }
             } else {
               updateState((s) => {
                 s.mainLoop = {
@@ -24408,6 +26705,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
                   updatedAt: null
                 };
                 s.pendingRedo = null;
+                s.learn = { gates: {}, rewards: {} };
               });
             }
           } catch (err) {
@@ -24955,6 +27253,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       void caption;
       return `<div class="ws-stage__inner ${extraClass}">${inner}</div>`;
     }
+    function isInkCombo() {
+      return st.paper === "songyan" && Number(st.fold) === 8 && st.motif === "shuangyu";
+    }
+    function inkSeal() {
+      return isInkCombo() ? `<span class="ws-ink-seal" title="松烟墨 · 八折 · 双鱼">藏</span>` : "";
+    }
     function stageForStep() {
       const p = paper();
       const m = motif();
@@ -24987,7 +27291,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           const isRed = reduced();
           return stageWrap(
             "",
-            `<div class="ws-unfold ${isRed ? "is-static" : ""}" data-ws-unfold-stage><div class="ws-unfold__fan">${fanSvg(p, st.fold)}</div><div class="ws-unfold__result"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}，已剪 ${cutCount()} 刀`)}" draggable="false" /></div></div><div class="ws-result-cap"><b>${escFn(currentName())}</b></div>`
+            `<div class="ws-unfold ${isRed ? "is-static" : ""}" data-ws-unfold-stage><div class="ws-unfold__fan">${fanSvg(p, st.fold)}</div><div class="ws-unfold__result"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}，已剪 ${cutCount()} 刀`)}" draggable="false" /></div></div><div class="ws-result-cap"><b>${escFn(currentName())}</b>${inkSeal()}</div>`
           );
         }
         case 6:
@@ -24996,7 +27300,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
           const dataUrl = svgToDataUrl2(svg);
           return stageWrap(
             "",
-            `<div class="ws-final-stage"><div class="ws-flower-box ws-flower-box--final"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}`)}" draggable="false" /></div><div class="ws-result-cap"><b data-ws-name-preview>${escFn(currentName())}</b></div></div>`
+            `<div class="ws-final-stage"><div class="ws-flower-box ws-flower-box--final"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}`)}" draggable="false" /></div><div class="ws-result-cap"><b data-ws-name-preview>${escFn(currentName())}</b>${inkSeal()}</div></div>`
           );
         }
       }
@@ -25091,6 +27395,12 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
     function renderStep(opts = {}) {
       if (!page || !bodyEl || !stageEl || !panelEl2 || !stepperEl) return;
       setRootData();
+      if (st.step >= 5 && isInkCombo() && ctx && typeof ctx.unlockEgg === "function") {
+        try {
+          ctx.unlockEgg("songyan");
+        } catch (err) {
+        }
+      }
       stepperEl.innerHTML = stepperHtml();
       stageEl.innerHTML = stageForStep();
       panelEl2.innerHTML = panelForStep();
@@ -26427,6 +28737,18 @@ ${options.message}`));
       text: "这个浏览器或设备暂时用不了 WebGL，院子显示不出来。",
       tip: "换 Chrome 或 Edge 再试；窗花和房子进度都还在。"
     },
+    gpudisabled: {
+      icon: "lock",
+      title: "3D 已禁用",
+      text: "高级设置里开启了「禁用 GPU」，院子暂时不加载。",
+      tip: "到设置 → 高级关闭「禁用 GPU」后重新加载；窗花和房子进度都还在。"
+    },
+    safemode: {
+      icon: "eye",
+      title: "安全模式",
+      text: "安全模式下不加载 3D 院子与雨声。",
+      tip: "在主界面顶部点「安全模式 · 点击退出」，或到设置 → 高级关闭安全模式。"
+    },
     context: {
       icon: "info",
       title: "3D 断了",
@@ -26824,6 +29146,19 @@ ${options.message}`));
       showFallback(kind);
     }
     function mountEngine() {
+      const st = ctx.state && ctx.state.settings || {};
+      if (st.safeMode) {
+        engine = null;
+        engineFailed = true;
+        showFallback("safemode");
+        return;
+      }
+      if (st.disableGpu) {
+        engine = null;
+        engineFailed = true;
+        showFallback("gpudisabled");
+        return;
+      }
       const P = window.PaperBloomHouse3D;
       if (!P || typeof P.mount !== "function") {
         engine = null;
@@ -26840,8 +29175,8 @@ ${options.message}`));
           flowers: getFlowers(),
           selectedMountId,
           view: "house",
-          autoRotate: autoRotate && !isReduced(),
-          reducedMotion: isReduced(),
+          autoRotate,
+          reducedMotion: isReduced() && !autoRotate,
           onSlotSelect: handleSlotSelect,
           onBackgroundClick: handleBackgroundClick,
           onProgress: handleProgress,
@@ -26980,13 +29315,13 @@ ${options.message}`));
     }
     function updateAutoRotateUI() {
       if (!els2.toggleBtn) return;
-      const reduced = isReduced();
-      const on3 = autoRotate && !reduced;
+      const on3 = !!autoRotate;
       els2.toggleBtn.setAttribute("aria-pressed", on3 ? "true" : "false");
-      els2.toggleBtn.disabled = reduced;
-      els2.toggleBtn.setAttribute("aria-disabled", reduced ? "true" : "false");
-      els2.toggleBtn.title = reduced ? "已开启减少动效，自动旋转不可用" : on3 ? "关闭自动旋转" : "自动旋转";
-      els2.toggleBtn.setAttribute("aria-label", reduced ? "自动旋转（已开启减少动效，不可用）" : on3 ? "关闭自动旋转" : "开启自动旋转");
+      els2.toggleBtn.disabled = false;
+      els2.toggleBtn.setAttribute("aria-disabled", "false");
+      els2.toggleBtn.classList.toggle("is-active", on3);
+      els2.toggleBtn.title = on3 ? "关闭自动旋转" : "自动旋转";
+      els2.toggleBtn.setAttribute("aria-label", on3 ? "关闭自动旋转" : "开启自动旋转");
     }
     function updateActionUI(slots) {
       if (!els2.newSlotBtn) return;
@@ -27348,9 +29683,8 @@ ${options.message}`));
       if (engine) {
         engine.setSelected(null);
         engine.setView("house", { immediate: isReduced() });
-        engine.setAutoRotate(false);
+        engine.setAutoRotate(autoRotate);
       }
-      autoRotate = false;
       updateAutoRotateUI();
       currentView = "house";
       updateViewsUI();
@@ -27380,12 +29714,22 @@ ${options.message}`));
       engine.setView(key, { immediate: isReduced() });
     }
     function toggleAutoRotate() {
-      if (isReduced()) {
-        toast3("已开启减少动效，自动旋转不可用。", "info");
+      const st = ctx.state && ctx.state.settings || {};
+      if (st.safeMode) {
+        toast3("安全模式下不开启自动旋转。", "info");
         return;
       }
       autoRotate = !autoRotate;
-      if (engine) engine.setAutoRotate(autoRotate);
+      try {
+        ctx.update((s) => {
+          s.settings.houseAutoRotate = autoRotate;
+        });
+      } catch (err) {
+      }
+      if (engine) {
+        if (typeof engine.setReducedMotion === "function") engine.setReducedMotion(isReduced() && !autoRotate);
+        engine.setAutoRotate(autoRotate);
+      }
       updateAutoRotateUI();
       sfx("click");
       toast3(autoRotate ? "已开启自动旋转。" : "已关闭自动旋转。", "info");
@@ -27394,9 +29738,8 @@ ${options.message}`));
     function syncMotion() {
       if (!mounted) return;
       const reduced = isReduced();
-      if (reduced && autoRotate) autoRotate = false;
       if (engine) {
-        engine.setReducedMotion(reduced);
+        if (typeof engine.setReducedMotion === "function") engine.setReducedMotion(reduced && !autoRotate);
         if (engine.getAutoRotate && engine.getAutoRotate() !== autoRotate) engine.setAutoRotate(autoRotate);
       }
       updateAutoRotateUI();
@@ -27530,7 +29873,8 @@ ${options.message}`));
       selectedMountId = null;
       placing = false;
       immersive = false;
-      autoRotate = false;
+      const mst = ctx.state && ctx.state.settings || {};
+      autoRotate = !!mst.houseAutoRotate && !mst.safeMode;
       currentView = "house";
       lastFull = null;
       buildDom(root);
@@ -27979,6 +30323,7 @@ ${options.message}`));
       autoScheduled = true;
       window.setTimeout(() => {
         if (autoDone || root || closing || readSeen()) return;
+        if (ctx && ctx.state && ctx.state.settings && ctx.state.settings.safeMode) return;
         if (document.querySelector(".pcl-welcome")) return;
         show();
       }, AUTO_DELAY_MS);
@@ -28858,9 +31203,19 @@ ${options.message}`));
   function soundEnabled() {
     try {
       const s = ctxRef && ctxRef.state && ctxRef.state.settings;
+      if (s && s.safeMode) return false;
       return !s || s.sound !== false;
     } catch (err) {
       return true;
+    }
+  }
+  function masterTarget() {
+    try {
+      const s = ctxRef && ctxRef.state && ctxRef.state.settings;
+      const v = s && Number.isFinite(Number(s.volume)) ? Number(s.volume) : 100;
+      return MASTER_GAIN * Math.max(0, Math.min(100, v)) / 100;
+    } catch (err) {
+      return MASTER_GAIN;
     }
   }
   function icon2(name, size) {
@@ -28949,7 +31304,7 @@ ${options.message}`));
           if (!on2) return;
           if (ac && ac.state === "running" && hiddenSuspend) {
             hiddenSuspend = false;
-            if (graph) rampMaster(graph, MASTER_GAIN, 0.35);
+            if (graph) rampMaster(graph, masterTarget(), 0.35);
           }
         });
       } catch (err) {
@@ -29139,7 +31494,7 @@ ${options.message}`));
       const ok = await tryResume(RESUME_TIMEOUT_MS);
       if (ok) {
         hiddenSuspend = false;
-        rampMaster(graph, MASTER_GAIN, 0.35);
+        rampMaster(graph, masterTarget(), 0.35);
       }
       updateButton();
       return true;
@@ -29164,7 +31519,7 @@ ${options.message}`));
       }
       on2 = true;
       hiddenSuspend = false;
-      rampMaster(graph, MASTER_GAIN, FADE_IN_SEC);
+      rampMaster(graph, masterTarget(), FADE_IN_SEC);
       updateButton();
       if (context.state !== "running") {
         try {
@@ -29217,12 +31572,24 @@ ${options.message}`));
     pendingCleanup = { timer, graph: g };
     if (fromClick) toast2("已关闭院子雨声。", "info");
   }
+  var rainToggleCount = 0;
   async function toggle(reason) {
     if (on2) {
       stop(reason || "api");
       return false;
     }
-    return start(reason || "api");
+    const started = await start(reason || "api");
+    if (started) {
+      rainToggleCount += 1;
+      if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === "function") {
+        ctxRef.unlockEgg("leisheng");
+        try {
+          if (typeof ctxRef.toast === "function") ctxRef.toast("夜雨剪春韭，新炊间黄粱。", "info");
+        } catch (err) {
+        }
+      }
+    }
+    return started;
   }
   function createButton() {
     const b = document.createElement("button");
@@ -29260,7 +31627,7 @@ ${options.message}`));
         const ok = await tryResume(RESUME_TIMEOUT_MS);
         if (ok && graph) {
           hiddenSuspend = false;
-          rampMaster(graph, MASTER_GAIN, 0.35);
+          rampMaster(graph, masterTarget(), 0.35);
           updateButton();
         } else {
           stop("click");
@@ -29382,7 +31749,7 @@ ${options.message}`));
         const ok = await tryResume(RESUME_TIMEOUT_MS);
         if (ok && graph && on2) {
           hiddenSuspend = false;
-          rampMaster(graph, MASTER_GAIN, 0.35);
+          rampMaster(graph, masterTarget(), 0.35);
         }
       })();
     }
@@ -29449,6 +31816,12 @@ ${options.message}`));
         soundUnsub = ctxRef.on("state", () => {
           if (!initializedLocal) return;
           if (!soundEnabled() && (on2 || graph || pendingCleanup)) stop("sound-off");
+          else if (graph && on2) {
+            try {
+              rampMaster(graph, masterTarget(), 0.15);
+            } catch (err) {
+            }
+          }
           updateButton();
         });
       }
@@ -29577,14 +31950,7 @@ ${options.message}`));
           navigate("#/home");
           return;
         }
-        if (route.name === "learn" && !route.segs[1]) {
-          const idx = Math.max(0, Math.min(7, Number(state.mainLoop.stage) || 0));
-          const key = STAGE_DEFS[idx].key;
-          rendering = false;
-          navigate("#/learn/" + key);
-          return;
-        }
-        if (route.name === "learn") {
+        if (route.name === "learn" && route.segs[1]) {
           const def = STAGE_DEFS.find((s) => s.key === route.segs[1]);
           if (!def) {
             rendering = false;

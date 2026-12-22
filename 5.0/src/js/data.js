@@ -3,14 +3,14 @@
    ========================================================================== */
 
 export const STAGE_DEFS = [
-  { key: 'intro', index: 0, label: '开场', short: '序' },
-  { key: 'minigames', index: 1, label: '小游戏', short: '玩' },
-  { key: 'gallery', index: 2, label: '赏窗花', short: '赏' },
-  { key: 'choose', index: 3, label: '选窗花', short: '选' },
-  { key: 'trial', index: 4, label: '试贴', short: '贴' },
-  { key: 'explain', index: 5, label: '讲解', short: '学' },
-  { key: 'cut', index: 6, label: '裁剪', short: '剪' },
-  { key: 'end', index: 7, label: '结束', short: '成' },
+  { key: 'intro', index: 0, label: '初识剪纸', short: '1' },
+  { key: 'minigames', index: 1, label: '五关小游戏', short: '2' },
+  { key: 'gallery', index: 2, label: '赏窗花', short: '3' },
+  { key: 'choose', index: 3, label: '选窗花', short: '4' },
+  { key: 'trial', index: 4, label: '试贴窗花', short: '5' },
+  { key: 'explain', index: 5, label: '五屏讲解', short: '6' },
+  { key: 'cut', index: 6, label: '自己剪一张', short: '7' },
+  { key: 'end', index: 7, label: '万家灯火', short: '8' },
 ];
 
 /**

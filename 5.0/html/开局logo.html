@@ -1208,8 +1208,23 @@ function onPreloadMessage(e) {
   if (d.label) realLabel = String(d.label);
 }
 
+function savedAppSettings() {
+  try {
+    var raw = window.localStorage.getItem('paperBloom.state.v5');
+    if (!raw) return {};
+    var obj = JSON.parse(raw);
+    return (obj && obj.settings) || {};
+  } catch (e) { return {}; }
+}
+
 function startPreload() {
   removePreloadFrame();
+  var _st = savedAppSettings();
+  if (_st.killPreload || _st.safeMode) {
+    preloadDone = true;
+    window.setTimeout(function () { finishPreloadSignal(true); }, 80);
+    return;
+  }
   window.addEventListener('message', onPreloadMessage);
   preloadFrame = document.createElement('iframe');
   preloadFrame.setAttribute('aria-hidden', 'true');
@@ -1622,8 +1637,12 @@ window.paperGame = {
   }
 };
 
-initPasteFlower();
-runLogo();
+if (isLaunchMode() && savedAppSettings().safeMode) {
+  window.location.replace('纸上生花.html#/home');
+} else {
+  initPasteFlower();
+  runLogo();
+}
 </script>
 </body>
 </html>

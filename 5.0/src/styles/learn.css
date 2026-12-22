@@ -3508,3 +3508,42 @@
     animation: none !important;
   }
 }
+
+/* ===== 5.12.7 · 关卡地图 / 关卡导览 / 奖励窗花 ===== */
+.learn-map-root { min-height: 100%; background: var(--paper, #fbf6ec); }
+.learn-map { width: min(860px, 100%); margin: 0 auto; padding: 26px 20px 48px; }
+.learn-map__title { margin: 0 0 6px; font-family: var(--font-serif); font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: 0.14em; color: var(--ink); text-align: center; }
+.learn-map__sub { margin: 0 0 22px; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.06em; text-align: center; }
+.learn-map__grid { display: flex; flex-direction: column; gap: 10px; }
+.learn-map-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 14px; background: rgba(255, 253, 249, 0.86); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 6px 16px rgba(26, 20, 14, 0.06); transition: transform 0.16s ease, border-color 0.16s ease; }
+.learn-map-card:hover { transform: translateY(-2px); border-color: var(--red); }
+.learn-map-card.is-locked { opacity: 0.5; cursor: not-allowed; }
+.learn-map-card__no { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(192, 57, 43, 0.1); color: var(--red); font-family: var(--font-serif); font-weight: 700; }
+.learn-map-card.is-done .learn-map-card__no { background: var(--red); color: #fff6e8; }
+.learn-map-card__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.learn-map-card__text b { font-family: var(--font-serif); font-size: 1rem; letter-spacing: 0.08em; }
+.learn-map-card__text span { color: var(--muted); font-size: 0.74rem; }
+.learn-map-card__reward { flex: none; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.04em; }
+.learn-gate { display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 20px; }
+.learn-gate__inner { width: min(560px, 100%); padding: 26px 24px 22px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 18px; background: rgba(255, 253, 249, 0.9); box-shadow: 0 14px 34px rgba(26, 20, 14, 0.1); text-align: center; }
+.learn-gate__no { color: var(--gold); font-size: 0.76rem; letter-spacing: 0.16em; }
+.learn-gate__title { margin: 8px 0 14px; font-family: var(--font-serif); font-size: 1.6rem; letter-spacing: 0.12em; }
+.learn-gate__lines { margin: 0 0 16px; padding: 0; list-style: none; text-align: left; }
+.learn-gate__lines li { position: relative; padding: 6px 0 6px 16px; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.75; }
+.learn-gate__lines li::before { content: ""; position: absolute; left: 0; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.learn-gate__reward { display: flex; flex-direction: column; gap: 3px; margin: 0 0 18px; padding: 10px 12px; border: 1px dashed rgba(192, 57, 43, 0.3); border-radius: 12px; background: rgba(192, 57, 43, 0.04); }
+.learn-gate__reward-label { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.12em; }
+.learn-gate__reward-name { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; letter-spacing: 0.08em; }
+.learn-gate__reward-mean { color: var(--muted); font-size: 0.74rem; }
+.learn-gate__btn { display: inline-flex; align-items: center; gap: 8px; }
+.learn-reward { position: fixed; inset: 0; z-index: 340; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(18, 12, 8, 0.72); backdrop-filter: blur(5px); }
+.learn-reward__card { width: min(360px, 100%); padding: 22px 22px 20px; border: 1px solid rgba(255, 230, 190, 0.35); border-radius: 20px; background: linear-gradient(165deg, #fffaf2, #f4e4cc); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); text-align: center; animation: learn-reward-in 0.35s var(--ease-out, ease); }
+.learn-reward__kicker { color: var(--red); font-size: 0.74rem; letter-spacing: 0.16em; }
+.learn-reward__flower { width: 170px; height: 170px; margin: 10px auto 6px; }
+.learn-reward__flower img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(120, 20, 10, 0.25)); }
+.learn-reward__name { margin: 0 0 6px; font-family: var(--font-serif); font-size: 1.3rem; letter-spacing: 0.1em; }
+.learn-reward__mean { margin: 0 0 16px; color: #7a6a58; font-size: 0.8rem; line-height: 1.7; }
+.learn-reward__btn { min-width: 160px; }
+@keyframes learn-reward-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .learn-reward__card { animation: none; } }
+@media (max-width: 600px) { .learn-map-card { flex-wrap: wrap; } .learn-map-card__reward { width: 100%; padding-left: 52px; } }

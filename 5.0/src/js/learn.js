@@ -7,19 +7,34 @@
    - 状态只通过 ctx.update 修改；阶段 4 只写 mainLoop.trialPlacement，不碰 houseSlots。
    - 阶段 6 的裁剪组件来自 ./cut.js 的 createCutter(ctx, options)，本文件只负责外壳。
    ========================================================================== */
-import { createCutter } from './cut.js';
+import { createCutter, buildFlowerSvg, svgToDataUrl } from './cut.js';
+import { LEVEL_REWARDS } from './rewards.js';
 
 const STAGE_KEYS = ['intro', 'minigames', 'gallery', 'choose', 'trial', 'explain', 'cut', 'end'];
 const STAGE_FALLBACK = [
-  { key: 'intro', index: 0, label: '开场', short: '序' },
-  { key: 'minigames', index: 1, label: '小游戏', short: '玩' },
-  { key: 'gallery', index: 2, label: '赏窗花', short: '赏' },
-  { key: 'choose', index: 3, label: '选窗花', short: '选' },
-  { key: 'trial', index: 4, label: '试贴', short: '贴' },
-  { key: 'explain', index: 5, label: '讲解', short: '学' },
-  { key: 'cut', index: 6, label: '裁剪', short: '剪' },
-  { key: 'end', index: 7, label: '结束', short: '成' },
+  { key: 'intro', index: 0, label: '初识剪纸', short: '1' },
+  { key: 'minigames', index: 1, label: '五关小游戏', short: '2' },
+  { key: 'gallery', index: 2, label: '赏窗花', short: '3' },
+  { key: 'choose', index: 3, label: '选窗花', short: '4' },
+  { key: 'trial', index: 4, label: '试贴窗花', short: '5' },
+  { key: 'explain', index: 5, label: '五屏讲解', short: '6' },
+  { key: 'cut', index: 6, label: '自己剪一张', short: '7' },
+  { key: 'end', index: 7, label: '万家灯火', short: '8' },
 ];
+
+/* 5.12.7 · 8 关关卡：每关导览（比原来多一屏）+ 通关各发 1 枚新窗花 */
+const LEVEL_GUIDES = [
+  { title: '初识剪纸', lines: ['剪纸不是“剪得细”就好，先看折叠与对称。', '这一关先认三样东西：红纸、剪刀、窗格。', '通关会得到第一枚新窗花：初红·团花。'] },
+  { title: '五关小游戏', lines: ['认一认、配对、找对称、选吉祥、排工序，五关连过。', '每题多留一点时间看看纹样，再作答。', '通关奖励：巧手·方胜。'] },
+  { title: '赏窗花', lines: ['把十张真实剪纸摄影都看一遍，记下喜欢的纹样。', '想一想：它为什么剪成这样？', '通关奖励：映窗·星辉。'] },
+  { title: '选窗花', lines: ['从图鉴里挑 1–5 枚最想贴在窗上的。', '选好的窗花会进入“我的窗花”。', '通关奖励：择吉·祥云。'] },
+  { title: '试贴窗花', lines: ['把窗花试贴到窗格上，看看大小与位置。', '试贴不会改动你的房子布置。', '通关奖励：安窗·寒梅。'] },
+  { title: '五屏讲解', lines: ['五屏讲解：地区、纹样、寓意、工具与步骤。', '看完再想想自己最喜欢哪一屏。', '通关奖励：明理·清莲。'] },
+  { title: '自己剪一张', lines: ['轮到你了：折纸、下剪、完成并保存一张。', '至少剪 3 刀，最多保存 3 张。', '通关奖励：亲剪·蝶影。'] },
+  { title: '万家灯火', lines: ['八关走完，把学到的窗花贴进院子。', '万家灯火，总有一盏为你亮着。', '通关奖励：灯火·团圆。'] },
+];
+
+const EGG_MOTIFS = ['drop', 'star', 'cloud', 'ingot', 'heart', 'gourd'];
 
 const RED = '#c0392b';
 const RED_DEEP = '#9e2a1f';
@@ -1226,14 +1241,9 @@ export function createLearnModule(ctx) {
     }
     const key = resolveStageKey(params);
     if (!key) {
-      // #/learn 无子路由（或未知子路由）：续上当前阶段；异步跳转，避免 mount 内同步递归
-      const cur = readState().mainLoop;
-      const target = clamp(cur && Number.isInteger(cur.stage) ? cur.stage : 0, 0, 7);
-      rootEl.innerHTML = `<div class="learn-root learn-root--boot"><div class="learn-boot"><span class="learn-boot__seal">纸</span><p>正在铺开红纸…</p></div></div>`;
-      redirectTimer = window.setTimeout(() => {
-        redirectTimer = null;
-        goStage(target);
-      }, 0);
+      mounted = true;
+      reduced = safeMotion();
+      mountLevelMap(rootEl);
       return;
     }
     stageKey = key;
@@ -1242,6 +1252,10 @@ export function createLearnModule(ctx) {
     reduced = safeMotion();
     renderShell();
     syncStageOnMount();
+    // 关卡奖励：进入第 N 关即视为已通过前面所有关；进入第 8 关（尾声）时颁发全部 8 枚
+    const rewardIdx = stageIndex === 7 ? 7 : stageIndex - 1;
+    let newly = [];
+    try { newly = grantUpTo(rewardIdx); } catch (err) { console.warn('[learn] 奖励发放失败', err); }
     docKeyHandler = onDocKeyDown;
     document.addEventListener('keydown', docKeyHandler);
     stateOff = null;
@@ -1257,12 +1271,31 @@ export function createLearnModule(ctx) {
     }
     rootEl.addEventListener('error', onImgError, true);
     const mounter = STAGE_MOUNTERS[stageKey];
+    const runMounter = () => {
+      const fn = STAGE_MOUNTERS[stageKey];
+      if (typeof fn === 'function') {
+        try {
+          fn();
+        } catch (err) {
+          console.error('[learn] 阶段渲染失败：', stageKey, err);
+          renderError('页面出了点问题，回主界面再试试。');
+        }
+      } else {
+        renderError('没找到这个阶段。');
+      }
+    };
+    const learnState = ensureLearnState();
+    const needGate = stageIndex < 7 && !learnState.gates[gateKey(stageIndex)];
     if (typeof mounter === 'function') {
-      try {
-        mounter();
-      } catch (err) {
-        console.error('[learn] 阶段渲染失败：', stageKey, err);
-        renderError('页面出了点问题，回主界面再试试。');
+      if (needGate) {
+        // 先记当前关卡，导览页里渲染 shell 已存在，直接改内容
+        showLevelGate(stageIndex, () => {
+          runMounter();
+        });
+        if (newly.length) setTimeout(() => showRewardOverlay(newly), 180);
+      } else {
+        runMounter();
+        if (newly.length) setTimeout(() => showRewardOverlay(newly), 120);
       }
     } else {
       renderError('没找到这个阶段。');
@@ -1330,6 +1363,169 @@ export function createLearnModule(ctx) {
   /* ==========================================================================
      阶段 0：开场故事
      ========================================================================== */
+  function ensureLearnState() {
+    const s = readState();
+    if (!s.learn || typeof s.learn !== 'object') s.learn = { gates: {}, rewards: {} };
+    if (!s.learn.gates || typeof s.learn.gates !== 'object') s.learn.gates = {};
+    if (!s.learn.rewards || typeof s.learn.rewards !== 'object') s.learn.rewards = {};
+    return s.learn;
+  }
+
+  function grantReward(levelIndex) {
+    const def = LEVEL_REWARDS[levelIndex];
+    if (!def) return null;
+    const learnState = ensureLearnState();
+    if (learnState.rewards[def.key]) return null;
+    const hasOwned = (readState().ownedFlowers || []).some((f) => f && f.id === def.id);
+    if (hasOwned) {
+      updateState((st) => {
+        if (!st.learn) st.learn = { gates: {}, rewards: {} };
+        st.learn.rewards[def.key] = true;
+      });
+      return null;
+    }
+    const meta = Object.assign({ name: def.name, reward: true, level: levelIndex + 1 }, def.meta);
+    const svg = buildFlowerSvg(meta);
+    const image = svgToDataUrl(svg);
+    const entry = { id: def.id, source: 'made', name: def.name, image, meta };
+    updateState((st) => {
+      if (!Array.isArray(st.ownedFlowers)) st.ownedFlowers = [];
+      if (!st.ownedFlowers.some((f) => f && f.id === def.id)) st.ownedFlowers.push(entry);
+      if (!st.learn) st.learn = { gates: {}, rewards: {} };
+      if (!st.learn.rewards) st.learn.rewards = {};
+      st.learn.rewards[def.key] = true;
+      if (!Array.isArray(st.mainLoop.madeFlowers)) st.mainLoop.madeFlowers = [];
+      if (!st.mainLoop.madeFlowers.includes(def.id)) st.mainLoop.madeFlowers.push(def.id);
+    });
+    return def;
+  }
+
+  function grantUpTo(levelIndex) {
+    const out = [];
+    for (let i = 0; i <= levelIndex; i++) {
+      const d = grantReward(i);
+      if (d) out.push({ def: d, level: i + 1 });
+    }
+    return out;
+  }
+
+  function showRewardOverlay(items) {
+    if (!items || !items.length) return;
+    try { document.querySelectorAll('.learn-reward').forEach((el) => el.remove()); } catch (err) { /* ignore */ }
+    const item = items[items.length - 1];
+    const def = item.def;
+    const meta = Object.assign({ name: def.name, reward: true, level: item.level }, def.meta);
+    let img = '';
+    try { img = svgToDataUrl(buildFlowerSvg(meta)); } catch (err) { img = ''; }
+    const wrap = document.createElement('div');
+    wrap.className = 'learn-reward';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', `第 ${item.level} 关通过，获得新窗花 ${def.name}`);
+    wrap.innerHTML =
+      `<div class="learn-reward__card">` +
+      `<div class="learn-reward__kicker">第 ${item.level} 关 · 通过</div>` +
+      `<div class="learn-reward__flower">${img ? `<img src="${img}" alt="${esc(def.name)}" draggable="false" />` : ''}</div>` +
+      `<h2 class="learn-reward__name">${esc(def.name)}</h2>` +
+      `<p class="learn-reward__mean">${esc(def.meaning || '')}</p>` +
+      `<button type="button" class="pb-btn pb-btn--primary learn-reward__btn">收下窗花</button>` +
+      `</div>`;
+    document.body.appendChild(wrap);
+    const close = () => { try { wrap.remove(); } catch (err) { /* ignore */ } };
+    wrap.addEventListener('click', (e) => { if (e.target === wrap || (e.target.closest && e.target.closest('.learn-reward__btn'))) { e.preventDefault(); sfx('success'); close(); } });
+    try { wrap.querySelector('.learn-reward__btn')?.focus(); } catch (err) { /* ignore */ }
+    sfx('success');
+  }
+
+  function gateKey(idx) { return 'g' + idx; }
+  function showLevelGate(idx, startFn) {
+    const g = LEVEL_GUIDES[idx] || { title: '', lines: [] };
+    const reward = LEVEL_REWARDS[idx];
+    setHeaderAction('');
+    setFooter('');
+    footerHandlers = {};
+    const prev = stageIndex;
+    stageIndex = idx;
+    stageKey = STAGE_KEYS[idx];
+    if (els && els.shell) {
+      els.shell.dataset.stage = stageKey;
+      const nav = els.shell.querySelector('.learn-steps');
+      if (nav) nav.setAttribute('aria-label', `学习进度：第 ${idx + 1} 关，共 ${STAGE_KEYS.length} 关`);
+      const list = els.shell.querySelector('.learn-steps__list');
+      if (list) list.innerHTML = buildStepsHtml();
+    }
+    stageEl.innerHTML = `
+      <section class="learn-gate" aria-labelledby="learn-gate-title">
+        <div class="learn-gate__inner">
+          <div class="learn-gate__no">第 ${idx + 1} 关 / 共 ${STAGE_KEYS.length} 关</div>
+          <h1 class="learn-gate__title" id="learn-gate-title">${esc(g.title)}</h1>
+          <ul class="learn-gate__lines">${g.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+          <div class="learn-gate__reward">
+            <span class="learn-gate__reward-label">通关奖励</span>
+            <span class="learn-gate__reward-name">${reward ? esc(reward.name) : ''}</span>
+            <span class="learn-gate__reward-mean">${reward ? esc(reward.meaning || '') : ''}</span>
+          </div>
+          <button type="button" class="pb-btn pb-btn--primary pb-btn--lg learn-gate__btn" data-gate-start>开始本关${icon('arrowRight', 18)}</button>
+        </div>
+      </section>`;
+    const btn = stageEl.querySelector('[data-gate-start]');
+    btn?.addEventListener('click', () => {
+      sfx('click');
+      updateState((st) => {
+        if (!st.learn) st.learn = { gates: {}, rewards: {} };
+        if (!st.learn.gates) st.learn.gates = {};
+        st.learn.gates[gateKey(idx)] = true;
+      });
+      startFn();
+    });
+    btn?.focus();
+    scrollTop('auto');
+  }
+
+  function mountLevelMap(root) {
+    const st = readState();
+    const mlState = (st.mainLoop && st.mainLoop) || {};
+    const learnState = ensureLearnState();
+    const reached = Math.max(Number.isInteger(mlState.stage) ? mlState.stage : 0, mlState.mainLoopDone ? 7 : 0, 0);
+    const cards = STAGE_KEYS.map((key, i) => {
+      const def = STAGE_FALLBACK[i];
+      const reward = LEVEL_REWARDS[i];
+      const done = !!learnState.rewards[reward.key] || i < reached;
+      const unlocked = i === 0 || done || i <= reached;
+      const stateCls = done ? ' is-done' : unlocked ? ' is-open' : ' is-locked';
+      return `<button type="button" class="learn-map-card${stateCls}" data-level="${i}" ${unlocked ? '' : 'aria-disabled="true"'}>
+        <span class="learn-map-card__no">${done ? icon('check', 16) : i + 1}</span>
+        <span class="learn-map-card__text"><b>${esc(def.label)}</b><span>${unlocked ? (done ? '已通过 · 已获得「' + esc(reward.name) + '」' : '点击进入') : '先通过上一关'}</span></span>
+        <span class="learn-map-card__reward">${done ? '✓' : '奖励'} ${esc(reward.name)}</span>
+      </button>`;
+    }).join('');
+    rootEl.innerHTML = `
+      <div class="learn-root learn-map-root">
+        <header class="learn-header">
+          <div class="learn-header__bar">
+            <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm learn-homebtn" data-map-home aria-label="返回主界面">${icon('arrowLeft', 17)}<span class="learn-homebtn__long">返回主界面</span><span class="learn-homebtn__short">主界面</span></button>
+            <div class="learn-brand" aria-hidden="true"><span class="learn-brand__seal">纸</span><span class="learn-brand__name">纸上生花</span></div>
+            <div class="learn-header__action"></div>
+          </div>
+        </header>
+        <main class="learn-map pb-scroll">
+          <h1 class="learn-map__title">开始学习 · 八关</h1>
+          <p class="learn-map__sub">每关获得一枚新窗花 · 已获得 ${LEVEL_REWARDS.filter((r) => learnState.rewards[r.key]).length} / 8</p>
+          <div class="learn-map__grid">${cards}</div>
+        </main>
+      </div>`;
+    const mapEl = rootEl.querySelector('.learn-map-root');
+    mapEl?.addEventListener('click', (e) => {
+      const homeBtn = e.target.closest ? e.target.closest('[data-map-home]') : null;
+      if (homeBtn) { e.preventDefault(); sfx('click'); goHome(); return; }
+      const card = e.target.closest ? e.target.closest('[data-level]') : null;
+      if (!card) return;
+      if (card.classList.contains('is-locked')) { toast('先通过上一关吧', 'info'); return; }
+      sfx('click');
+      goStage(Number(card.getAttribute('data-level')));
+    });
+  }
+
   function mountIntro() {
     setHeaderAction(
       `<button type="button" class="pb-btn pb-btn--ghost pb-btn--sm learn-skipbtn" data-ha="skip" aria-label="跳过开场，进入小游戏">跳过${icon('arrowRight', 15)}</button>`,
@@ -3589,6 +3785,9 @@ export function createLearnModule(ctx) {
         try {
           if (typeof ctx.resetMainLoop === 'function') {
             ctx.resetMainLoop();
+            try {
+              updateState((s) => { s.learn = { gates: {}, rewards: {} }; });
+            } catch (err) { /* ignore */ }
           } else {
             updateState((s) => {
               s.mainLoop = {
@@ -3604,6 +3803,7 @@ export function createLearnModule(ctx) {
                 updatedAt: null,
               };
               s.pendingRedo = null;
+              s.learn = { gates: {}, rewards: {} };
             });
           }
         } catch (err) {

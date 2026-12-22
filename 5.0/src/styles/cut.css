@@ -1619,3 +1619,26 @@
     height: 16px;
   }
 }
+
+/* ===== 5.12.7 · 模式选择恢复 2 卡 + 福/喜镜像 ===== */
+.cut-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 640px; margin: 0 auto; }
+.cut-mode-card { min-height: 220px; gap: 14px; padding: 28px 20px; }
+.cut-mode-card__icon { width: 68px; height: 68px; }
+.cut-mode-card b { font-size: 1.35rem; letter-spacing: 0.16em; text-indent: 0.16em; }
+.cut-stage__tools { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.cut-mirror { display: inline-flex; align-items: center; gap: 3px; padding: 2px 4px 2px 8px; border: 1px solid rgba(139, 90, 43, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
+.cut-mirror[hidden] { display: none; }
+.cut-mirror__label { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.06em; }
+.cut-mirror__btn { min-height: 24px; padding: 0 7px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font-family: var(--font-sans); font-size: 0.7rem; cursor: pointer; }
+.cut-mirror__btn:hover { color: var(--red); }
+.cut-mirror__btn.is-active { background: var(--red); color: #fff6e8; }
+@media (max-width: 600px) {
+  .cut-picker__grid { grid-template-columns: 1fr; gap: 12px; }
+  .cut-mode-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 96px; padding: 18px 20px; }
+  .cut-mode-card__icon { width: 54px; height: 54px; }
+  .cut-mode-card b { font-size: 1.12rem; }
+  .cut-mode-card__go { right: 18px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .cut-mode-card:hover .cut-mode-card__go { transform: translateY(-50%) translateX(3px); }
+  .cut-stage__tools { gap: 4px; }
+  .cut-mirror__btn { padding: 0 5px; font-size: 0.64rem; }
+}

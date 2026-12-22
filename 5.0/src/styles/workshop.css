@@ -1537,3 +1537,6 @@ body.pb-reduce-motion .ws-cut-bar i {
     position: static;
   }
 }
+
+/* ===== 5.12.7 · 松烟墨八折双鱼 · 藏印彩蛋 ===== */
+.ws-ink-seal { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 8px; border: 1.5px solid #2c292b; border-radius: 6px; color: #2c292b; font-family: var(--font-serif, serif); font-size: 0.78rem; font-weight: 700; line-height: 1; transform: rotate(-6deg); vertical-align: middle; }

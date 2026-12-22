@@ -2,6 +2,7 @@
    纸上生花 · 核心：数据解析、状态存档、路由跳转、弹层、音效与图标
    ========================================================================== */
 import { FLOWER_ASSETS, BACKGROUND_ASSETS } from '../generated/assets.js';
+import { EGGS } from './eggs.js';
 import {
   STAGE_DEFS,
   FLOWER_CATALOG,
@@ -119,12 +120,24 @@ export function defaultHouseSlots() {
 function createDefaultState() {
   return {
     version: 5,
-    settings: { sound: true, motion: 'auto' },
+    settings: {
+      sound: true,
+      motion: 'auto',
+      volume: 100,
+      homeAutoplay: true,
+      homeInterval: 5,
+      disableGpu: false,
+      killPreload: false,
+      safeMode: false,
+      houseAutoRotate: false,
+    },
     mainLoop: freshMainLoop(),
     ownedFlowers: [],
     houseSlots: defaultHouseSlots(),
     hasSeenIntro: false,
     pendingRedo: null,
+    learn: { gates: {}, rewards: {} },
+    eggs: {},
   };
 }
 
@@ -258,7 +271,20 @@ function normalizeLoaded(raw) {
   const settings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
   base.settings.sound = settings.sound !== false;
   base.settings.motion = ['auto', 'reduce', 'full'].includes(settings.motion) ? settings.motion : 'auto';
+  base.settings.volume = Math.min(100, Math.max(0, Number.isFinite(Number(settings.volume)) ? Math.round(Number(settings.volume)) : 100));
+  base.settings.homeAutoplay = settings.homeAutoplay !== false;
+  base.settings.homeInterval = [5, 10, 20].includes(Number(settings.homeInterval)) ? Number(settings.homeInterval) : 5;
+  base.settings.disableGpu = settings.disableGpu === true;
+  base.settings.killPreload = settings.killPreload === true;
+  base.settings.safeMode = settings.safeMode === true;
+  base.settings.houseAutoRotate = settings.houseAutoRotate === true;
   base.hasSeenIntro = !!raw.hasSeenIntro;
+  const lr = raw.learn && typeof raw.learn === 'object' ? raw.learn : {};
+  base.learn = {
+    gates: lr.gates && typeof lr.gates === 'object' ? lr.gates : {},
+    rewards: lr.rewards && typeof lr.rewards === 'object' ? lr.rewards : {},
+  };
+  base.eggs = raw.eggs && typeof raw.eggs === 'object' ? { ...raw.eggs } : {};
 
   const ml = raw.mainLoop && typeof raw.mainLoop === 'object' ? raw.mainLoop : {};
   base.mainLoop = {
@@ -369,6 +395,24 @@ export function update(mutator) {
   saveState();
   emit('state', state);
   return result;
+}
+
+/** 解锁一枚彩蛋；已解锁则返回 false */
+export function unlockEgg(id) {
+  const def = EGGS.find((e) => e.id === id);
+  if (!def || state.eggs[id]) return false;
+  update((s) => {
+    s.eggs = s.eggs && typeof s.eggs === 'object' ? s.eggs : {};
+    s.eggs[id] = true;
+  });
+  toast(`彩蛋 · ${def.name}`, 'success');
+  try {
+    playSfx('success');
+  } catch (err) {
+    /* ignore */
+  }
+  emit('egg', { id, name: def.name });
+  return true;
 }
 
 /* ------------------------------ 窗花持有与房子 ------------------------------ */
@@ -853,6 +897,9 @@ function ensureAudio() {
 }
 
 function tone(ac, { freq = 660, to = null, dur = 0.08, type = 'sine', gain = 0.045, delay = 0 }) {
+  const vol = Math.max(0, Math.min(100, Number(state.settings.volume == null ? 100 : state.settings.volume))) / 100;
+  if (vol <= 0) return;
+  gain *= vol;
   const t0 = ac.currentTime + delay;
   const osc = ac.createOscillator();
   const g = ac.createGain();
@@ -868,6 +915,9 @@ function tone(ac, { freq = 660, to = null, dur = 0.08, type = 'sine', gain = 0.0
 }
 
 function noise(ac, { dur = 0.07, gain = 0.05, delay = 0 }) {
+  const vol = Math.max(0, Math.min(100, Number(state.settings.volume == null ? 100 : state.settings.volume))) / 100;
+  if (vol <= 0) return;
+  gain *= vol;
   const t0 = ac.currentTime + delay;
   const size = Math.floor(ac.sampleRate * dur);
   const buffer = ac.createBuffer(1, size, ac.sampleRate);
@@ -966,6 +1016,7 @@ export function createContext() {
     requestRedo,
     toast,
     confirm: confirmDialog,
+    unlockEgg,
     playSfx,
     motionReduced,
     applyMotionClass,

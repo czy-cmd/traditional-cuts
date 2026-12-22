@@ -718,6 +718,13 @@ export function createWorkshopModule(ctx) {
   }
 
   /* ------------------------------ 渲染：各步舞台 ------------------------------ */
+  function isInkCombo() {
+    return st.paper === 'songyan' && Number(st.fold) === 8 && st.motif === 'shuangyu';
+  }
+  function inkSeal() {
+    return isInkCombo() ? `<span class="ws-ink-seal" title="松烟墨 · 八折 · 双鱼">藏</span>` : '';
+  }
+
   function stageForStep() {
     const p = paper();
     const m = motif();
@@ -765,7 +772,7 @@ export function createWorkshopModule(ctx) {
             `<div class="ws-unfold__fan">${fanSvg(p, st.fold)}</div>` +
             `<div class="ws-unfold__result"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}，已剪 ${cutCount()} 刀`)}" draggable="false" /></div>` +
             `</div>` +
-            `<div class="ws-result-cap"><b>${escFn(currentName())}</b></div>`,
+            `<div class="ws-result-cap"><b>${escFn(currentName())}</b>${inkSeal()}</div>`,
         );
       }
       case 6:
@@ -776,7 +783,7 @@ export function createWorkshopModule(ctx) {
           '',
           `<div class="ws-final-stage">` +
             `<div class="ws-flower-box ws-flower-box--final"><img data-ws-result src="${escFn(dataUrl)}" alt="${escFn(`${currentName()}：${m.name}窗花，${p.name}，${foldDef().name}`)}" draggable="false" /></div>` +
-            `<div class="ws-result-cap"><b data-ws-name-preview>${escFn(currentName())}</b></div>` +
+            `<div class="ws-result-cap"><b data-ws-name-preview>${escFn(currentName())}</b>${inkSeal()}</div>` +
             `</div>`,
         );
       }
@@ -960,6 +967,9 @@ export function createWorkshopModule(ctx) {
   function renderStep(opts = {}) {
     if (!page || !bodyEl || !stageEl || !panelEl || !stepperEl) return;
     setRootData();
+    if (st.step >= 5 && isInkCombo() && ctx && typeof ctx.unlockEgg === 'function') {
+      try { ctx.unlockEgg('songyan'); } catch (err) { /* ignore */ }
+    }
     stepperEl.innerHTML = stepperHtml();
     stageEl.innerHTML = stageForStep();
     panelEl.innerHTML = panelForStep();

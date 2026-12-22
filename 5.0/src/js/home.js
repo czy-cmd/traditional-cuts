@@ -44,6 +44,7 @@ export function createHomeModule(ctx, deps = {}) {
   let currentIndex = 0;
   let stateOff = null;
   let hasMountedOnce = false;
+  let cleanupFns = [];
 
   const reduce = () => ctx.motionReduced();
 
@@ -166,6 +167,7 @@ export function createHomeModule(ctx, deps = {}) {
       activeLayer = nextLayer;
     }
     updateChrome(!immediate);
+    if (currentIndex === 4 && typeof ctx.unlockEgg === 'function') ctx.unlockEgg('wanjia');
   }
 
   function stopTimer() {
@@ -175,14 +177,22 @@ export function createHomeModule(ctx, deps = {}) {
     }
   }
 
+  function homeAutoplayOn() {
+    const st = (ctx.state && ctx.state.settings) || {};
+    if (st.homeAutoplay === false || st.safeMode) return false;
+    return true;
+  }
+
   function scheduleNext() {
     stopTimer();
-    if (!mounted || !running || reduce() || bgs.length < 2) return;
-    const delay = 5000 + (Math.random() * 600 - 300);
+    if (!mounted || !running || reduce() || bgs.length < 2 || !homeAutoplayOn()) return;
+    const st = (ctx.state && ctx.state.settings) || {};
+    const base = Math.max(3, Number(st.homeInterval) || 5) * 1000;
+    const delay = base + (Math.random() * 600 - 300);
     timer = window.setTimeout(() => {
       timer = null;
       if (!mounted || !running) return;
-      if (reduce()) return;
+      if (reduce() || !homeAutoplayOn()) return;
       show(currentIndex + 1, false);
       scheduleNext();
     }, delay);
@@ -221,23 +231,7 @@ export function createHomeModule(ctx, deps = {}) {
       return;
     }
     if (section === 'learn') {
-      const ml = ctx.state.mainLoop;
-      if (ml.mainLoopDone) {
-        ctx.goLearn(7);
-        return;
-      }
-      if (ml.stage > 0) {
-        const label = ctx.STAGES[ml.stage]?.label || '';
-        ctx.toast(`已为你续上学习进度：${label}`, 'info');
-        ctx.goLearn(ml.stage);
-        return;
-      }
-      if (ml.miniGamesDone || (ml.chosenFlowers && ml.chosenFlowers.length)) {
-        ctx.toast('已为你续上学习进度', 'info');
-        ctx.goLearn(Math.max(1, ml.stage));
-        return;
-      }
-      ctx.goLearn(0);
+      ctx.go('#/learn');
       return;
     }
     if (section === 'cut') {
@@ -297,6 +291,7 @@ export function createHomeModule(ctx, deps = {}) {
         <div class="home-glow" aria-hidden="true"></div>
 
         <header class="home-top">
+          ${(ctx.state.settings && ctx.state.settings.safeMode) ? `<button type="button" class="home-safe" id="homeSafeExit">安全模式 · 点击退出</button>` : ''}
           <div class="home-top__actions">
             <button type="button" class="home-top__btn" id="homeNoticeBtn" aria-label="打开告示" title="告示">
               ${ctx.icon('info', 15)}
@@ -308,7 +303,7 @@ export function createHomeModule(ctx, deps = {}) {
         <main class="home-main pb-scroll">
           <div class="home-brand">
             <div class="home-logo-line" aria-hidden="true">
-              <span></span><i>剪</i><span></span>
+              <span></span><i data-home-seal role="button" tabindex="0" aria-label="剪">剪</i><span></span>
             </div>
             <h1 class="home-logo" aria-label="纸上生花" data-dev-title>纸上生花</h1>
             <p class="home-sub">传承之上的万家灯火</p>
@@ -363,8 +358,9 @@ export function createHomeModule(ctx, deps = {}) {
       layers,
     };
 
-    // 预加载全部背景（均为内联 data URL，不产生网络请求）
-    if (!preloaders.length) {
+    // 预加载全部背景（均为内联 data URL，不产生网络请求）；高级里可禁用
+    const st0 = ctx.state.settings || {};
+    if (!preloaders.length && !st0.killPreload && !st0.safeMode) {
       bgs.forEach((bg) => {
         const img = new Image();
         img.decoding = 'async';
@@ -411,16 +407,114 @@ export function createHomeModule(ctx, deps = {}) {
     root.querySelector('#homePrev').addEventListener('click', prevBackground);
     root.querySelector('#homeNext').addEventListener('click', nextBackground);
 
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    stateOff = ctx.on('state', () => {
-      if (!mounted) return;
-      updateLearnBadge();
-      if (reduce()) stopTimer();
-      else if (running && !timer) scheduleNext();
+    // 彩蛋：印章连点 5 次 / 老玩家密码后点印章
+    let sealClicks = 0;
+    let sealTimer = null;
+    let konamiReady = false;
+    const konamiSeq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+    let konamiPos = 0;
+    const sealEl = root.querySelector('[data-home-seal]');
+    const clickSeal = () => {
+      if (!sealEl) return;
+      ctx.playSfx('click');
+      if (konamiReady) {
+        konamiReady = false;
+        sealEl.classList.remove('is-rainbow');
+        if (typeof ctx.unlockEgg === 'function') ctx.unlockEgg('konami');
+        return;
+      }
+      sealClicks += 1;
+      sealEl.classList.add('is-spin');
+      window.setTimeout(() => sealEl.classList.remove('is-spin'), 520);
+      if (sealTimer) window.clearTimeout(sealTimer);
+      sealTimer = window.setTimeout(() => { sealClicks = 0; }, 1600);
+      if (sealClicks >= 5) {
+        sealClicks = 0;
+        if (typeof ctx.unlockEgg === 'function') ctx.unlockEgg('yinzhang');
+      }
+    };
+    sealEl?.addEventListener('click', clickSeal);
+    sealEl?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clickSeal(); } });
+    const onKeySeq = (e) => {
+      const code = e.code || e.key;
+      if (code === konamiSeq[konamiPos]) {
+        konamiPos += 1;
+        if (konamiPos >= konamiSeq.length) {
+          konamiPos = 0;
+          konamiReady = true;
+          sealEl?.classList.add('is-rainbow');
+          ctx.toast('好像有什么被唤醒了…点一下「剪」试试', 'info');
+        }
+      } else {
+        konamiPos = code === konamiSeq[0] ? 1 : 0;
+      }
+    };
+    document.addEventListener('keydown', onKeySeq);
+    root.querySelector('#homeSafeExit')?.addEventListener('click', () => {
+      ctx.update((s) => { s.settings.safeMode = false; });
+      window.location.reload();
     });
 
-    start();
+    // 高级设置事件：杀死预加载 / 释放缓存 / 清空背景缓存 / 重置设置
+    const killPreload = () => {
+      for (const img of preloaders) { try { img.src = ''; } catch (err) { /* ignore */ } }
+      preloaders.length = 0;
+      stopTimer();
+    };
+    const restorePreload = () => {
+      if (!preloaders.length) bgs.forEach((bg) => { const img = new Image(); img.decoding = 'async'; img.src = bg.image; preloaders.push(img); });
+    };
+    const onSettingsReset = () => { stopTimer(); if (running) scheduleNext(); restorePreload(); };
+    const onVis = onVisibilityChange;
+    window.addEventListener('pb:kill-preload', killPreload);
+    window.addEventListener('pb:preload-restore', restorePreload);
+    window.addEventListener('pb:release-cache', killPreload);
+    window.addEventListener('pb:clear-bg-cache', killPreload);
+    window.addEventListener('pb:settings-reset', onSettingsReset);
+    cleanupFns.push(() => {
+      window.removeEventListener('pb:kill-preload', killPreload);
+      window.removeEventListener('pb:preload-restore', restorePreload);
+      window.removeEventListener('pb:release-cache', killPreload);
+      window.removeEventListener('pb:clear-bg-cache', killPreload);
+      window.removeEventListener('pb:settings-reset', onSettingsReset);
+      document.removeEventListener('keydown', onKeySeq);
+    });
+
+    document.addEventListener('visibilitychange', onVis);
+
+    const syncSafeBanner = () => {
+      const want = !!(ctx.state.settings && ctx.state.settings.safeMode);
+      const cur = root.querySelector('.home-safe');
+      if (want && !cur) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'home-safe';
+        b.id = 'homeSafeExit';
+        b.textContent = '安全模式 · 点击退出';
+        b.addEventListener('click', () => {
+          ctx.update((s) => { s.settings.safeMode = false; });
+          window.location.reload();
+        });
+        root.querySelector('.home-top')?.prepend(b);
+      } else if (!want && cur) {
+        cur.remove();
+      }
+    };
+    let lastAutoKey = '';
+    stateOff = ctx.on('state', () => {
+      if (!mounted) return;
+      syncSafeBanner();
+      updateLearnBadge();
+      const st = ctx.state.settings || {};
+      const autoKey = `${st.homeAutoplay}|${st.homeInterval}|${st.safeMode}|${st.motion}`;
+      if (autoKey !== lastAutoKey) {
+        lastAutoKey = autoKey;
+        stopTimer();
+        if (!reduce() && running && homeAutoplayOn()) scheduleNext();
+      } else if (reduce()) stopTimer();
+      else if (running && !timer && homeAutoplayOn()) scheduleNext();
+    });
+    lastAutoKey = `${(ctx.state.settings || {}).homeAutoplay}|${(ctx.state.settings || {}).homeInterval}|${(ctx.state.settings || {}).safeMode}|${(ctx.state.settings || {}).motion}`;
     hasMountedOnce = true;
     window.homeScreen = {
       start,
@@ -445,6 +539,9 @@ export function createHomeModule(ctx, deps = {}) {
     window.clearTimeout(captionTimer);
     captionTimer = null;
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    for (const fn of cleanupFns.splice(0)) {
+      try { fn(); } catch (err) { /* ignore */ }
+    }
     if (stateOff) {
       stateOff();
       stateOff = null;

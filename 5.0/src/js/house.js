@@ -36,6 +36,18 @@ const REASONS = {
     text: '这个浏览器或设备暂时用不了 WebGL，院子显示不出来。',
     tip: '换 Chrome 或 Edge 再试；窗花和房子进度都还在。',
   },
+  gpudisabled: {
+    icon: 'lock',
+    title: '3D 已禁用',
+    text: '高级设置里开启了「禁用 GPU」，院子暂时不加载。',
+    tip: '到设置 → 高级关闭「禁用 GPU」后重新加载；窗花和房子进度都还在。',
+  },
+  safemode: {
+    icon: 'eye',
+    title: '安全模式',
+    text: '安全模式下不加载 3D 院子与雨声。',
+    tip: '在主界面顶部点「安全模式 · 点击退出」，或到设置 → 高级关闭安全模式。',
+  },
   context: {
     icon: 'info',
     title: '3D 断了',
@@ -489,6 +501,19 @@ export function createHouseModule(ctx) {
   }
 
   function mountEngine() {
+    const st = (ctx.state && ctx.state.settings) || {};
+    if (st.safeMode) {
+      engine = null;
+      engineFailed = true;
+      showFallback('safemode');
+      return;
+    }
+    if (st.disableGpu) {
+      engine = null;
+      engineFailed = true;
+      showFallback('gpudisabled');
+      return;
+    }
     const P = window.PaperBloomHouse3D;
     if (!P || typeof P.mount !== 'function') {
       engine = null;
@@ -505,8 +530,8 @@ export function createHouseModule(ctx) {
         flowers: getFlowers(),
         selectedMountId,
         view: 'house',
-        autoRotate: autoRotate && !isReduced(),
-        reducedMotion: isReduced(),
+        autoRotate: autoRotate,
+        reducedMotion: isReduced() && !autoRotate,
         onSlotSelect: handleSlotSelect,
         onBackgroundClick: handleBackgroundClick,
         onProgress: handleProgress,
@@ -656,13 +681,13 @@ export function createHouseModule(ctx) {
 
   function updateAutoRotateUI() {
     if (!els.toggleBtn) return;
-    const reduced = isReduced();
-    const on = autoRotate && !reduced;
+    const on = !!autoRotate;
     els.toggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.toggleBtn.disabled = reduced;
-    els.toggleBtn.setAttribute('aria-disabled', reduced ? 'true' : 'false');
-    els.toggleBtn.title = reduced ? '已开启减少动效，自动旋转不可用' : on ? '关闭自动旋转' : '自动旋转';
-    els.toggleBtn.setAttribute('aria-label', reduced ? '自动旋转（已开启减少动效，不可用）' : on ? '关闭自动旋转' : '开启自动旋转');
+    els.toggleBtn.disabled = false;
+    els.toggleBtn.setAttribute('aria-disabled', 'false');
+    els.toggleBtn.classList.toggle('is-active', on);
+    els.toggleBtn.title = on ? '关闭自动旋转' : '自动旋转';
+    els.toggleBtn.setAttribute('aria-label', on ? '关闭自动旋转' : '开启自动旋转');
   }
 
   function updateActionUI(slots) {
@@ -1067,9 +1092,8 @@ export function createHouseModule(ctx) {
     if (engine) {
       engine.setSelected(null);
       engine.setView('house', { immediate: isReduced() });
-      engine.setAutoRotate(false);
+      engine.setAutoRotate(autoRotate);
     }
-    autoRotate = false;
     updateAutoRotateUI();
     currentView = 'house';
     updateViewsUI();
@@ -1103,12 +1127,23 @@ export function createHouseModule(ctx) {
   }
 
   function toggleAutoRotate() {
-    if (isReduced()) {
-      toast('已开启减少动效，自动旋转不可用。', 'info');
+    const st = (ctx.state && ctx.state.settings) || {};
+    if (st.safeMode) {
+      toast('安全模式下不开启自动旋转。', 'info');
       return;
     }
     autoRotate = !autoRotate;
-    if (engine) engine.setAutoRotate(autoRotate);
+    try {
+      ctx.update((s) => {
+        s.settings.houseAutoRotate = autoRotate;
+      });
+    } catch (err) {
+      /* ignore */
+    }
+    if (engine) {
+      if (typeof engine.setReducedMotion === 'function') engine.setReducedMotion(isReduced() && !autoRotate);
+      engine.setAutoRotate(autoRotate);
+    }
     updateAutoRotateUI();
     sfx('click');
     toast(autoRotate ? '已开启自动旋转。' : '已关闭自动旋转。', 'info');
@@ -1118,9 +1153,8 @@ export function createHouseModule(ctx) {
   function syncMotion() {
     if (!mounted) return;
     const reduced = isReduced();
-    if (reduced && autoRotate) autoRotate = false;
     if (engine) {
-      engine.setReducedMotion(reduced);
+      if (typeof engine.setReducedMotion === 'function') engine.setReducedMotion(reduced && !autoRotate);
       if (engine.getAutoRotate && engine.getAutoRotate() !== autoRotate) engine.setAutoRotate(autoRotate);
     }
     updateAutoRotateUI();
@@ -1266,7 +1300,8 @@ export function createHouseModule(ctx) {
     selectedMountId = null;
     placing = false;
     immersive = false;
-    autoRotate = false;
+    const mst = (ctx.state && ctx.state.settings) || {};
+    autoRotate = !!mst.houseAutoRotate && !mst.safeMode;
     currentView = 'house';
     lastFull = null;
 
