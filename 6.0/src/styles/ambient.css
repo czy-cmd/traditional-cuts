@@ -1,0 +1,110 @@
+/* ==========================================================================
+   v5.0 · 院子雨声开关（我的房子顶栏）
+   复用 .house-toggle 的深色半透明药丸风格；仅补充图标、状态点、高亮与窄屏适配。
+   ========================================================================== */
+
+.house-ambient {
+  position: relative;
+  /* 与自动旋转按钮同款暖色高亮，但图标不旋转；开/关用图标 + 文字 + 小圆点区分 */
+}
+
+.house-ambient .house-ambient__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.house-ambient .house-ambient__icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.house-ambient .house-ambient__text {
+  white-space: nowrap;
+}
+
+/* 状态点：只在打开时出现在按钮右上角（390 窄屏隐藏文字后仍能看出开/关） */
+.house-ambient .house-ambient__dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe4b0;
+  box-shadow: 0 0 7px rgba(255, 205, 130, 0.95);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.house-ambient[aria-pressed="true"] {
+  border-color: rgba(255, 224, 176, 0.86);
+  background: linear-gradient(135deg, rgba(206, 104, 44, 0.9), rgba(154, 62, 30, 0.92));
+  color: #fff8ec;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.4),
+    0 0 18px rgba(255, 170, 90, 0.35);
+}
+
+/* 关闭 house.css 给 .house-toggle[aria-pressed=true] svg 的自动旋转动画 */
+.house-ambient[aria-pressed="true"] svg {
+  animation: none;
+}
+
+.house-ambient[aria-pressed="true"] .house-ambient__dot {
+  opacity: 1;
+  transform: none;
+}
+
+.house-ambient[aria-pressed="false"]:hover {
+  border-color: rgba(255, 226, 180, 0.8);
+  color: #fff6e6;
+}
+
+.house-ambient:focus-visible {
+  outline: 2px solid rgba(255, 226, 180, 0.95);
+  outline-offset: 2px;
+}
+
+/* 沉浸模式：顶栏整体被 house.css 隐藏，按钮随顶栏隐藏；雨声继续，不改 DOM */
+.house-screen.is-immersive .house-ambient {
+  pointer-events: none;
+}
+
+/* 移动端：与「自动旋转」一致，只留图标 + 状态点（house.css 已隐藏 .house-toggle__text） */
+@media (max-width: 720px) {
+  .house-ambient {
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .house-ambient .house-ambient__text {
+    display: none;
+  }
+
+  .house-ambient .house-ambient__dot {
+    top: 6px;
+    right: 7px;
+    width: 4px;
+    height: 4px;
+  }
+}
+
+/* 超窄屏（≤400）：若顶栏右侧三件套过挤，收起进度条的小横条，让「雨声」「自动旋转」都保留 */
+@media (max-width: 400px) {
+  .house-top__right:has(.house-ambient) {
+    gap: 5px;
+  }
+
+  .house-top__right:has(.house-ambient) .house-progress__bar {
+    display: none;
+  }
+}

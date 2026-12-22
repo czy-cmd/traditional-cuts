@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>纸上生花 · Logo 与开局</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --paper:#f7f3ea; --ink:#1a1a1a; --red:#c0392b;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh; background:var(--paper);
+    font-family:"Songti SC","STSong","SimSun",serif;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+
+  /* ===== Logo 阶段 ===== */
+  .logo { position:relative; text-align:center; padding:40px; }
+  .word {
+    position:relative; display:inline-flex;
+    font-size:clamp(2.4rem,8vw,4.2rem);
+    font-weight:900; letter-spacing:.18em;
+    color:var(--ink); line-height:1.2;
+  }
+  .char-wrap {
+    position:relative; display:inline-block;
+    width:1.1em; height:1.2em; line-height:1.2em;
+    text-align:center;
+  }
+  .char {
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    opacity:0; transition:opacity .05s;
+  }
+  .char.visible { opacity:1; }
+
+  .caret {
+    display:inline-block; width:3px; height:.9em;
+    background:var(--red); margin-left:6px;
+    align-self:center;
+    animation:blink .8s steps(1) infinite;
+  }
+  @keyframes blink { 50%{opacity:0;} }
+
+  .scissors {
+    position:absolute; top:50%; left:0;
+    width:48px; height:48px;
+    transform:translate(-50%,-50%);
+    opacity:0; pointer-events:none;
+    transition:opacity .2s; z-index:10;
+    overflow:visible;
+  }
+  .scissors.show { opacity:1; }
+
+  .half {
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    pointer-events:none; will-change:transform,opacity;
+  }
+  .half.left {
+    clip-path:inset(0 50% 0 0);
+    animation:cutLeft .55s ease-out both;
+  }
+  .half.right {
+    clip-path:inset(0 0 0 50%);
+    animation:cutRight .55s ease-out both;
+  }
+  @keyframes cutLeft {
+    0%{transform:translate(-50%,-50%);opacity:1;}
+    100%{transform:translate(-50%,-50%) translate(-16px,20px) rotate(-16deg);opacity:0;}
+  }
+  @keyframes cutRight {
+    0%{transform:translate(-50%,-50%);opacity:1;}
+    100%{transform:translate(-50%,-50%) translate(16px,20px) rotate(16deg);opacity:0;}
+  }
+
+  .version {
+    margin-top:32px; font-size:.95rem;
+    letter-spacing:.32em; color:#8b1a1a;
+    opacity:0; transition:opacity .6s ease;
+  }
+  .version.show { opacity:1; }
+
+  /* ===== 游戏阶段 ===== */
+  .game-stage {
+    position:relative; display:none;
+    flex-direction:column; align-items:center; justify-content:center;
+    width:100%; height:100vh;
+  }
+  .paper-wrap {
+    position:relative;
+    width:min(400px,86vw); height:min(400px,86vw);
+    filter:drop-shadow(0 8px 24px rgba(139,90,43,.18));
+  }
+  #paperCanvas { width:100%; height:100%; display:block; touch-action:none; }
+  @keyframes paperFall {
+    0%{transform:translateY(0) rotate(0);opacity:1;}
+    100%{transform:translateY(420px) rotate(22deg);opacity:0;}
+  }
+  #paperCanvas.falling { animation:paperFall .8s ease-in forwards; }
+
+  /* 获取剪刀的小方框 */
+  .scissors-pickup {
+    position:absolute;
+    right:-22px; bottom:-22px;
+    width:74px; height:74px;
+    border:1.5px dashed rgba(139,90,43,.55);
+    border-radius:12px;
+    background:rgba(255,255,255,.7);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:2px; cursor:pointer; z-index:20;
+    transition:all .2s;
+    user-select:none;
+  }
+  .scissors-pickup:hover {
+    border-color:var(--red);
+    transform:scale(1.06);
+    background:#fff;
+  }
+  .scissors-pickup span {
+    font-size:.6rem; letter-spacing:1px; color:#8b5a2b;
+  }
+  .scissors-pickup.hide {
+    opacity:0; pointer-events:none; transform:scale(.8);
+  }
+
+  /* 剪刀光标：刀尖热点 (50,28) 对准鼠标 */
+  .scissors-cursor {
+    position:fixed; width:56px; height:56px;
+    left:0; top:0;
+    pointer-events:none; z-index:200;
+    will-change:transform;
+  }
+
+  .game-hint {
+    margin-top:26px; min-height:1.5em; padding:0 16px;
+    font-family:var(--sans); font-size:.94rem;
+    letter-spacing:.08em; line-height:1.6;
+    color:#8b1a1a; opacity:.92; text-align:center;
+  }
+
+  /* ===== 熟悉项目：步骤条 ===== */
+  .tutorial-bar {
+    position:absolute; top:clamp(14px,4.5vh,40px); left:50%;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:9px;
+    width:min(560px,92vw);
+    z-index:30; pointer-events:none;
+  }
+  .game-stage.show .tutorial-bar { animation:tutorialIn .5s ease both; }
+  .tutorial-head {
+    display:flex; align-items:center; gap:8px;
+    color:#1a1a1a; line-height:1;
+  }
+  .tutorial-title { font-size:1.06rem; font-weight:700; letter-spacing:.16em; text-indent:.16em; }
+  .tutorial-sep { color:#b08a5e; font-size:.9rem; }
+  .tutorial-count {
+    font-family:var(--sans); font-size:.78rem; font-weight:600;
+    letter-spacing:.06em; color:#8b1a1a;
+    padding:2px 8px; border-radius:999px; background:rgba(192,57,43,.08);
+    font-variant-numeric:tabular-nums;
+  }
+  .tutorial-steps { display:flex; align-items:center; gap:8px; list-style:none; padding:0; }
+  .tutorial-step {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 11px 4px 5px;
+    border:1px solid rgba(139,90,43,.22);
+    border-radius:999px; background:rgba(255,255,255,.62);
+    color:#8a7a68; font-family:var(--sans); font-size:.82rem; letter-spacing:.04em;
+    white-space:nowrap; transition:border-color .25s ease, background .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .tutorial-no {
+    display:grid; place-items:center; width:20px; height:20px; border-radius:50%;
+    border:1px solid currentColor; font-size:.68rem; font-weight:700; line-height:1;
+    font-family:var(--sans);
+  }
+  .tutorial-step.is-active {
+    border-color:rgba(192,57,43,.55); background:#fff; color:#8b1a1a;
+    box-shadow:0 4px 12px rgba(192,57,43,.12);
+  }
+  .tutorial-step.is-active .tutorial-no { background:#c0392b; border-color:#c0392b; color:#fff; }
+  .tutorial-step.is-done {
+    border-color:rgba(192,57,43,.22); background:rgba(192,57,43,.06); color:#8b1a1a;
+  }
+  .tutorial-step.is-done .tutorial-no { background:#c0392b; border-color:#c0392b; color:#fff; }
+
+  /* ===== 第 3 步：贴窗花 ===== */
+  .paste-stage {
+    display:none; flex-direction:column; align-items:center;
+    gap:clamp(10px,2.2vh,20px);
+    width:100%;
+  }
+  .paste-stage.is-on { display:flex; animation:pasteIn .45s ease both; }
+  .paste-window {
+    position:relative;
+    width:min(320px,74vw); aspect-ratio:1/1;
+    filter:drop-shadow(0 12px 26px rgba(90,58,30,.22));
+  }
+  .paste-window__svg { display:block; width:100%; height:100%; }
+  .paste-zone {
+    position:absolute; left:50%; top:50%;
+    width:58%; aspect-ratio:1/1; transform:translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center;
+    border:2px dashed rgba(192,57,43,.45);
+    border-radius:50%;
+    background:rgba(192,57,43,.045);
+    cursor:pointer; z-index:2;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .paste-zone__hint {
+    font-family:var(--sans); font-size:.82rem; letter-spacing:.14em;
+    color:rgba(139,26,26,.8); pointer-events:none; user-select:none;
+  }
+  .paste-zone:hover { border-color:rgba(192,57,43,.7); background:rgba(192,57,43,.07); }
+  .paste-zone.is-ready {
+    border-color:#c0392b; border-style:solid; background:rgba(192,57,43,.09);
+    box-shadow:0 0 0 6px rgba(192,57,43,.07);
+    animation:zonePulse 1.4s ease-in-out infinite;
+  }
+  .paste-zone.is-hover {
+    transform:translate(-50%,-50%) scale(1.03);
+    background:rgba(192,57,43,.14); box-shadow:0 0 0 8px rgba(192,57,43,.1);
+  }
+  .paste-zone.is-pasted {
+    border-color:transparent; background:transparent; box-shadow:none;
+    cursor:default; animation:none;
+  }
+  .paste-zone:focus-visible { outline:2px solid #c0392b; outline-offset:4px; }
+  .paste-tray {
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    gap:5px; min-height:112px;
+  }
+  .paste-tray.is-empty::before {
+    content:""; display:block;
+    width:clamp(84px,22vw,108px); aspect-ratio:1/1;
+    border:1.5px dashed rgba(139,90,43,.28); border-radius:50%;
+  }
+  .paste-tray__label {
+    font-family:var(--sans); font-size:.76rem; letter-spacing:.1em; color:#8a7a68;
+    min-height:1.2em;
+  }
+  .paste-flower {
+    position:relative; display:block;
+    width:clamp(84px,22vw,108px); aspect-ratio:1/1;
+    padding:0; border:0; background:transparent;
+    cursor:grab; touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none; -webkit-user-drag:none;
+    transition:transform .2s ease, opacity .2s ease, filter .2s ease;
+    filter:drop-shadow(0 8px 14px rgba(139,90,43,.26));
+  }
+  .paste-flower__svg { display:block; width:100%; height:100%; pointer-events:none; }
+  .paste-flower:hover { transform:translateY(-3px) scale(1.03); }
+  .paste-flower:focus-visible { outline:2px solid #c0392b; outline-offset:5px; border-radius:12px; }
+  .paste-flower.is-picked {
+    transform:translateY(-4px) scale(1.05);
+    filter:drop-shadow(0 10px 18px rgba(192,57,43,.35));
+  }
+  .paste-flower.is-dragging { opacity:.28; transform:none; }
+  .paste-flower:disabled { opacity:1; }
+  .paste-ghost {
+    position:fixed; left:0; top:0; z-index:400; pointer-events:none;
+    transform:translate(-50%,-50%) scale(1.06);
+    filter:drop-shadow(0 14px 22px rgba(139,90,43,.35));
+  }
+  .paste-zone .paste-flower,
+  .paste-zone .paste-flower.is-placed {
+    position:absolute; left:50%; top:50%;
+    width:82%; height:82%;
+    transform:translate(-50%,-50%);
+    cursor:default; pointer-events:none;
+    filter:drop-shadow(0 6px 12px rgba(139,90,43,.28));
+    animation:flowerSettle .45s cubic-bezier(.2,.9,.3,1.15) both;
+  }
+
+  /* ===== 加载画面（完整一屏） ===== */
+  .loading-overlay {
+    position:fixed; inset:0; z-index:180;
+    display:none; align-items:center; justify-content:center;
+    padding:24px;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.86), transparent 45%),
+      radial-gradient(circle at 82% 88%, rgba(196,160,110,.18), transparent 42%),
+      repeating-linear-gradient(0deg, rgba(139,90,43,.03) 0 1px, transparent 1px 4px);
+  }
+  .loading-overlay.show { display:flex; animation:loadIn .42s ease both; }
+  .loading-inner {
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    width:min(420px,88vw);
+  }
+  .loading-seal {
+    display:grid; place-items:center;
+    width:64px; height:64px; border-radius:16px;
+    background:#c0392b; color:#fff6e8;
+    font-size:1.9rem; font-weight:700; line-height:1;
+    box-shadow:0 12px 28px rgba(192,57,43,.28);
+    transform:rotate(-4deg);
+  }
+  .loading-title {
+    margin:20px 0 0;
+    font-size:clamp(2rem,6.4vw,2.7rem); font-weight:900;
+    letter-spacing:.2em; text-indent:.2em; color:var(--ink); line-height:1.15;
+  }
+  .loading-rule {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    margin:18px 0 4px; width:min(220px,60vw);
+  }
+  .loading-rule span { flex:1; height:1px; background:linear-gradient(90deg, transparent, rgba(139,90,43,.42), transparent); }
+  .loading-rule i { width:5px; height:5px; background:#c0392b; transform:rotate(45deg); flex:none; }
+  .loading-kicker {
+    margin-top:10px;
+    font-family:var(--sans); font-size:.86rem; letter-spacing:.28em; text-indent:.28em;
+    color:#8b1a1a;
+  }
+  .loading-status {
+    display:flex; align-items:baseline; justify-content:space-between; gap:14px;
+    width:min(340px,74vw); margin-top:22px;
+    font-family:var(--sans); color:#6a5a4a; line-height:1.4;
+  }
+  .loading-status #loadingText { font-size:.86rem; letter-spacing:.04em; text-align:left; }
+  .loading-percent {
+    flex:none; font-size:.86rem; font-weight:600; color:#8b1a1a;
+    font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  }
+  .loading-bar {
+    width:min(340px,74vw); height:6px; margin-top:9px;
+    border-radius:999px; background:rgba(192,57,43,.14); overflow:hidden;
+  }
+  .loading-bar i {
+    display:block; width:0%; height:100%; border-radius:inherit;
+    background:linear-gradient(90deg,#d3543f,#c0392b);
+    transition:width .16s linear;
+  }
+  .loading-fallback {
+    margin-top:24px;
+    font-family:var(--sans); font-size:.8rem; letter-spacing:.04em;
+    color:#8b5a2b; text-decoration:underline; text-underline-offset:3px;
+    opacity:.82; transition:opacity .2s;
+  }
+  .loading-fallback:hover { opacity:1; }
+
+  @keyframes tutorialIn {
+    from { opacity:0; transform:translate(-50%,-8px); }
+    to { opacity:1; transform:translate(-50%,0); }
+  }
+  @keyframes stageIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes pasteIn {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:none; }
+  }
+  @keyframes loadIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes zonePulse {
+    0%, 100% { box-shadow:0 0 0 5px rgba(192,57,43,.07); }
+    50% { box-shadow:0 0 0 10px rgba(192,57,43,.12); }
+  }
+  @keyframes flowerSettle {
+    0% { transform:translate(-50%,-50%) scale(1.28) rotate(-6deg); opacity:.35; }
+    100% { transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1; }
+  }
+
+  @media (max-width: 430px) {
+    .tutorial-bar { top:14px; gap:7px; }
+    .tutorial-title { font-size:.98rem; }
+    .tutorial-steps { gap:5px; }
+    .tutorial-step { gap:4px; padding:3px 8px 3px 4px; font-size:.78rem; }
+    .tutorial-no { width:18px; height:18px; font-size:.64rem; }
+    .game-hint { margin-top:22px; font-size:.88rem; }
+    .paste-tray { min-height:100px; }
+    .paste-zone__hint { font-size:.76rem; }
+    .loading-title { letter-spacing:.16em; text-indent:.16em; }
+    .loading-status, .loading-bar { width:min(320px,80vw); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game-stage.show .tutorial-bar,
+    .game-stage.show,
+    .paste-stage.is-on,
+    .loading-overlay.show,
+    .paste-zone.is-ready,
+    .paste-zone .paste-flower { animation:none !important; }
+    .loading-bar i { transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Logo -->
+<div class="logo" id="logoStage">
+  <div class="word" id="word"></div>
+  <div class="version" id="version">version 6.0</div>
+</div>
+
+<!-- 熟悉项目：三关（拿剪刀 / 剪红纸 / 贴窗花） -->
+<div class="game-stage" id="gameStage">
+  <div class="tutorial-bar" id="tutorialBar" data-step="1" data-done="0" aria-label="熟悉项目，共 3 步">
+    <div class="tutorial-head">
+      <span class="tutorial-title">熟悉项目</span>
+      <span class="tutorial-sep" aria-hidden="true">·</span>
+      <span class="tutorial-count" id="tutorialCount">1/3</span>
+    </div>
+    <ol class="tutorial-steps">
+      <li class="tutorial-step is-active" data-step="1"><span class="tutorial-no" aria-hidden="true">1</span><span class="tutorial-name">拿剪刀</span></li>
+      <li class="tutorial-step" data-step="2"><span class="tutorial-no" aria-hidden="true">2</span><span class="tutorial-name">剪红纸</span></li>
+      <li class="tutorial-step" data-step="3"><span class="tutorial-no" aria-hidden="true">3</span><span class="tutorial-name">贴窗花</span></li>
+    </ol>
+  </div>
+  <div class="paper-wrap" id="paperWrap">
+    <canvas id="paperCanvas" width="400" height="400"></canvas>
+    <div class="scissors-pickup" id="scissorsPickup" role="button" tabindex="0" aria-label="点击获取剪刀">
+      <svg viewBox="0 0 48 48" width="34" height="34">
+        <g fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="37" r="5"/>
+          <circle cx="9" cy="11" r="5"/>
+          <line x1="13" y1="34" x2="41" y2="13"/>
+          <line x1="13" y1="14" x2="41" y2="35"/>
+          <circle cx="24" cy="24" r="1.6" fill="#1a1a1a" stroke="none"/>
+        </g>
+      </svg>
+      <span>点击获取</span>
+    </div>
+  </div>
+  <!-- 第 3 步：贴窗花（纯内联 SVG，不依赖外部图片） -->
+  <div class="paste-stage" id="pasteStage" data-done="0" aria-label="贴窗花" hidden>
+    <div class="paste-window" id="pasteWindow">
+      <svg class="paste-window__svg" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="pwWood" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9a6a3d"/>
+            <stop offset="1" stop-color="#6c4525"/>
+          </linearGradient>
+          <radialGradient id="pwPaper" cx="50%" cy="46%" r="62%">
+            <stop offset="0" stop-color="#fff8e8"/>
+            <stop offset="1" stop-color="#f3e6cb"/>
+          </radialGradient>
+        </defs>
+        <rect x="6" y="6" width="308" height="308" rx="14" fill="url(#pwWood)"/>
+        <rect x="22" y="22" width="276" height="276" rx="5" fill="url(#pwPaper)"/>
+        <g stroke="#7a4f2a" stroke-width="7" stroke-linecap="round" opacity=".95">
+          <line x1="22" y1="100" x2="298" y2="100"/>
+          <line x1="22" y1="220" x2="298" y2="220"/>
+          <line x1="100" y1="22" x2="100" y2="298"/>
+          <line x1="220" y1="22" x2="220" y2="298"/>
+        </g>
+        <g stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round">
+          <line x1="30" y1="96" x2="292" y2="96"/>
+          <line x1="30" y1="216" x2="292" y2="216"/>
+          <line x1="96" y1="30" x2="96" y2="292"/>
+          <line x1="216" y1="30" x2="216" y2="292"/>
+        </g>
+        <rect x="22" y="22" width="276" height="276" rx="5" fill="none" stroke="#5a3a20" stroke-width="2.5" opacity=".55"/>
+        <rect x="2" y="296" width="316" height="16" rx="7" fill="#5f3d22"/>
+        <rect x="2" y="294" width="316" height="5" rx="2.5" fill="#a57446" opacity=".85"/>
+      </svg>
+      <div class="paste-zone" id="pasteZone" data-paste-zone data-done="0" role="button" tabindex="0" aria-label="窗格，点击贴窗花">
+        <span class="paste-zone__hint" id="pasteZoneHint">贴在这里</span>
+      </div>
+    </div>
+    <div class="paste-tray" id="pasteTray">
+      <button type="button" class="paste-flower" id="pasteFlower" data-paste-flower data-done="0" draggable="false" aria-label="窗花，拖到窗上或点击选中" aria-pressed="false"></button>
+      <span class="paste-tray__label" id="pasteTrayLabel">窗花</span>
+    </div>
+  </div>
+  <div class="game-hint" id="gameHint" role="status" aria-live="polite"></div>
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite" aria-label="正在加载">
+    <div class="loading-inner">
+      <div class="loading-seal" aria-hidden="true">剪</div>
+      <h1 class="loading-title">纸上生花</h1>
+      <div class="loading-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+      <p class="loading-kicker">正在加载…</p>
+      <div class="loading-status">
+        <span id="loadingText">正在准备窗花…</span>
+        <span class="loading-percent" id="loadingPercent">0%</span>
+      </div>
+      <div class="loading-bar" aria-hidden="true"><i id="loadingBar"></i></div>
+      <a class="loading-fallback" id="loadingFallback" href="纸上生花.html#/home">如果未自动跳转，请点击这里</a>
+    </div>
+  </div>
+</div>
+
+<!-- 剪刀光标 -->
+<div class="scissors-cursor" id="scissorsCursor" style="display:none;">
+  <svg viewBox="0 0 48 48" width="56" height="56">
+    <g fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="37" r="5"/>
+      <circle cx="9" cy="11" r="5"/>
+      <line x1="13" y1="34" x2="41" y2="13"/>
+      <line x1="13" y1="14" x2="41" y2="35"/>
+      <circle cx="24" cy="24" r="1.6" fill="#1a1a1a" stroke="none"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+/* ==========================================================================
+ * 【接口总览】与外部衔接的位置都在下面几处，均已用注释标记：
+ *
+ *   1) window.onPaperDestroyed   —— 默认回调函数（本文件末尾定义，?launch=1 时进入 纸上生花.html#/home）
+ *   2) window.paperGame          —— 对外暴露的接口：reset() / onFinish(fn) / getState()
+ *   3) finishGame()              —— 唯一结束出口：三关（熟悉项目）+ 加载完成并停留后调用
+ *   4) paperDestroyed 事件        —— 与 1) 等价的 addEventListener 版本
+ *   5) window.paperGame.reset()  —— 主动重置本阶段到 Logo 的接口
+ *
+ * 流程：Logo 动画（约 4s，不变）→ 熟悉项目 3 步（1 拿剪刀 / 2 剪红纸 / 3 贴窗花）
+ *       → 加载画面（真实预加载 纸上生花.html?preload=1，至少展示约 2.6s，100%「加载完成」约 300ms）
+ *       → ?launch=1 时跳转 纸上生花.html#/home（功能选择主界面）。
+ *
+ * 接入方式（二选一即可）：
+ *   - 覆盖 window.onPaperDestroyed = () => { ...进入下一阶段... }
+ *   - 或 addEventListener('paperDestroyed', () => { ... })
+ * ========================================================================== */
+
+const TEXT = "纸上生花";
+const wordEl = document.getElementById('word');
+const versionEl = document.getElementById('version');
+const logoStage = document.getElementById('logoStage');
+const gameStage = document.getElementById('gameStage');
+const paperCanvas = document.getElementById('paperCanvas');
+const scissorsCursor = document.getElementById('scissorsCursor');
+const scissorsPickup = document.getElementById('scissorsPickup');
+const gameHint = document.getElementById('gameHint');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingText = document.getElementById('loadingText');
+const loadingBar = document.getElementById('loadingBar');
+const loadingPercent = document.getElementById('loadingPercent');
+const loadingFallback = document.getElementById('loadingFallback');
+const tutorialBar = document.getElementById('tutorialBar');
+const tutorialCount = document.getElementById('tutorialCount');
+const paperWrap = document.getElementById('paperWrap');
+const pasteStage = document.getElementById('pasteStage');
+const pasteZone = document.getElementById('pasteZone');
+const pasteZoneHint = document.getElementById('pasteZoneHint');
+const pasteFlower = document.getElementById('pasteFlower');
+const pasteTray = document.getElementById('pasteTray');
+const pasteTrayLabel = document.getElementById('pasteTrayLabel');
+
+let timers = [];
+let rafId = null;
+
+// 可被 clearAll() 清理的延时器（流程切换用；加载/预加载的内部计时器由 cancelLoading 单独清理）
+function later(fn, ms) {
+  const id = setTimeout(() => {
+    timers = timers.filter(t => t !== id);
+    fn();
+  }, ms);
+  timers.push(id);
+  return id;
+}
+
+// ===== 音效 =====
+let audioCtx = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+window.addEventListener('pointerdown', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+});
+function playTypeSound() {
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(820 + Math.random() * 220, now);
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.035);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.075, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.06);
+}
+function playCutSound() {
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  const now = audioCtx.currentTime;
+  const dur = 0.07;
+  const size = Math.floor(audioCtx.sampleRate * dur);
+  const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / size, 2);
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 1600;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.1, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  noise.connect(filter).connect(gain).connect(audioCtx.destination);
+  noise.start(now);
+}
+
+// ===== 工具 =====
+function sleep(ms) {
+  return new Promise(resolve => {
+    const id = setTimeout(resolve, ms);
+    timers.push(id);
+  });
+}
+function clearAll() {
+  timers.forEach(id => clearTimeout(id));
+  timers = [];
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
+// ===== Logo =====
+function buildWord() {
+  wordEl.innerHTML = '';
+  versionEl.classList.remove('show');
+  const chars = [];
+  TEXT.split('').forEach(ch => {
+    const wrap = document.createElement('span');
+    wrap.className = 'char-wrap';
+    const c = document.createElement('span');
+    c.className = 'char';
+    c.textContent = ch;
+    wrap.appendChild(c);
+    wordEl.appendChild(wrap);
+    chars.push({ wrap, el: c, ch });
+  });
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  wordEl.appendChild(caret);
+  return { chars, caret };
+}
+
+function createLogoScissors() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('class', 'scissors');
+  svg.setAttribute('viewBox', '0 0 48 48');
+
+  const bladeTop = document.createElementNS(svgNS, 'g');
+  bladeTop.innerHTML = `
+    <line x1="20" y1="24" x2="43" y2="9" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="20" y1="24" x2="7" y2="39" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="7" cy="39" r="5" fill="none" stroke="#1a1a1a" stroke-width="2.4"/>
+  `;
+  const bladeBottom = document.createElementNS(svgNS, 'g');
+  bladeBottom.innerHTML = `
+    <line x1="20" y1="24" x2="43" y2="39" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="20" y1="24" x2="7" y2="9" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="7" cy="9" r="5" fill="none" stroke="#1a1a1a" stroke-width="2.4"/>
+  `;
+  const pivot = document.createElementNS(svgNS, 'circle');
+  pivot.setAttribute('cx', '20');
+  pivot.setAttribute('cy', '24');
+  pivot.setAttribute('r', '1.6');
+  pivot.setAttribute('fill', '#1a1a1a');
+
+  svg.appendChild(bladeTop);
+  svg.appendChild(bladeBottom);
+  svg.appendChild(pivot);
+  return { svg, bladeTop, bladeBottom };
+}
+
+function cutChar(item) {
+  const wrap = item.wrap;
+  const ch = item.el;
+  ch.style.opacity = '0';
+
+  const halfL = ch.cloneNode(true);
+  halfL.classList.remove('visible');
+  halfL.classList.add('half', 'left');
+  halfL.style.opacity = '';
+
+  const halfR = ch.cloneNode(true);
+  halfR.classList.remove('visible');
+  halfR.classList.add('half', 'right');
+  halfR.style.opacity = '';
+
+  wrap.appendChild(halfL);
+  wrap.appendChild(halfR);
+
+  setTimeout(() => {
+    halfL.remove();
+    halfR.remove();
+  }, 700);
+  playCutSound();
+}
+
+async function runLogo() {
+  clearAll();
+  ensureAudio();
+
+  const { chars, caret } = buildWord();
+
+  for (const item of chars) {
+    item.el.classList.add('visible');
+    playTypeSound();
+    await sleep(180);
+  }
+  await sleep(150);
+  caret.style.display = 'none';
+  versionEl.classList.add('show');
+
+  await sleep(1000);
+  versionEl.classList.remove('show');
+
+  const { svg: scissors, bladeTop, bladeBottom } = createLogoScissors();
+  wordEl.appendChild(scissors);
+  scissors.classList.add('show');
+
+  const wordRect = wordEl.getBoundingClientRect();
+  const charCenters = chars.map(item => {
+    const r = item.wrap.getBoundingClientRect();
+    return r.left + r.width / 2 - wordRect.left;
+  });
+
+  const startX = -32;
+  const endX = wordRect.width + 32;
+  const duration = 1500;
+  const startTime = performance.now();
+  let cutIndex = 0;
+
+  function tick(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const x = startX + (endX - startX) * t;
+    scissors.style.left = x + 'px';
+
+    const angle = -8 + Math.sin(now / 55) * 5;
+    scissors.style.transform = `translate(-50%,-50%) rotate(${angle}deg)`;
+
+    const openAngle = Math.sin(now / 70) * 7;
+    bladeTop.setAttribute('transform', `rotate(${-openAngle}, 20, 24)`);
+    bladeBottom.setAttribute('transform', `rotate(${openAngle}, 20, 24)`);
+
+    while (cutIndex < charCenters.length && x >= charCenters[cutIndex]) {
+      cutChar(chars[cutIndex]);
+      cutIndex++;
+    }
+
+    if (t < 1) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      scissors.classList.remove('show');
+      later(() => scissors.remove(), 250);
+      later(() => startGame(), 900);
+    }
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+// ===== 游戏阶段 =====
+const ctx = paperCanvas.getContext('2d');
+const GRID = 20;
+const CELL = 400 / GRID;
+const PAPER_R = 160;
+const PAPER_CX = 200, PAPER_CY = 200;
+
+let grid = [];
+let totalCells = 0;
+let remainingCells = 0;
+let lastX = null, lastY = null;
+
+let gameActive = false;
+let destroyed = false;
+let hasScissors = false;
+
+// 熟悉项目（v3）：0 = Logo；1 拿剪刀 / 2 剪红纸 / 3 贴窗花
+let tutorialStep = 0;
+let phase = 'logo';            // logo | scissors | cut | falling | paste | loading | finished
+let pasted = false;            // 第 3 步是否已贴好
+let pasteSelected = false;     // 是否已点选窗花（再点窗格即可贴上）
+let dragState = null;          // 拖拽窗花时的临时状态
+let suppressClickUntil = 0;    // 拖拽结束后短暂忽略 click，避免误触选中
+
+// 加载（v3）：真实预加载 + 最短展示时长 + 平滑进度
+const LOAD_MIN_MS = 2600;      // 达到 100% 前的最短展示时间（约 2.6s）
+const LOAD_PACE_MS = 2100;     // 进度条匀速推进参考：2100ms 走到 96%
+const LOAD_PACE_CAP = 96;
+const LOAD_HOLD_MS = 300;      // 100%「加载完成」停留约 300ms 再跳转
+let virtualProgress = 0;       // 当前展示的百分比（兼容字段，0..100 整数）
+let shownPct = 0;              // 平滑进度（浮点，用于进度条）
+let lastPctShown = -1;
+let realProgress = 0;          // 预加载真实进度
+let realLabel = '';            // 预加载真实文案（如「正在准备窗花 5/15」）
+let loadStartAt = 0;
+let loadRaf = null;
+let loadHoldTimer = null;
+let finalizing = false;        // 已开始收尾（100% 已显示，停留中）
+let loadFinished = false;      // 已跳到下一阶段
+let preloadFrame = null;
+let preloadDone = false;       // 真实预加载完成（或 15s 兜底）
+let preloadTimeout = null;
+
+let mouseX = 0, mouseY = 0;
+let lastMouseX = 0, lastMouseY = 0;
+let targetAngle = 0;
+let currentAngle = 0;
+let angleRaf = null;
+
+const HOT_X = 50, HOT_Y = 28;
+
+function initGrid() {
+  grid = new Array(GRID * GRID).fill(0);
+  totalCells = 0;
+  for (let i = 0; i < GRID; i++) {
+    for (let j = 0; j < GRID; j++) {
+      const cx = (i + 0.5) * CELL;
+      const cy = (j + 0.5) * CELL;
+      if (Math.hypot(cx - PAPER_CX, cy - PAPER_CY) <= PAPER_R) {
+        grid[j * GRID + i] = 1;
+        totalCells++;
+      }
+    }
+  }
+  remainingCells = totalCells;
+}
+
+function eraseGrid(x, y) {
+  const r = 22;
+  for (let i = 0; i < GRID; i++) {
+    for (let j = 0; j < GRID; j++) {
+      const idx = j * GRID + i;
+      if (grid[idx] === 1) {
+        const cx = (i + 0.5) * CELL;
+        const cy = (j + 0.5) * CELL;
+        if (Math.hypot(cx - x, cy - y) <= r) {
+          grid[idx] = 0;
+          remainingCells--;
+        }
+      }
+    }
+  }
+}
+
+function initCanvas() {
+  ctx.clearRect(0, 0, 400, 400);
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath();
+  ctx.arc(PAPER_CX, PAPER_CY, PAPER_R, 0, Math.PI * 2);
+  ctx.fill();
+
+  initGrid();
+  lastX = null;
+  lastY = null;
+  destroyed = false;
+  paperCanvas.classList.remove('falling');
+}
+
+function eraseAt(x, y) {
+  if (destroyed || !gameActive || !hasScissors) return;
+
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.lineWidth = 30;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,1)';
+
+  if (lastX !== null) {
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(x, y, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  lastX = x;
+  lastY = y;
+
+  eraseGrid(x, y);
+  checkProgress();
+}
+
+function checkProgress() {
+  if (destroyed) return;
+  const ratio = remainingCells / totalCells;
+  if (ratio <= 0.3) {
+    beginPaste();
+  }
+}
+
+// ===== 第 3 步：贴窗花 =====
+function setTutorial(step, opts) {
+  const done = !!(opts && opts.done);
+  tutorialStep = step;
+  tutorialBar.setAttribute('data-step', String(step));
+  tutorialBar.setAttribute('data-done', done ? '1' : '0');
+  tutorialCount.textContent = done ? '3/3' : step + '/3';
+  tutorialBar.querySelectorAll('.tutorial-step').forEach(li => {
+    const n = Number(li.getAttribute('data-step'));
+    const isDone = n < step || (done && n === step);
+    const isActive = !done && n === step;
+    li.classList.toggle('is-done', isDone);
+    li.classList.toggle('is-active', isActive);
+    if (isDone) li.setAttribute('aria-current', 'false');
+    else if (isActive) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+    const no = li.querySelector('.tutorial-no');
+    if (no) no.textContent = isDone ? '✓' : String(n);
+  });
+}
+
+function resetTutorial() {
+  tutorialStep = 0;
+  tutorialBar.setAttribute('data-step', '1');
+  tutorialBar.setAttribute('data-done', '0');
+  tutorialCount.textContent = '1/3';
+  tutorialBar.querySelectorAll('.tutorial-step').forEach(li => {
+    const n = Number(li.getAttribute('data-step'));
+    li.classList.toggle('is-active', n === 1);
+    li.classList.remove('is-done');
+    li.removeAttribute('aria-current');
+    const no = li.querySelector('.tutorial-no');
+    if (no) no.textContent = String(n);
+  });
+}
+
+function buildFlowerSvg() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+    return el;
+  };
+  const svg = mk('svg', { class: 'paste-flower__svg', viewBox: '0 0 120 120', 'aria-hidden': 'true', focusable: 'false' });
+  const defs = mk('defs', {});
+  const mask = mk('mask', { id: 'pasteFlowerMask', maskUnits: 'userSpaceOnUse', x: '0', y: '0', width: '120', height: '120' });
+  mask.appendChild(mk('circle', { cx: 60, cy: 60, r: 55, fill: '#fff' }));
+  // 中心圆孔
+  mask.appendChild(mk('circle', { cx: 60, cy: 60, r: 7, fill: '#000' }));
+  // 8 片花瓣孔
+  for (let k = 0; k < 8; k++) {
+    const g = mk('g', { transform: 'rotate(' + (k * 45) + ' 60 60)' });
+    g.appendChild(mk('path', { d: 'M60 25 C67 34 67 44 60 51 C53 44 53 34 60 25 Z', fill: '#000' }));
+    mask.appendChild(g);
+  }
+  // 花瓣之间的 8 个小圆孔
+  for (let k = 0; k < 8; k++) {
+    const a = (k * 45 + 22.5) * Math.PI / 180;
+    mask.appendChild(mk('circle', { cx: (60 + Math.cos(a) * 40).toFixed(2), cy: (60 + Math.sin(a) * 40).toFixed(2), r: 3.2, fill: '#000' }));
+  }
+  // 外缘 16 个缺口（花边）
+  for (let k = 0; k < 16; k++) {
+    const a = (k * 22.5) * Math.PI / 180;
+    mask.appendChild(mk('circle', { cx: (60 + Math.cos(a) * 55).toFixed(2), cy: (60 + Math.sin(a) * 55).toFixed(2), r: 5.2, fill: '#000' }));
+  }
+  defs.appendChild(mask);
+  svg.appendChild(defs);
+  const body = mk('g', { mask: 'url(#pasteFlowerMask)' });
+  body.appendChild(mk('circle', { cx: 60, cy: 60, r: 55, fill: '#c0392b' }));
+  body.appendChild(mk('circle', { cx: 60, cy: 60, r: 50.5, fill: 'none', stroke: '#a52f23', 'stroke-width': 2, opacity: '.55' }));
+  svg.appendChild(body);
+  return svg;
+}
+
+function initPasteFlower() {
+  if (pasteFlower && !pasteFlower.querySelector('svg')) {
+    pasteFlower.appendChild(buildFlowerSvg());
+  }
+}
+
+function resetPasteStage() {
+  pasted = false;
+  pasteSelected = false;
+  if (dragState) endFlowerDrag(false);
+  document.querySelectorAll('.paste-ghost').forEach(el => el.remove());
+  pasteStage.hidden = true;
+  pasteStage.classList.remove('is-on');
+  pasteStage.setAttribute('data-done', '0');
+  pasteZone.classList.remove('is-ready', 'is-hover', 'is-pasted');
+  pasteZone.setAttribute('data-done', '0');
+  pasteZone.setAttribute('aria-label', '窗格，点击贴窗花');
+  pasteZone.removeAttribute('aria-disabled');
+  pasteZoneHint.hidden = false;
+  pasteZoneHint.textContent = '贴在这里';
+  pasteFlower.classList.remove('is-picked', 'is-dragging', 'is-placed');
+  pasteFlower.setAttribute('data-done', '0');
+  pasteFlower.setAttribute('aria-pressed', 'false');
+  pasteFlower.disabled = false;
+  pasteTray.classList.remove('is-empty');
+  pasteTray.hidden = false;
+  pasteTrayLabel.textContent = '窗花';
+  if (pasteFlower.parentElement !== pasteTray) {
+    pasteTray.insertBefore(pasteFlower, pasteTrayLabel);
+  }
+  if (paperWrap) paperWrap.style.display = '';
+}
+
+function beginPaste() {
+  if (destroyed) return;
+  destroyed = true;
+  gameActive = false;
+  phase = 'falling';
+  scissorsCursor.style.display = 'none';
+  if (angleRaf) { cancelAnimationFrame(angleRaf); angleRaf = null; }
+  setTutorial(3);
+  gameHint.textContent = '把剪好的窗花贴到窗上';
+  paperCanvas.classList.add('falling');
+  later(() => {
+    if (!destroyed || phase !== 'falling') return;
+    if (paperWrap) paperWrap.style.display = 'none';
+    phase = 'paste';
+    pasteStage.hidden = false;
+    pasteStage.classList.remove('is-on');
+    void pasteStage.offsetWidth;
+    pasteStage.classList.add('is-on');
+    pasteStage.setAttribute('data-done', '0');
+    try { pasteFlower.focus({ preventScroll: true }); } catch (e) {}
+  }, 430);
+}
+
+function isOverZone(x, y) {
+  const r = pasteZone.getBoundingClientRect();
+  const pad = 14;
+  return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+}
+
+function setPasteSelected(on) {
+  if (pasted || phase !== 'paste') return;
+  pasteSelected = !!on;
+  pasteFlower.classList.toggle('is-picked', pasteSelected);
+  pasteFlower.setAttribute('aria-pressed', pasteSelected ? 'true' : 'false');
+  pasteZone.classList.toggle('is-ready', pasteSelected);
+  pasteZoneHint.textContent = pasteSelected ? '点击这里贴上' : '贴在这里';
+  pasteTrayLabel.textContent = pasteSelected ? '已选中，请点击窗格' : '窗花';
+  gameHint.textContent = pasteSelected ? '已选中窗花，请点击窗格' : '把剪好的窗花贴到窗上';
+}
+
+function completePaste() {
+  if (pasted || phase !== 'paste') return;
+  pasted = true;
+  pasteSelected = false;
+  suppressClickUntil = performance.now() + 500;
+  pasteStage.setAttribute('data-done', '1');
+  pasteZone.setAttribute('data-done', '1');
+  pasteFlower.setAttribute('data-done', '1');
+  pasteZone.classList.remove('is-ready', 'is-hover');
+  pasteZone.classList.add('is-pasted');
+  pasteZoneHint.hidden = true;
+  pasteZoneHint.textContent = '';
+  pasteZone.setAttribute('aria-label', '窗花已贴好');
+  pasteZone.setAttribute('aria-disabled', 'true');
+  pasteFlower.classList.remove('is-picked', 'is-dragging');
+  pasteFlower.classList.add('is-placed');
+  pasteFlower.setAttribute('aria-pressed', 'false');
+  pasteFlower.disabled = true;
+  pasteZone.appendChild(pasteFlower);
+  pasteTray.classList.add('is-empty');
+  pasteTrayLabel.textContent = '已贴好';
+  gameHint.textContent = '窗花已贴好';
+  setTutorial(3, { done: true });
+  later(() => {
+    if (pasted && phase === 'paste') startLoading();
+  }, 680);
+}
+
+function onFlowerDown(e) {
+  if (pasted || phase !== 'paste' || pasteFlower.disabled) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  dragState = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    lastX: e.clientX,
+    lastY: e.clientY,
+    moved: false,
+    ghost: null
+  };
+  try { e.preventDefault(); } catch (err) {}
+  window.addEventListener('pointermove', onFlowerMove);
+  window.addEventListener('pointerup', onFlowerUp);
+  window.addEventListener('pointercancel', onFlowerCancel);
+}
+
+function onFlowerMove(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+    dragState.moved = true;
+    const ghost = pasteFlower.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.removeAttribute('data-paste-flower');
+    ghost.removeAttribute('data-done');
+    ghost.setAttribute('data-paste-ghost', '1');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.setAttribute('tabindex', '-1');
+    ghost.classList.remove('is-picked');
+    ghost.classList.add('paste-ghost');
+    const size = pasteFlower.getBoundingClientRect().width || 96;
+    ghost.style.width = size + 'px';
+    ghost.style.height = size + 'px';
+    document.body.appendChild(ghost);
+    dragState.ghost = ghost;
+    pasteFlower.classList.add('is-dragging');
+    pasteZone.classList.add('is-ready');
+    pasteZoneHint.textContent = '松手贴到这里';
+    gameHint.textContent = '把窗花拖到窗格上';
+  }
+  if (dragState.moved) {
+    try { e.preventDefault(); } catch (err) {}
+    dragState.lastX = e.clientX;
+    dragState.lastY = e.clientY;
+    if (dragState.ghost) {
+      dragState.ghost.style.left = e.clientX + 'px';
+      dragState.ghost.style.top = e.clientY + 'px';
+    }
+    pasteZone.classList.toggle('is-hover', isOverZone(e.clientX, e.clientY));
+  }
+}
+
+function endFlowerDrag(commit, e) {
+  if (!dragState) return;
+  const st = dragState;
+  dragState = null;
+  window.removeEventListener('pointermove', onFlowerMove);
+  window.removeEventListener('pointerup', onFlowerUp);
+  window.removeEventListener('pointercancel', onFlowerCancel);
+  if (st.ghost) st.ghost.remove();
+  pasteFlower.classList.remove('is-dragging');
+  pasteZone.classList.remove('is-hover');
+  if (!st.moved) {
+    // 按下后几乎没移动：视为点击选中 / 取消选中
+    suppressClickUntil = performance.now() + 450;
+    if (commit) setPasteSelected(!pasteSelected);
+    return;
+  }
+  suppressClickUntil = performance.now() + 500;
+  const x = e && typeof e.clientX === 'number' ? e.clientX : st.lastX;
+  const y = e && typeof e.clientY === 'number' ? e.clientY : st.lastY;
+  if (commit && isOverZone(x, y)) {
+    completePaste();
+  } else {
+    pasteSelected = false;
+    pasteFlower.classList.remove('is-picked');
+    pasteFlower.setAttribute('aria-pressed', 'false');
+    pasteZone.classList.remove('is-ready');
+    pasteZoneHint.textContent = '贴在这里';
+    pasteTrayLabel.textContent = '窗花';
+    gameHint.textContent = commit ? '未贴到窗上，请再试一次' : '把剪好的窗花贴到窗上';
+  }
+}
+
+function onFlowerUp(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  endFlowerDrag(true, e);
+}
+function onFlowerCancel(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  endFlowerDrag(false, e);
+}
+
+// ===== 加载阶段（完整加载画面 + 真实预加载 + 最短展示时长） =====
+function isLaunchMode() {
+  try {
+    return new URLSearchParams(window.location.search).get('launch') === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function applyLoadingUI(percent, label) {
+  const p = Math.max(0, Math.min(100, Number(percent) || 0));
+  const rounded = Math.round(p);
+  virtualProgress = rounded;
+  if (loadingBar) loadingBar.style.width = p.toFixed(1) + '%';
+  if (loadingPercent && rounded !== lastPctShown) {
+    loadingPercent.textContent = rounded + '%';
+    lastPctShown = rounded;
+  }
+  if (label && loadingText.textContent !== label) loadingText.textContent = label;
+}
+
+function removePreloadFrame() {
+  if (preloadFrame) {
+    try { preloadFrame.remove(); } catch (e) {}
+    preloadFrame = null;
+  }
+}
+
+function finishPreloadSignal(fallback) {
+  if (preloadDone) return;
+  preloadDone = true;
+  realProgress = 100;
+  if (fallback) realLabel = '正在加载，请稍候…';
+  if (preloadTimeout) { clearTimeout(preloadTimeout); preloadTimeout = null; }
+  window.removeEventListener('message', onPreloadMessage);
+}
+
+function onPreloadMessage(e) {
+  const d = e.data;
+  if (!d || d.source !== 'paper-bloom-preload') return;
+  if (preloadDone || phase !== 'loading') return;
+  const pct = Math.max(0, Math.min(100, Number(d.percent) || 0));
+  if (d.done) {
+    realProgress = 100;
+    finishPreloadSignal();
+    return;
+  }
+  realProgress = pct;
+  if (d.label) realLabel = String(d.label);
+}
+
+function savedAppSettings() {
+  try {
+    var raw = window.localStorage.getItem('paperBloom.state.v6') || window.localStorage.getItem('paperBloom.state.v5') || window.localStorage.getItem('paperBloom.state.v4');
+    if (!raw) return {};
+    var obj = JSON.parse(raw);
+    return (obj && obj.settings) || {};
+  } catch (e) { return {}; }
+}
+
+function startPreload() {
+  removePreloadFrame();
+  var _st = savedAppSettings();
+  if (_st.killPreload || _st.safeMode) {
+    preloadDone = true;
+    window.setTimeout(function () { finishPreloadSignal(true); }, 80);
+    return;
+  }
+  window.addEventListener('message', onPreloadMessage);
+  preloadFrame = document.createElement('iframe');
+  preloadFrame.setAttribute('aria-hidden', 'true');
+  preloadFrame.setAttribute('data-preload-frame', '1');
+  preloadFrame.tabIndex = -1;
+  preloadFrame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:-9999px;border:0;opacity:0;pointer-events:none;';
+  preloadFrame.src = '纸上生花.html?preload=1';
+  document.body.appendChild(preloadFrame);
+  // 极端情况下（旧浏览器/预加载页未能回报）兜底，不让用户卡在加载页
+  preloadTimeout = setTimeout(() => {
+    if (!preloadDone) {
+      finishPreloadSignal(true);
+    }
+  }, 15000);
+}
+
+function startStandalonePreload() {
+  // 单独打开本页（不带 ?launch=1）：不做真实 iframe 预加载，只按同样的节奏展示加载画面。
+  realProgress = 100;
+  realLabel = '正在准备页面…';
+  preloadTimeout = setTimeout(() => {
+    if (phase === 'loading' && !preloadDone) finishPreloadSignal();
+  }, 500);
+}
+
+function startLoading() {
+  if (phase === 'loading' || phase === 'finished') return;
+  phase = 'loading';
+  gameActive = false;
+  gameHint.textContent = '';
+  scissorsCursor.style.display = 'none';
+  cancelLoading();
+  preloadDone = false;
+  realProgress = 0;
+  realLabel = '';
+  shownPct = 0;
+  lastPctShown = -1;
+  virtualProgress = 0;
+  const launch = isLaunchMode();
+  realLabel = launch ? '正在打开页面…' : '正在准备页面…';
+  loadingOverlay.classList.add('show');
+  applyLoadingUI(0, realLabel);
+  loadStartAt = performance.now();
+  if (launch) startPreload();
+  else startStandalonePreload();
+  loadRaf = requestAnimationFrame(loadingTick);
+}
+
+function loadingTick() {
+  loadRaf = null;
+  if (phase !== 'loading' || finalizing || loadFinished) return;
+  const elapsed = performance.now() - loadStartAt;
+  // 匀速节奏上限：约 2.1s 走到 96%，避免真实解码过快时进度瞬间跳满
+  const paced = Math.min(LOAD_PACE_CAP, (elapsed / LOAD_PACE_MS) * LOAD_PACE_CAP);
+  const real = preloadDone ? 100 : realProgress;
+  const doneReady = preloadDone && elapsed >= LOAD_MIN_MS;
+  const target = doneReady ? 100 : Math.min(real, paced);
+  if (target > shownPct) {
+    const diff = target - shownPct;
+    shownPct += Math.max(diff * 0.16, Math.min(diff, 0.5));
+  }
+  if (shownPct > target) shownPct = target;
+  if (doneReady && shownPct >= 99.4) {
+    shownPct = 100;
+    applyLoadingUI(100, '加载完成');
+    finishLoading();
+    return;
+  }
+  applyLoadingUI(shownPct, realLabel || '正在加载…');
+  loadRaf = requestAnimationFrame(loadingTick);
+}
+
+function finishLoading() {
+  if (finalizing || loadFinished) return;
+  finalizing = true;
+  if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = null; }
+  if (loadHoldTimer) { clearTimeout(loadHoldTimer); loadHoldTimer = null; }
+  // 100%「加载完成」停留约 300ms，再进入下一阶段
+  loadHoldTimer = setTimeout(() => {
+    loadHoldTimer = null;
+    if (phase !== 'loading') return;
+    loadFinished = true;
+    phase = 'finished';
+    removePreloadFrame();
+    finishGame();
+  }, LOAD_HOLD_MS);
+}
+
+function cancelLoading() {
+  if (preloadTimeout) { clearTimeout(preloadTimeout); preloadTimeout = null; }
+  if (loadHoldTimer) { clearTimeout(loadHoldTimer); loadHoldTimer = null; }
+  if (loadRaf) { cancelAnimationFrame(loadRaf); loadRaf = null; }
+  window.removeEventListener('message', onPreloadMessage);
+  removePreloadFrame();
+  preloadDone = false;
+  finalizing = false;
+  loadFinished = false;
+  realProgress = 0;
+  realLabel = '';
+  shownPct = 0;
+  lastPctShown = -1;
+  virtualProgress = 0;
+  if (loadingOverlay) loadingOverlay.classList.remove('show');
+  if (loadingBar) loadingBar.style.width = '0%';
+  if (loadingPercent) loadingPercent.textContent = '0%';
+  if (loadingText) loadingText.textContent = '正在加载…';
+}
+
+/* --------------------------------------------------------------------------
+ * 【接口 3：触发点】
+ * 当「熟悉项目」三关完成、加载画面走到 100%「加载完成」并停留约 300ms 后调用此函数。
+ * 这里就是“本阶段结束、进入下一阶段”的唯一出口。
+ * 想接工坊主界面，覆盖 window.onPaperDestroyed 即可；
+ * 想用事件监听，监听 'paperDestroyed' 即可。
+ * -------------------------------------------------------------------------- */
+function finishGame() {
+  // 3.1 函数式接口
+  if (typeof window.onPaperDestroyed === 'function') {
+    window.onPaperDestroyed();
+  }
+
+  // 3.2 事件式接口（与 3.1 等价，二选一即可）
+  window.dispatchEvent(new CustomEvent('paperDestroyed'));
+}
+
+function startGame() {
+  cancelLoading();
+  if (angleRaf) { cancelAnimationFrame(angleRaf); angleRaf = null; }
+
+  logoStage.style.display = 'none';
+  gameStage.style.display = 'flex';
+  gameStage.classList.remove('show');
+  void gameStage.offsetWidth;
+  gameStage.classList.add('show');
+
+  scissorsCursor.style.display = 'none';
+  scissorsPickup.classList.remove('hide');
+  hasScissors = false;
+  destroyed = false;
+  pasted = false;
+  pasteSelected = false;
+  phase = 'scissors';
+  virtualProgress = 0;
+  paperCanvas.classList.remove('falling');
+
+  resetPasteStage();
+  resetTutorial();
+  initCanvas();
+  gameActive = true;
+  setTutorial(1);
+  gameHint.textContent = '点击右下角的剪刀';
+
+  const rect = paperCanvas.getBoundingClientRect();
+  mouseX = rect.left + rect.width / 2;
+  mouseY = rect.top + rect.height / 2;
+  lastMouseX = mouseX;
+  lastMouseY = mouseY;
+  targetAngle = 0;
+  currentAngle = 0;
+  applyCursorTransform();
+}
+
+function applyCursorTransform() {
+  scissorsCursor.style.left = mouseX + 'px';
+  scissorsCursor.style.top = mouseY + 'px';
+  scissorsCursor.style.transform =
+    `translate(-${HOT_X}px, -${HOT_Y}px) rotate(${currentAngle}deg)`;
+}
+
+// ===== 点击小方框获取剪刀 =====
+scissorsPickup.addEventListener('click', e => {
+  if (!gameActive || hasScissors) return;
+
+  hasScissors = true;
+  phase = 'cut';
+  scissorsPickup.classList.add('hide');
+  scissorsCursor.style.display = 'block';
+
+  setTutorial(2);
+  gameHint.textContent = '移动剪刀，将红纸剪开';
+
+  const baseRect = paperCanvas.getBoundingClientRect();
+  const px = typeof e.clientX === 'number' && isFinite(e.clientX) ? e.clientX : baseRect.left + baseRect.width / 2;
+  const py = typeof e.clientY === 'number' && isFinite(e.clientY) ? e.clientY : baseRect.top + baseRect.height / 2;
+  mouseX = px;
+  mouseY = py;
+  lastMouseX = mouseX;
+  lastMouseY = mouseY;
+  currentAngle = 0;
+  targetAngle = 0;
+  applyCursorTransform();
+
+  if (angleRaf) cancelAnimationFrame(angleRaf);
+  function angleLoop() {
+    if (!gameActive || !hasScissors) return;
+    currentAngle = lerpAngle(currentAngle, targetAngle, 0.18);
+    applyCursorTransform();
+    angleRaf = requestAnimationFrame(angleLoop);
+  }
+  angleRaf = requestAnimationFrame(angleLoop);
+});
+
+// 键盘操作小方框：Enter / 空格 等同于点击
+scissorsPickup.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    scissorsPickup.click();
+  }
+});
+
+function lerpAngle(a, b, t) {
+  let d = ((b - a + 540) % 360) - 180;
+  return a + d * t;
+}
+
+// ===== 鼠标移动 =====
+document.addEventListener('mousemove', e => {
+  if (!gameActive) return;
+
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+
+  if (hasScissors && Math.hypot(dx, dy) > 1.2) {
+    targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+  }
+
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+
+  if (hasScissors) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!angleRaf) applyCursorTransform();
+  }
+
+  if (!hasScissors || destroyed) return;
+
+  const rect = paperCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (400 / rect.width);
+  const y = (e.clientY - rect.top) * (400 / rect.height);
+
+  if (x >= 0 && x <= 400 && y >= 0 && y <= 400) {
+    eraseAt(x, y);
+  } else {
+    lastX = null;
+    lastY = null;
+  }
+});
+
+// ===== 触摸裁剪（移动端：手指在红纸上划开） =====
+function touchPoint(t) {
+  const rect = paperCanvas.getBoundingClientRect();
+  return {
+    x: (t.clientX - rect.left) * (400 / rect.width),
+    y: (t.clientY - rect.top) * (400 / rect.height)
+  };
+}
+function onTouchCutStart(e) {
+  if (!gameActive || destroyed || !hasScissors) return;
+  const t = e.touches && e.touches[0];
+  if (!t) return;
+  e.preventDefault();
+  mouseX = t.clientX;
+  mouseY = t.clientY;
+  lastMouseX = t.clientX;
+  lastMouseY = t.clientY;
+  const p = touchPoint(t);
+  if (p.x >= 0 && p.x <= 400 && p.y >= 0 && p.y <= 400) eraseAt(p.x, p.y);
+  else { lastX = null; lastY = null; }
+}
+function onTouchCutMove(e) {
+  if (!gameActive || destroyed || !hasScissors) return;
+  const t = e.touches && e.touches[0];
+  if (!t) return;
+  e.preventDefault();
+  const dx = t.clientX - lastMouseX;
+  const dy = t.clientY - lastMouseY;
+  if (Math.hypot(dx, dy) > 1.2) targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+  lastMouseX = t.clientX;
+  lastMouseY = t.clientY;
+  mouseX = t.clientX;
+  mouseY = t.clientY;
+  const p = touchPoint(t);
+  if (p.x >= 0 && p.x <= 400 && p.y >= 0 && p.y <= 400) eraseAt(p.x, p.y);
+  else { lastX = null; lastY = null; }
+}
+function onTouchCutEnd() {
+  lastX = null;
+  lastY = null;
+}
+paperCanvas.addEventListener('touchstart', onTouchCutStart, { passive: false });
+paperCanvas.addEventListener('touchmove', onTouchCutMove, { passive: false });
+paperCanvas.addEventListener('touchend', onTouchCutEnd);
+paperCanvas.addEventListener('touchcancel', onTouchCutEnd);
+
+// ===== 第 3 步：贴窗花交互（点选窗花再点窗格 / 直接拖拽，任一方式成功即可） =====
+pasteFlower.addEventListener('pointerdown', onFlowerDown);
+pasteFlower.addEventListener('click', () => {
+  if (pasted || phase !== 'paste') return;
+  if (performance.now() < suppressClickUntil) return;
+  setPasteSelected(!pasteSelected);
+});
+pasteZone.addEventListener('click', () => {
+  if (pasted || phase !== 'paste') return;
+  if (pasteSelected) completePaste();
+  else gameHint.textContent = '请先选中窗花，或将其拖到窗上';
+});
+pasteZone.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    pasteZone.click();
+  }
+});
+
+/* --------------------------------------------------------------------------
+ * 【接口 1：默认回调】
+ * 外部可以直接覆盖此函数，作为“纸张剪坏后进入下一阶段”的入口。
+ *
+ * 用法：
+ *   window.onPaperDestroyed = () => {
+ *     // 例如：隐藏 #gameStage，显示工坊主界面
+ *   };
+ *
+ * 默认行为：?launch=1 时进入 纸上生花.html#/home（功能选择主界面）；否则只打日志，不改变页面。
+ * -------------------------------------------------------------------------- */
+window.onPaperDestroyed = function () {
+  console.log('[接口] 本阶段结束，可在此进入下一阶段（工坊主界面等）');
+
+  // 通过「启动.cmd → html/index.html」进入时（地址带 ?launch=1），
+  // 自动衔接到「纸上生花」的「功能选择主界面」（#/home），由用户选择进入学习/工坊等模块。
+  // 直接打开本页面（不带 ?launch=1）时，仍保持原来的“只打日志”行为。
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('launch') === '1') {
+      window.location.replace('纸上生花.html#/home');
+    }
+  } catch (err) {
+    console.warn('[启动] 自动进入主界面失败：', err);
+  }
+};
+
+/* --------------------------------------------------------------------------
+ * 【接口 2：对外暴露的接口声明区】
+ * 如果不想覆盖全局回调，也可以用 window.paperGame 里的方法。
+ *
+ *   window.paperGame.reset()     —— 重置整个流程回到 Logo 阶段
+ *   window.paperGame.onFinish(fn)—— 注册结束回调（等价 addEventListener）
+ *   window.paperGame.getState()  —— 查看当前阶段状态，便于调试
+ * -------------------------------------------------------------------------- */
+window.paperGame = {
+  // 重置：回到 Logo 重新播放
+  reset: function () {
+    ensureAudio();
+    clearAll();
+    cancelLoading();
+    if (angleRaf) { cancelAnimationFrame(angleRaf); angleRaf = null; }
+
+    gameActive = false;
+    destroyed = false;
+    hasScissors = false;
+    pasted = false;
+    pasteSelected = false;
+    tutorialStep = 0;
+    phase = 'logo';
+    virtualProgress = 0;
+
+    document.querySelectorAll('.scissors').forEach(s => s.remove());
+    resetPasteStage();
+    resetTutorial();
+    gameStage.style.display = 'none';
+    gameStage.classList.remove('show');
+    scissorsCursor.style.display = 'none';
+    scissorsPickup.classList.remove('hide');
+    loadingOverlay.classList.remove('show');
+    if (loadingBar) loadingBar.style.width = '0%';
+    if (loadingPercent) loadingPercent.textContent = '0%';
+    virtualProgress = 0;
+    logoStage.style.display = 'block';
+    paperCanvas.classList.remove('falling');
+    gameHint.textContent = '';
+
+    runLogo();
+  },
+
+  // 注册结束回调（函数式，等价监听 paperDestroyed 事件）
+  onFinish: function (fn) {
+    if (typeof fn === 'function') {
+      window.addEventListener('paperDestroyed', fn);
+    }
+  },
+
+  // 调试用：查看当前阶段。
+  // 兼容字段保持原语义：stage（'logo' / 'game' / 'loading/finished'）、hasScissors、destroyed、virtualProgress。
+  // v3 新增：phase（更细的阶段）、step（熟悉项目 1..3，Logo 为 0）、pasted、preloadDone、loadingPercent、loadingMinMs、launch。
+  getState: function () {
+    return {
+      stage: gameActive ? 'game' : (destroyed ? 'loading/finished' : 'logo'),
+      hasScissors,
+      destroyed,
+      virtualProgress,
+      phase,
+      step: tutorialStep,
+      tutorial: '熟悉项目',
+      pasted,
+      preloadDone,
+      loadingPercent: virtualProgress,
+      loadingMinMs: LOAD_MIN_MS,
+      launch: isLaunchMode()
+    };
+  }
+};
+
+if (isLaunchMode() && savedAppSettings().safeMode) {
+  window.location.replace('纸上生花.html#/home');
+} else {
+  initPasteFlower();
+  runLogo();
+}
+</script>
+</body>
+</html>

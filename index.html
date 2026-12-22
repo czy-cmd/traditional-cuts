@@ -31,7 +31,7 @@
     .go:hover { color: #8a2218; }
     .go--primary { padding: 8px 16px; border-radius: 999px; background: linear-gradient(180deg, #d04535, #b32f23); color: #fff; box-shadow: 0 6px 14px rgba(192,57,43,.28); }
     .go--primary:hover { color: #fff; filter: brightness(1.06); }
-    .versions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; text-align: left; align-items: stretch; }
+    .versions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; text-align: left; align-items: stretch; }
     .card { display: flex; flex-direction: column; padding: 18px 16px 16px; border: 1px solid rgba(139,90,43,.22); border-radius: 16px; background: rgba(255,255,255,.62); color: inherit; text-decoration: none; box-shadow: 0 8px 24px rgba(26,20,14,.07); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
     .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: #c0392b; box-shadow: 0 14px 32px rgba(26,20,14,.13); }
     .card h2 { margin: 7px 0 7px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.24rem; font-weight: 700; letter-spacing: .04em; }
@@ -39,6 +39,7 @@
     .foot { margin: 26px 0 0; color: #6a5a4a; font-size: .78rem; line-height: 1.9; }
     .foot a { color: #8b5a2b; }
     @media (max-width: 920px) { .versions { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 760px) { .versions { grid-template-columns: 1fr; } }
     @media (max-width: 620px) { body { align-items: flex-start; padding-top: 36px; } .versions { grid-template-columns: 1fr; } .main-card { padding: 22px 18px 20px; } h1 { font-size: clamp(2.2rem, 12vw, 3.2rem); } }
   </style>
 </head>
@@ -49,17 +50,23 @@
     <p class="sub">传承之上的万家灯火</p>
 
     <section class="main-card">
-      <div class="ver">VERSION 5.0</div>
-      <h2>5.0 新版</h2>
-      <p>「做一张窗花」六步工坊并入自由裁剪（先选模式：自由裁剪 / 做一张窗花 / 剪福字 / 剪喜字 / 剪双喜 / 剪团花）；自由剪刀与 12 种花样；我的房子「雨声」；制作过程移入设置 → 关于；主界面 4 张卡片与副标题。提供 Windows 安装程序（完整本地网页），也可以直接在线预览。</p>
+      <div class="ver">VERSION 6.0 · 6.19.2</div>
+      <h2>6.0 新版</h2>
+      <p>修复旧存档让「开始学习」误显示已完成的问题：存档升为 v6，旧 4.0 / 5.0 存档的学习八关进度与奖励重置（从第 1 关重新开始），窗花、房子布置、设置与彩蛋保留。大版本 6.0、小版本 6.19.2。含六步窗花工坊、雨声与百宝箱。提供 Windows 安装程序（完整本地网页），也可以直接在线预览。</p>
       <div class="card-actions">
-        <a class="go go--primary" href="5.0/">进入 5.0 →</a>
-        <a class="go" href="5.0/download/PaperBloom-5.0-Setup.exe" download="PaperBloom-5.0-Setup.exe">下载安装程序</a>
-        <a class="go" href="5.0/html/index.html">在线预览 →</a>
+        <a class="go go--primary" href="6.0/">进入 6.0 →</a>
+        <a class="go" href="6.0/download/PaperBloom-6.0-Setup.exe" download="PaperBloom-6.0-Setup.exe">下载安装程序</a>
+        <a class="go" href="6.0/html/index.html">在线预览 →</a>
       </div>
     </section>
 
     <div class="versions">
+      <a class="card" href="5.0/">
+        <div class="ver">VERSION 5.0</div>
+        <h2>5.0 版</h2>
+        <p>八关学习、百宝箱与彩蛋、六步窗花工坊、雨声、过程页。旧存档学习进度不再沿用，其余收藏保留。</p>
+        <span class="go">进入 5.0 →</span>
+      </a>
       <a class="card" href="4.0/">
         <div class="ver">VERSION 4.0</div>
         <h2>4.0 版</h2>
@@ -85,7 +92,7 @@
         <span class="go">进入 1.0 →</span>
       </a>
     </div>
-    <p class="foot">五个版本均保留 · <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a></p>
+    <p class="foot">六个版本均保留 · <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a></p>
   </main>
 </body>
 </html>

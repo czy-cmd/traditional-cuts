@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f7f3ea" />
+  <title>纸上生花 6.0 · 下载 / 在线预览</title>
+  <meta name="description" content="纸上生花 6.0：下载 Windows 安装程序，安装到本地离线运行；也可以直接在线预览。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      display: flex; align-items: center; justify-content: center; padding: 34px 20px;
+      background-color: #f7f3ea;
+      background-image: radial-gradient(circle at 16% 10%, rgba(255,255,255,.85), transparent 42%), radial-gradient(circle at 86% 90%, rgba(196,160,110,.18), transparent 44%), repeating-linear-gradient(0deg, rgba(139,90,43,.024) 0 1px, transparent 1px 4px);
+      color: #1a1a1a; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    .wrap { width: min(800px, 100%); text-align: center; }
+    .seal { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto; border-radius: 16px; background: #c0392b; color: #fff6e8; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 2rem; font-weight: 700; line-height: 1; box-shadow: 0 12px 28px rgba(192,57,43,.28); transform: rotate(-4deg); }
+    h1 { margin: 22px 0 10px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: clamp(2.4rem, 7vw, 3.8rem); font-weight: 900; letter-spacing: .18em; text-indent: .18em; line-height: 1.1; }
+    .sub { margin: 0 0 26px; color: #6a5a4a; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: clamp(.92rem, 2vw, 1.08rem); letter-spacing: .18em; text-indent: .18em; }
+    .panel { padding: 28px 28px 24px; border: 1px solid rgba(139,90,43,.2); border-radius: 20px; background: rgba(255,255,255,.68); box-shadow: 0 12px 34px rgba(26,20,14,.09); text-align: left; }
+    .ver { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; color: #8b5a2b; font-size: .72rem; font-weight: 600; letter-spacing: .2em; }
+    .ver i { width: 6px; height: 6px; border-radius: 50%; background: #c0392b; }
+    .lead { margin: 0 0 16px; color: #4a3d32; font-size: .95rem; line-height: 1.9; }
+    .lead b { color: #1f1a15; }
+    .newbits { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; padding: 0; list-style: none; }
+    .newbits li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid rgba(139,90,43,.18); border-radius: 999px; background: rgba(255,255,255,.62); color: #463a30; font-size: .76rem; letter-spacing: .02em; }
+    .newbits li b { color: #c0392b; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 999px; border: 1px solid transparent; font-size: .93rem; font-weight: 600; letter-spacing: .04em; text-decoration: none; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn--primary { background: linear-gradient(180deg, #d04535, #b32f23); color: #fff; box-shadow: 0 10px 24px rgba(192,57,43,.32); }
+    .btn--primary:hover { box-shadow: 0 14px 30px rgba(192,57,43,.38); color: #fff; }
+    .btn--ghost { background: rgba(255,255,255,.74); border-color: rgba(139,90,43,.32); color: #8b3a24; }
+    .btn--ghost:hover { border-color: #c0392b; color: #c0392b; }
+    .btn--soft { background: rgba(139,90,43,.08); border-color: rgba(139,90,43,.18); color: #74512f; }
+    .btn--soft:hover { background: rgba(139,90,43,.13); color: #8a2218; }
+    .meta { margin: 14px 0 0; color: #84715f; font-size: .78rem; line-height: 1.8; }
+    .meta b { color: #6a5a4a; font-weight: 600; }
+    .direct { display: inline-block; margin-top: 12px; color: #8b5a2b; font-size: .78rem; text-decoration: underline; text-underline-offset: 3px; }
+    .direct:hover { color: #c0392b; }
+    .second { margin-top: 18px; padding: 18px 22px; border: 1px solid rgba(139,90,43,.18); border-radius: 16px; background: rgba(255,255,255,.48); text-align: left; }
+    .second h2 { margin: 0 0 12px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: .98rem; letter-spacing: .06em; color: #1f1a15; }
+    .oldlinks { display: flex; flex-wrap: wrap; gap: 7px 8px; align-items: center; margin: 0; padding: 0; list-style: none; }
+    .oldlinks li { display: inline-flex; align-items: center; gap: 6px; }
+    .oldlinks a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid rgba(139,90,43,.22); border-radius: 999px; background: rgba(255,255,255,.66); color: #74512f; font-size: .76rem; text-decoration: none; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+    .oldlinks a:hover { border-color: #c0392b; color: #c0392b; background: #fff; }
+    .oldlinks a.primary-old { border-color: rgba(192,57,43,.35); color: #8a2218; font-weight: 600; }
+    .foot { margin: 24px 0 0; color: #6a5a4a; font-size: .76rem; line-height: 1.9; }
+    .foot a { color: #8b5a2b; }
+    .foot a:hover { color: #c0392b; }
+    .foot .dot { margin: 0 6px; color: #c9b8a3; }
+    @media (max-width: 600px) {
+      body { align-items: flex-start; padding: 30px 14px 40px; }
+      .wrap { width: 100%; }
+      .panel { padding: 22px 16px 20px; }
+      .ver { flex-wrap: wrap; row-gap: 4px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      h1 { font-size: clamp(2.2rem, 13vw, 3.1rem); }
+      .second { padding: 16px 14px; }
+      .oldlinks a { min-height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="seal" aria-hidden="true">剪</div>
+    <h1>纸上生花</h1>
+    <p class="sub">传承之上的万家灯火</p>
+
+    <section class="panel" aria-label="纸上生花 6.0 下载与在线预览">
+      <div class="ver"><i aria-hidden="true"></i>VERSION 6.0 · WINDOWS 本地版</div>
+      <p class="lead">下载安装程序，安装后在本机离线运行；也可以不安装，直接在线预览。</p>
+      <ul class="newbits" aria-label="6.0 新增">
+        <li><b>6.0 修复</b> 旧存档不再让「开始学习」误显示已完成；学习进度重置，窗花 / 房子 / 设置保留</li>
+        <li><b>开始学习</b> 八关 · 每关一枚新窗花</li>
+        <li><b>自由裁剪</b> 自由裁剪 / 做一张窗花 · 福喜镜像 2–8 倍 · 雨声 · 百宝箱</li>
+        <li><b>版本</b> 大版本 6.0 · 小版本 6.19.2 · 存档 v6</li>
+        <li><b>无框架</b> 原生 JS / CSS + 内联 SVG + WebAudio</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn--primary" id="downloadSetup" data-online-only href="download/PaperBloom-6.0-Setup.exe" download="PaperBloom-6.0-Setup.exe">下载安装程序（Windows）</a>
+        <a class="btn btn--ghost" id="openPreview" href="html/index.html">在线预览（完整开场）→</a>
+        <a class="btn btn--soft" id="openProcess" href="过程.html">制作过程</a>
+      </div>
+      <p class="meta" data-online-only><b>安装程序</b>：Windows 10/11 64 位 · 安装的是完整本地网页，无需管理员权限，自动创建桌面快捷方式（「剪」ico）与卸载入口；全部文件都在本机，不访问网络。</p>
+      <a class="direct" id="openMain" href="html/纸上生花.html">跳过开场，直接进入主界面</a>
+    </section>
+
+    <section class="second" aria-label="旧版本">
+      <h2>旧版本</h2>
+      <ul class="oldlinks">
+        <li><a class="primary-old" href="https://czy-cmd.github.io/traditional-cuts/5.0/" target="_blank" rel="noopener noreferrer">5.0 入口（下载 / 在线预览）</a></li>
+        <li><a class="primary-old" href="https://czy-cmd.github.io/traditional-cuts/4.0/" target="_blank" rel="noopener noreferrer">4.0 入口（下载 / 在线预览）</a></li>
+        <li><a href="https://czy-cmd.github.io/traditional-cuts/4.0/html/index.html" target="_blank" rel="noopener noreferrer">4.0 在线预览</a></li>
+        <li><a href="https://czy-cmd.github.io/traditional-cuts/3.0/" target="_blank" rel="noopener noreferrer">3.0</a></li>
+        <li><a href="https://czy-cmd.github.io/traditional-cuts/2.0/" target="_blank" rel="noopener noreferrer">2.0</a></li>
+        <li><a href="https://czy-cmd.github.io/traditional-cuts/1.0/" target="_blank" rel="noopener noreferrer">1.0</a></li>
+      </ul>
+    </section>
+
+    <p class="foot">
+      <a href="html/纸上生花.html">6.0 主界面</a><span class="dot">·</span>
+      <a href="过程.html">制作过程</a><span class="dot">·</span>
+      <a href="README.md">README</a><span class="dot">·</span>
+      <a href="https://czy-cmd.github.io/traditional-cuts/">版本选择</a><span class="dot">·</span>
+      <a href="https://github.com/czy-cmd/traditional-cuts">GitHub 仓库</a>
+      <br />制作：初一（16）班 蔡卓翼，初一（36）班 单泊宁
+    </p>
+  </main>
+  <script>
+    // 本地安装目录（file://）里没有 download 目录：隐藏下载安装程序按钮与说明
+    if (location.protocol === 'file:') {
+      var onlineOnly = document.querySelectorAll('[data-online-only]');
+      for (var i = 0; i < onlineOnly.length; i++) onlineOnly[i].parentNode.removeChild(onlineOnly[i]);
+    }
+  </script>
+</body>
+</html>

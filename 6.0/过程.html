@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f7f3ea" />
+<title>纸上生花 6.0 · 制作过程</title>
+<meta name="description" content="纸上生花 · 剪纸数字工坊 5.0 的制作过程：从 1.0 到 5.0 的迭代时间线、做一张窗花与雨声的实现思路、4.0 三轮返工、踩坑与验证记录。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff6e8' font-family='serif' font-weight='700'%3E%E5%89%AA%3C/text%3E%3C/svg%3E" />
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --paper: #f7f3ea;
+    --paper-2: #fbf8f2;
+    --ink: #1f1a15;
+    --ink-2: #463a30;
+    --muted: #7c6b59;
+    --red: #c0392b;
+    --red-deep: #8a2218;
+    --gold: #8b5a2b;
+    --gold-soft: #b07a42;
+    --line: rgba(139, 90, 43, 0.18);
+    --line-soft: rgba(139, 90, 43, 0.1);
+    --card: rgba(255, 255, 255, 0.74);
+    --card-solid: #fffdf9;
+    --serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --shadow: 0 14px 40px rgba(35, 25, 15, 0.09);
+    --shadow-sm: 0 4px 14px rgba(35, 25, 15, 0.06);
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+  body {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.88;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 12% 4%, rgba(255, 255, 255, 0.9), transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(196, 160, 110, 0.14), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(139, 90, 43, 0.022) 0 1px, transparent 1px 4px);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; height: auto; }
+  figure { margin: 0; }
+  a { color: var(--gold); text-underline-offset: 3px; }
+  a:hover { color: var(--red); }
+  strong { color: var(--ink); font-weight: 600; }
+  code { font-family: var(--mono); font-size: 0.88em; padding: 1px 6px; border-radius: 5px; background: rgba(139, 90, 43, 0.08); color: #7a3a1e; }
+  h1, h2, h3, h4 { color: var(--ink); font-family: var(--serif); font-weight: 700; line-height: 1.28; margin: 0; }
+  p { margin: 0; }
+
+  /* ---------- 顶部阅读进度 & 导航 ---------- */
+  .progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 100; background: transparent; }
+  .progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--red-deep), var(--red) 55%, #d9a05a); border-radius: 0 3px 3px 0; transition: width 0.08s linear; }
+  .topbar {
+    position: sticky; top: 0; z-index: 90;
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px clamp(16px, 4vw, 40px);
+    background: rgba(247, 243, 234, 0.88);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; }
+  .brand__seal { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--red); color: #fff6e8; font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1; box-shadow: 0 4px 10px rgba(192, 57, 43, 0.24); }
+  .brand__text { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand__name { font-family: var(--serif); font-weight: 700; font-size: 0.98rem; letter-spacing: 0.08em; }
+  .brand__sub { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.14em; }
+  .draft-pill { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px dashed rgba(192, 57, 43, 0.45); color: var(--red); font-size: 0.68rem; letter-spacing: 0.06em; white-space: nowrap; background: rgba(192, 57, 43, 0.05); }
+  .draft-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+  .nav { display: flex; align-items: center; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; padding: 6px 10px; border-radius: 999px; color: var(--ink-2); font-size: 0.8rem; text-decoration: none; letter-spacing: 0.03em; transition: background 0.2s ease, color 0.2s ease; }
+  .nav a:hover { background: rgba(192, 57, 43, 0.08); color: var(--red); }
+  .nav a.is-active { background: rgba(192, 57, 43, 0.1); color: var(--red); font-weight: 600; }
+
+  /* ---------- 版心 ---------- */
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  section[id] { scroll-margin-top: 86px; }
+  .section { padding: clamp(42px, 7vw, 72px) 0 8px; }
+  .sec-head { margin-bottom: 26px; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--gold); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.2em; }
+  .kicker::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.6; }
+  .sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.35rem); letter-spacing: 0.04em; }
+  .sec-head .lead { margin-top: 10px; max-width: 780px; color: var(--muted); font-size: 0.94rem; line-height: 1.9; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-sm); }
+  .divider { height: 1px; margin: 54px auto 0; max-width: 1120px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(30px, 5vw, 58px) 0 10px; }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(24px, 4vw, 52px); align-items: center; }
+  .hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; color: var(--gold); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.22em; }
+  .hero__eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+  .hero h1 { font-size: clamp(2.9rem, 7vw, 4.6rem); font-weight: 900; letter-spacing: 0.16em; text-indent: 0.02em; line-height: 1.06; }
+  .hero h1 em { font-style: normal; color: var(--red); }
+  .hero__sub { margin-top: 14px; font-family: var(--serif); font-size: clamp(1.05rem, 2vw, 1.35rem); color: var(--ink); letter-spacing: 0.05em; }
+  .hero__desc { margin-top: 14px; max-width: 520px; color: var(--muted); font-size: 0.93rem; line-height: 1.95; }
+  .hero__chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.55); color: var(--ink-2); font-size: 0.74rem; letter-spacing: 0.03em; }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font-size: 0.86rem; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn--primary { background: linear-gradient(180deg, #d04535, #b32f23); color: #fff; box-shadow: 0 9px 22px rgba(192, 57, 43, 0.28); }
+  .btn--primary:hover { color: #fff; box-shadow: 0 13px 28px rgba(192, 57, 43, 0.35); }
+  .btn--ghost { background: rgba(255, 255, 255, 0.65); border-color: var(--line); color: var(--gold); }
+  .btn--ghost:hover { color: var(--red); border-color: rgba(192, 57, 43, 0.45); }
+
+  .hero-art { position: relative; }
+  .hero-art__main { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 22px 60px rgba(35, 25, 15, 0.22); border: 1px solid rgba(255, 255, 255, 0.4); aspect-ratio: 4 / 3; background: #1a1410; }
+  .hero-art__main img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-art__main::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(12, 8, 6, 0.72)); pointer-events: none; }
+  .hero-art__cap { position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px; color: #fff6e8; }
+  .hero-art__cap > span:first-child { text-align: right; }
+  .hero-art__cap b, .hero-art__cap span { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+  .hero-art__cap b { display: block; font-family: var(--serif); font-size: 1rem; letter-spacing: 0.08em; }
+  .hero-art__cap span { font-size: 0.7rem; opacity: 0.75; letter-spacing: 0.08em; }
+  .hero-art__mini { position: absolute; width: 36%; border-radius: 12px; overflow: hidden; border: 3px solid #fffdf9; box-shadow: 0 10px 28px rgba(35, 25, 15, 0.24); background: #1a1410; }
+  .hero-art__mini img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .hero-art__mini--a { right: -14px; top: -20px; transform: rotate(3deg); }
+  .hero-art__mini--b { left: -18px; bottom: -24px; transform: rotate(-3deg); }
+  .hero-art__mini span { position: absolute; left: 7px; bottom: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(15, 10, 7, 0.62); color: #fff6e8; font-size: 0.62rem; letter-spacing: 0.05em; }
+  .review-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 26px; padding: 12px 16px; border: 1px dashed rgba(192, 57, 43, 0.38); border-radius: 12px; background: rgba(192, 57, 43, 0.045); color: #6f4a3c; font-size: 0.82rem; line-height: 1.75; }
+  .review-note b { color: var(--red); font-weight: 600; flex: none; }
+
+  /* ---------- 数据条 ---------- */
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: 30px; overflow: hidden; }
+  .stat { padding: 18px 12px 16px; text-align: center; border-right: 1px solid var(--line-soft); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: var(--serif); font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 700; color: var(--ink); line-height: 1.2; letter-spacing: 0.01em; }
+  .stat b small { font-family: var(--sans); font-size: 0.62em; font-weight: 600; color: var(--gold); margin-left: 2px; letter-spacing: 0; }
+  .stat span { display: block; margin-top: 5px; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.04em; }
+
+  /* ---------- 概览 ---------- */
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .pillar { position: relative; padding: 20px 18px 18px; overflow: hidden; }
+  .pillar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, var(--red), rgba(192, 57, 43, 0)); opacity: 0.75; }
+  .pillar__no { font-family: var(--mono); font-size: 0.68rem; color: var(--gold); letter-spacing: 0.14em; }
+  .pillar h3 { margin-top: 6px; font-size: 1.08rem; letter-spacing: 0.05em; }
+  .pillar p { margin-top: 7px; color: var(--muted); font-size: 0.82rem; line-height: 1.8; }
+  .pillar__tag { display: inline-block; margin-top: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(139, 90, 43, 0.08); color: var(--gold); font-size: 0.66rem; letter-spacing: 0.04em; }
+  .quote-line { margin-top: 18px; padding: 18px 22px; border-left: 3px solid var(--red); border-radius: 0 12px 12px 0; background: rgba(255, 255, 255, 0.55); font-family: var(--serif); font-size: 1.02rem; color: var(--ink); line-height: 1.9; letter-spacing: 0.03em; }
+  .quote-line small { display: block; margin-top: 6px; font-family: var(--sans); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* ---------- 时间线 ---------- */
+  .timeline { position: relative; display: grid; gap: 16px; }
+  .timeline::before { content: ""; position: absolute; left: 17px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(180deg, rgba(192, 57, 43, 0.5), var(--line) 70%, transparent); }
+  .tl-item { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; }
+  .tl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--line); color: var(--red); font-family: var(--serif); font-size: 0.86rem; font-weight: 700; box-shadow: 0 0 0 5px var(--paper); }
+  .tl-card { padding: 18px 20px 16px; }
+  .tl-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 6px; }
+  .ver { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: #fff; background: var(--red); }
+  .ver--v2 { background: #b07a42; }
+  .ver--v3 { background: #8e3b2f; }
+  .ver--v4 { background: linear-gradient(90deg, var(--red-deep), var(--red)); }
+  .ver--v5 { background: linear-gradient(90deg, var(--red-deep), #b32f23 55%, #c07a3a); }
+  .ver--now { background: rgba(139, 90, 43, 0.14); color: var(--gold); }
+  .tl-card__date { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; font-family: var(--mono); }
+  .tl-card h3 { font-size: 1.12rem; letter-spacing: 0.03em; }
+  .tl-card h3 span { color: var(--gold); font-family: var(--sans); font-size: 0.8rem; font-weight: 500; margin-left: 6px; letter-spacing: 0.04em; }
+  .tl-card ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .tl-card li { position: relative; padding-left: 14px; color: var(--ink-2); font-size: 0.86rem; line-height: 1.78; }
+  .tl-card li::before { content: ""; position: absolute; left: 1px; top: 0.72em; width: 4px; height: 4px; border-radius: 50%; background: var(--gold-soft); opacity: 0.75; }
+  .tl-card__foot { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line-soft); color: var(--muted); font-size: 0.74rem; line-height: 1.7; }
+  .tl-card__foot b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- 怎么做 ---------- */
+  .steps { display: grid; gap: 14px; }
+  .step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 20px 22px; }
+  .step__no { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: rgba(139, 90, 43, 0.42); line-height: 1; padding-top: 3px; }
+  .step h3 { font-size: 1.12rem; letter-spacing: 0.03em; }
+  .step h3 small { display: inline-block; margin-left: 7px; font-family: var(--sans); font-size: 0.7rem; font-weight: 500; color: var(--gold); letter-spacing: 0.05em; }
+  .step p { margin-top: 7px; color: var(--ink-2); font-size: 0.88rem; line-height: 1.88; }
+  .step ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .step li { position: relative; padding-left: 14px; color: var(--ink-2); font-size: 0.86rem; line-height: 1.78; }
+  .step li::before { content: ""; position: absolute; left: 1px; top: 0.72em; width: 4px; height: 4px; border-radius: 50%; background: var(--red); opacity: 0.55; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { padding: 2px 8px; border-radius: 6px; background: rgba(139, 90, 43, 0.075); color: #7a5a38; font-size: 0.68rem; letter-spacing: 0.02em; }
+  .step__media { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; margin-top: 12px; }
+  .shot { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: #1a1410; }
+  .shot img { width: 100%; height: auto; object-fit: cover; aspect-ratio: 16 / 10; transition: transform 0.5s ease; }
+  .shot:hover img { transform: scale(1.03); }
+  .shot figcaption { position: absolute; left: 8px; bottom: 7px; padding: 2px 8px; border-radius: 999px; background: rgba(15, 10, 7, 0.6); color: #fff6e8; font-size: 0.64rem; letter-spacing: 0.05em; }
+  .shot.is-missing { display: grid; place-items: center; min-height: 210px; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 10px, rgba(255, 255, 255, 0.015) 10px 20px), #1a1410; border-style: dashed; }
+  .shot.is-missing::before { content: "截图待补 · " attr(data-missing); padding: 12px 16px 30px; color: rgba(255, 246, 232, 0.72); font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.03em; text-align: center; word-break: break-all; }
+  .shot--tall img { aspect-ratio: 4 / 3; }
+
+  /* 图片点击放大：浮层从页面上方开始显示 */
+  .shot, .hero-art__main, .hero-art__mini { cursor: zoom-in; }
+  .shot.is-missing { cursor: default; }
+  .lightbox { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: clamp(12px, 3vh, 30px) 16px 16px; background: rgba(12, 8, 6, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: zoom-out; }
+  .lightbox[hidden] { display: none; }
+  .lightbox__img { display: block; max-width: min(94vw, 1320px); max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 12px; border: 1px solid rgba(255, 244, 228, 0.28); background: #1a1410; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); cursor: zoom-out; }
+  .lightbox__cap { max-width: min(94vw, 1320px); color: rgba(255, 246, 232, 0.86); font-size: 0.8rem; letter-spacing: 0.06em; text-align: center; }
+  .lightbox__close { position: fixed; top: 14px; right: 16px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255, 244, 228, 0.36); border-radius: 50%; background: rgba(20, 12, 8, 0.62); color: #fff6e8; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .lightbox__close:hover { background: var(--red); border-color: var(--red); }
+  .lightbox-open { overflow: hidden; }
+  .tech-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .tech { padding: 11px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--line-soft); }
+  .tech b { display: block; font-size: 0.8rem; color: var(--ink); margin-bottom: 2px; }
+  .tech span { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.7; }
+
+  /* ---------- 4.0 迭代 ---------- */
+  .rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .round { display: flex; flex-direction: column; padding: 18px 18px 16px; }
+  .round__lab { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 2px 9px; border-radius: 999px; background: rgba(192, 57, 43, 0.08); color: var(--red); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; }
+  .round__lab--gold { background: rgba(139, 90, 43, 0.1); color: var(--gold); }
+  .round h3 { margin-top: 8px; font-size: 1.05rem; letter-spacing: 0.03em; }
+  .round__quote { margin-top: 9px; padding: 9px 11px; border-radius: 9px; background: rgba(247, 243, 234, 0.9); border: 1px solid var(--line-soft); color: #5c4a3b; font-size: 0.79rem; line-height: 1.75; font-style: italic; }
+  .round__quote::before { content: "反馈 · "; font-style: normal; color: var(--gold); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.05em; }
+  .round ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .round li { position: relative; padding-left: 14px; font-size: 0.82rem; line-height: 1.72; color: var(--ink-2); }
+  .round li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #3d7a4a; font-size: 0.72rem; font-weight: 700; }
+  .round__foot { margin-top: auto; padding-top: 10px; color: var(--muted); font-size: 0.72rem; line-height: 1.7; }
+  .round__foot code { font-size: 0.94em; }
+  .round--next { border-style: dashed; background: rgba(255, 255, 255, 0.5); }
+  .v4-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .v4-card { padding: 18px 20px; }
+  .v4-card h3 { font-size: 1.02rem; }
+  .v4-card p { margin-top: 6px; color: var(--muted); font-size: 0.84rem; line-height: 1.82; }
+  .v4-card p b { color: var(--ink-2); }
+
+  /* ---------- 踩坑 ---------- */
+  .pits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pit { padding: 16px 18px 14px; }
+  .pit__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pit__no { font-family: var(--mono); font-size: 0.68rem; color: var(--gold); letter-spacing: 0.08em; }
+  .pit h3 { font-size: 0.98rem; letter-spacing: 0.02em; }
+  .pit__body { margin-top: 7px; display: grid; gap: 4px; }
+  .pit__row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; font-size: 0.8rem; line-height: 1.74; }
+  .pit__row b { color: var(--gold); font-weight: 600; font-size: 0.72rem; padding-top: 1px; }
+  .pit__row span { color: var(--ink-2); }
+  .pit__row--fix span { color: #355e3c; }
+
+  /* ---------- 验证 ---------- */
+  .qa-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
+  .qa-card { padding: 20px 22px; }
+  .qa-card h3 { font-size: 1.05rem; }
+  .qa-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .qa-list li { position: relative; padding-left: 16px; font-size: 0.85rem; line-height: 1.78; }
+  .qa-list li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--red); opacity: 0.65; }
+  .qa-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .qa-num { padding: 10px 11px; border-radius: 10px; background: rgba(255, 255, 255, 0.62); border: 1px solid var(--line-soft); }
+  .qa-num b { display: block; font-family: var(--serif); font-size: 1.25rem; color: var(--ink); line-height: 1.2; }
+  .qa-num span { display: block; margin-top: 3px; color: var(--muted); font-size: 0.68rem; line-height: 1.5; }
+  .qa-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+  .qa-gallery .shot img { aspect-ratio: 16 / 10; }
+  .qa-gallery .shot--wide { grid-column: 1 / -1; }
+  .qa-gallery .shot--wide img { aspect-ratio: 16 / 8; }
+
+  /* ---------- 工具 ---------- */
+  .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tool { padding: 16px 17px; }
+  .tool__ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgba(192, 57, 43, 0.08); color: var(--red); font-family: var(--mono); font-size: 0.76rem; font-weight: 700; }
+  .tool h3 { margin-top: 8px; font-size: 0.96rem; }
+  .tool p { margin-top: 5px; color: var(--muted); font-size: 0.8rem; line-height: 1.78; }
+  .team { margin-top: 14px; padding: 20px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .team h3 { font-size: 1.02rem; }
+  .team p { margin-top: 7px; color: var(--ink-2); font-size: 0.84rem; line-height: 1.85; }
+  .team .agents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .agent { padding: 3px 9px; border-radius: 7px; background: rgba(139, 90, 43, 0.08); color: #74512f; font-family: var(--mono); font-size: 0.68rem; }
+
+  /* ---------- 文件 ---------- */
+  .files { padding: 20px 22px; }
+  .file-tree { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.83rem; }
+  .file-tree li { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line-soft); }
+  .file-tree li:last-child { border-bottom: 0; }
+  .file-tree code { justify-self: start; background: rgba(139, 90, 43, 0.07); color: #7a3a1e; font-size: 0.78rem; white-space: nowrap; }
+  .file-tree span { color: var(--muted); line-height: 1.72; }
+
+  /* ---------- 下一步 ---------- */
+  .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .next-item { padding: 16px 17px; }
+  .next-item b { display: block; color: var(--ink); font-family: var(--serif); font-size: 0.98rem; letter-spacing: 0.03em; }
+  .next-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 0.8rem; line-height: 1.78; }
+  .next-item em { display: inline-block; margin-top: 8px; padding: 1px 7px; border-radius: 999px; background: rgba(139, 90, 43, 0.08); color: var(--gold); font-size: 0.64rem; font-style: normal; }
+
+  /* ---------- 页脚 ---------- */
+  .footer { margin-top: 56px; padding: 34px 0 44px; border-top: 1px solid var(--line-soft); background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.42)); }
+  .footer__grid { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .footer__brand { display: flex; align-items: center; gap: 12px; }
+  .footer__seal { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--red); color: #fff6e8; font-family: var(--serif); font-size: 1.3rem; font-weight: 700; box-shadow: 0 6px 16px rgba(192, 57, 43, 0.24); }
+  .footer__brand b { display: block; font-family: var(--serif); font-size: 1.05rem; color: var(--ink); letter-spacing: 0.08em; }
+  .footer__brand > div > span { display: block; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; }
+  .footer__meta { color: var(--muted); font-size: 0.76rem; line-height: 1.9; text-align: right; }
+  .footer__links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-soft); color: var(--muted); font-size: 0.74rem; }
+  .footer__links a { color: var(--gold); text-decoration: none; }
+  .footer__links a:hover { color: var(--red); }
+  .to-top { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 253, 249, 0.92); color: var(--gold); font-size: 0.9rem; text-decoration: none; box-shadow: var(--shadow-sm); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.2s ease; }
+  .to-top.is-on { opacity: 1; pointer-events: auto; }
+  .to-top:hover { color: var(--red); transform: translateY(-2px); }
+
+  /* ---------- 进入动效 ---------- */
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 980px) {
+    .hero__grid { grid-template-columns: 1fr; gap: 30px; }
+    .hero-art { max-width: 560px; margin: 0 auto; width: 100%; padding: 0 12px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat:nth-child(3) { border-right: 0; }
+    .stat:nth-child(-n+3) { border-bottom: 1px solid var(--line-soft); }
+    .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rounds { grid-template-columns: 1fr; }
+    .tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qa-grid { grid-template-columns: 1fr; }
+    .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .next { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .round--next { grid-column: 1 / -1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 15px; }
+    .wrap { width: calc(100% - 28px); }
+    .topbar { gap: 8px; padding: 8px 12px; }
+    .brand__sub { display: none; }
+    .draft-pill { display: none; }
+    .nav a { padding: 5px 8px; font-size: 0.74rem; }
+    .hero { padding-top: 24px; }
+    .hero h1 { font-size: clamp(2.5rem, 13vw, 3.4rem); }
+    .hero-art__mini { width: 32%; }
+    .hero-art__mini--a { right: -4px; top: -14px; }
+    .hero-art__mini--b { left: -6px; bottom: -16px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { border-right: 0 !important; border-bottom: 1px solid var(--line-soft); }
+    .stat:nth-child(odd) { border-right: 1px solid var(--line-soft) !important; }
+    .stat:nth-last-child(-n+2) { border-bottom: 0; }
+    .pillars { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 16px; }
+    .step__no { font-size: 1.35rem; }
+    .step__media { grid-template-columns: 1fr; }
+    .tech-grid { grid-template-columns: 1fr; }
+    .pits { grid-template-columns: 1fr; }
+    .v4-more { grid-template-columns: 1fr; }
+    .tools { grid-template-columns: 1fr; }
+    .next { grid-template-columns: 1fr; }
+    .team { grid-template-columns: 1fr; }
+    .file-tree li { grid-template-columns: 1fr; gap: 2px; }
+    .footer__meta { text-align: left; }
+    .tl-item { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+    .tl-dot { width: 28px; height: 28px; font-size: 0.72rem; box-shadow: 0 0 0 4px var(--paper); }
+    .timeline::before { left: 13px; }
+    .qa-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+  @media print {
+    .topbar, .progress, .to-top, .review-note { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .js .reveal { opacity: 1; transform: none; }
+  }
+
+  .demo-card { margin: 0; padding: 12px; border-radius: 18px; overflow: hidden; }
+  .demo-card img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .demo-card figcaption { margin-top: 10px; color: var(--muted); font-size: 0.76rem; text-align: center; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="回到顶部">
+    <span class="brand__seal" aria-hidden="true">剪</span>
+    <span class="brand__text">
+      <span class="brand__name">纸上生花</span>
+    </span>
+  </a>
+  <span class="draft-pill"><i aria-hidden="true"></i>5.0</span>
+  <nav class="nav" aria-label="页面目录">
+    <a href="#overview">概览</a>
+    <a href="#timeline">时间线</a>
+    <a href="#how">怎么做</a>
+    <a href="#v4">4.0 返工</a>
+    <a href="#pitfalls">踩坑</a>
+    <a href="#qa">验证</a>
+    <a href="#tools">工具</a>
+    <a href="#files">文件</a>
+    <a href="#next">下一步</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ================= Hero ================= -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <h1>纸上<em>生花</em></h1>
+          <div class="hero__chips">
+            <span class="chip"><b>5</b> 个版本</span>
+            <span class="chip"><b>2026.12.17 – 12.21</b></span>
+            <span class="chip">手工 HTML / CSS / JS</span>
+            <span class="chip">Three.js + WebGL</span>
+            <span class="chip">WebAudio + 内联 SVG</span>
+            <span class="chip">无框架 · 纯本地 · 离线可玩</span>
+          </div>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="html/纸上生花.html">先打开 5.0 看看 →</a>
+            <a class="btn btn--ghost" href="#timeline">看制作过程</a>
+            <a class="btn btn--ghost" href="过程.md">3D 过程原文（过程.md）</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="纸上生花界面截图拼贴">
+          <figure class="hero-art__main">
+            <img src="screenshots/house-immersive.jpg" alt="我的房子：身临其境站在江南雨夜四合院中" width="1440" height="900" />
+            <figcaption class="hero-art__cap"><span><b>我的房子 · 身临其境</b></span><span>5.0</span></figcaption>
+          </figure>
+          <figure class="hero-art__mini hero-art__mini--a">
+            <img src="screenshots/home.jpg" alt="主界面：纸上生花" width="1440" height="900" />
+            <span>主界面</span>
+          </figure>
+          <figure class="hero-art__mini hero-art__mini--b">
+            <img src="screenshots/devtools.jpg" alt="开发者模式调试面板" width="1440" height="900" />
+            <span>开发者模式</span>
+          </figure>
+        </div>
+      </div>
+      <div class="stats card reveal" aria-label="作品数据">
+        <div class="stat"><b>5<small>版</small></b><span>1.0 → 5.0，旧版都保留</span></div>
+        <div class="stat"><b>6.1<small>MB</small></b><span>单文件主页面，离线运行</span></div>
+        <div class="stat"><b>约 170</b><span>项目文件 · 约 35MB（以最终构建为准）</span></div>
+        <div class="stat"><b>15</b><span>张真实摄影素材（5 背景 + 10 窗花）</span></div>
+        <div class="stat"><b>38</b><span>张离线烘焙 PBR 贴图</span></div>
+        <div class="stat"><b>0</b><span>前端框架 · 后端 · 运行期网络请求</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 演示 ================= -->
+  <section class="section" id="demo">
+    <div class="wrap">
+      <div class="sec-head reveal"><h2>先看一遍</h2></div>
+      <figure class="demo-card card reveal">
+        <img src="screenshots/demo.webp" alt="纸上生花 5.12.7 演示动画：主界面、自由裁剪模式选择、自由剪刀、做一张窗花、关于、窗诗、我的房子雨声" width="960" height="600" loading="lazy" />
+        <figcaption>主界面 → 自由裁剪 → 做一张窗花 → 设置 · 百宝箱 → 我的房子雨声（动图，约 130KB）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= 概览 ================= -->
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>它到底是个什么东西</h2>
+      </div>
+      <div class="pillars">
+        <article class="pillar card reveal">
+          <div class="pillar__no">01 / 学</div>
+          <h3>先认识窗花</h3>
+          <p>开场 Logo 之后是「熟悉项目」三个小动作：拿剪刀、剪红纸、贴窗花。再进主循环 0→7：五关小游戏、赏窗花、选窗花、试贴、五屏讲解，最后自己剪。</p>
+          <span class="pillar__tag">五关小游戏 · 五屏讲解</span>
+        </article>
+        <article class="pillar card reveal">
+          <div class="pillar__no">02 / 做</div>
+          <h3>做一张窗花（5.0 新玩法）</h3>
+          <p>六步工坊（首页「自由裁剪」→ 选「做一张窗花」）：选纸（朱砂红 / 洒金红 / 绛紫 / 靛青 / 松烟墨 / 竹青 6 色）→ 折纸（2/4/6/8 折）→ 画样（6 种纹样）→ 落剪（4 个下剪点，至少 3 刀）→ 展开（透明底 SVG）→ 落成（命名、保存、导出 SVG / PNG、去房子贴）。作品能被「我的窗花」和 3D 房子使用，也能重新载入工坊再做一张。</p>
+          <span class="pillar__tag">自由裁剪模式 · 6 步 · 内联 SVG</span>
+        </article>
+        <article class="pillar card reveal">
+          <div class="pillar__no">03 / 剪</div>
+          <h3>自己剪一张</h3>
+          <p>「自由裁剪」入口先选模式（居中展示 2 个入口）：自由裁剪 / 做一张窗花。自由裁剪支持二 / 四 / 六 / 八折，12 种花样（圆点、菱形、花瓣、三角、铜钱、月牙、水滴、星形、云纹、元宝、桃心、葫芦），福 / 喜字样，在红纸上点出镂空。5.0 新增「自由剪刀」：按住拖动即可剪出任意曲线，折剪时随折数复制；选中时下方花样灰显并禁用，切回「纹样」恢复。可撤销、清空、命名、保存、导出；剪好的会进「我的窗花」。</p>
+          <span class="pillar__tag">模式选择 · 自由剪刀 · 透明镂空 SVG</span>
+        </article>
+        <article class="pillar card reveal">
+          <div class="pillar__no">04 / 贴</div>
+          <h3>贴进一座院子</h3>
+          <p>「我的房子」是一座 3D 江南雨夜四合院：正房、东厢、西回廊、月洞门、锦鲤池、雨丝、暖灯。6 个默认窗位可贴花，也可以在任意表面新建窗位；还能第一人称「身临其境」走进去。5.0 顶栏新增「雨声」开关：WebAudio 本地合成，无音频文件、无网络，默认关。</p>
+          <span class="pillar__tag">6 窗位 · 第一人称 · 雨声</span>
+        </article>
+        <article class="pillar card reveal">
+          <div class="pillar__no">05 / 看</div>
+          <h3>制作过程正式并入</h3>
+          <p>「制作过程」放进设置 → 关于（就在 GitHub 仓库按钮旁边），点开就是这一页（新窗口）。时间线从 1.0 写到 5.0，把 4.0 的三轮返工、十来个踩坑、验证方式和工具分工都留在里面——它不再是一份临时审阅稿。</p>
+          <span class="pillar__tag">设置 → 关于 · 过程.html · 新窗口</span>
+        </article>
+        <article class="pillar card reveal">
+          <div class="pillar__no">06 / 玩</div>
+          <h3>一些“没必要但想做”的</h3>
+          <p>4.0 重做了设置，加了纯文字「告示」、连点标题 8 下的开发者模式与实时调试面板、能拖能最小化的面板、一个约 6MB 的本地网页安装程序，以及“重置全部数据”后的从 Logo 重走。</p>
+          <span class="pillar__tag">告示 · 开发者模式 · 5.0 安装程序</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 时间线 ================= -->
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>四个版本，是怎么长出来的</h2>
+      </div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">1</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver">V1.0</span><span class="tl-card__date">2026-12-17</span></div>
+            <h3>从想法到能玩 <span>先把整条路走通</span></h3>
+            <ul>
+              <li>主游戏流程 / 学习模块、裁剪工坊、「我的窗花」面板、窗花图鉴与素材；</li>
+              <li>单文件主页面：所有图片、样式、脚本内联进一个 HTML，双击就能跑；</li>
+              <li>3D 江南雨夜四合院整合进「我的房子」，加启动脚本与开场衔接；</li>
+              <li>首次发布到 GitHub Pages（<code>traditional-cuts</code>）。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“有没有”</b>：能学、能剪、能贴、能看 3D 院子，先跑起来再说。</div>
+          </article>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">2</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver ver--v2">V2.0</span><span class="tl-card__date">2026-12-18 深夜 – 12-19 00:33</span></div>
+            <h3>从“能玩”到“像一个作品” <span>补体验、减废话</span></h3>
+            <ul>
+              <li>学习流程拉长：五关小游戏（认一认 / 配对 / 找对称 / 选吉祥 / 排工序）+ 五屏讲解；</li>
+              <li>3D 房子改为渐进加载：基础先进入，细节在后台分 5 阶段解码，不挡操作；</li>
+              <li>真实预加载（15 张图逐张解码）+ 加载进度；</li>
+              <li>背景换成无人物老宅 / 老门窗实拍；文案精简，去掉说明腔；</li>
+              <li>发布 2.0，1.0 / 2.0 双版本共存。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“顺不顺”</b>：等待不再白等，流程不再一口气塞满。</div>
+          </article>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">3</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver ver--v3">V3.0</span><span class="tl-card__date">2026-12-19 凌晨</span></div>
+            <h3>开场与沉浸 <span>让院子“能走进去”</span></h3>
+            <ul>
+              <li>开场加 Logo 动画；「熟悉项目」改成拿剪刀 / 剪红纸 / 贴窗花三步整体；</li>
+              <li>加载页至少停留约 2.6 秒，保留真实 iframe 预加载与 15 图解码；</li>
+              <li>「身临其境」第一人称步行；视角栏移到底部；</li>
+              <li>任意位置新建窗位（含墙后 / 背面 / 室内 / 地面），点击窗位可换、取、删；</li>
+              <li>学习模块保留口语化，其余文案改回简洁书面语；发布 3.0，三版本共存。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“代入感”</b>：从看一个院子，变成站在院子里。</div>
+          </article>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">4</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver ver--v4">V4.0</span><span class="tl-card__date">2026-12-19 晚（22:19 – 23:38）</span></div>
+            <h3>打磨、返工与交付 <span>把“作品”当产品做</span></h3>
+            <ul>
+              <li>设置界面重做（左侧导航 + 卡片分组：通用 / 关于 / 素材），新增指定 5 行「关于」；</li>
+              <li>首次打开弹「关于」告示：复刻 PCL 窗口布局与开关动效、换纸红/暖金配色，<strong>标题与正文纯文字</strong>；</li>
+              <li>连点标题 8 下开发者模式：可拖动 / 最小化 / 关闭的调试面板，实时 CPU、GPU、内存占用率 + FPS；</li>
+              <li>我的房子合并修改版：全院 3D 碰撞、<code>Space</code> 跳跃与重力、双击指针锁定、汀步跨池；</li>
+              <li>4.0 GitHub 入口改成「下载安装程序 + 在线预览」；安装的是本地网页 + 当前图标；</li>
+              <li>按三轮反馈返工：去 PCL 字样 / 纯文字 → 告示入口 / 完全重置 → 网页版安装程序；</li>
+              <li>12-20 同步 H 盘（145 文件逐文件哈希一致）；4.0 线上与安装包保留。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“完成度”</b>：能设置、能重置、能安装、能离线玩，也能被检查。</div>
+          </article>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">5</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver ver--v5">V5.0</span><span class="tl-card__date">2026-12-21 · 已发布</span></div>
+            <h3>加一些过程，加一些东西 <span>没有框架</span></h3>
+            <ul>
+              <li><b>新玩法「做一张窗花」</b>：放在「自由裁剪」入口里——点击后先选模式（自由裁剪 / 做一张窗花），再进入 6 步工坊——选纸（朱砂红 / 洒金红 / 绛紫 / 靛青 / 松烟墨 / 竹青 6 色）→ 折纸（2/4/6/8 折）→ 画样（团花 / 双鱼 / 蝴蝶 / 梅花 / 莲花 / 如意，各带寓意）→ 落剪（4 个下剪点，至少剪 3 刀，每刀多一层纹饰）→ 展开（动画展开完整窗花，透明底 SVG）→ 落成（命名、保存到「我的窗花」、导出 SVG / PNG、去我的房子贴、再做一张）；</li>
+              <li><b>自由剪刀与重新制作</b>：自由裁剪新增「自由剪刀」工具，按住拖动自由剪曲线，折剪时随折数复制，可撤销；选中自由剪刀时下方花样灰显并禁用，切回「纹样」恢复；工坊作品在「我的窗花」点重新制作会载入工坊第 6 步，保存为新作品；</li>
+              <li><b>我的房子「雨声」</b>：房子顶栏雨声开关，WebAudio 本地合成雨声（无音频文件、无网络）；默认关，尊重「设置 → 音效」，离开房子自动停止，沉浸模式可继续；</li>
+              <li><b>首页与入口调整</b>：首页 4 张卡片（开始学习 / 自由裁剪 / 我的房子 / 设置）；去掉左上角重复的「剪」，标题上方保留居中印章，标题下方副标题「传承之上的万家灯火」；自由裁剪模式选择页居中展示 2 个入口：自由裁剪 / 做一张窗花；「制作过程」并入设置 → 关于（GitHub 仓库旁，新窗口）；右上角仍是「告示」；</li>
+              <li><b>过程页正式并入 5.0</b>：不再只是独立审阅稿；本页更新为 5.0 版，保留 1.0–4.0 历史、4.0 三轮返工、踩坑、验证与工具分工；过程页图片点击可放大，放大图显示在页面上方（点击任意处或 Esc 关闭）；修复页脚「剪」印章溢出红框；</li>
+              <li><b>界面精简</b>：全站去掉副标题与补充说明，只留标题、按钮与必要标签；首页、设置、告示、学习、裁剪、工坊、我的房子同步；</li>
+              <li><b>版本</b>：<code>APP_VERSION = 5.0.0</code>、<code>version 5.0</code>、存档 <code>paperBloom.state.v5</code>（读取兼容 v4 → v3 → v2 → v1）；大部分位置只写大版本号 5.0（如侧栏 <code>v5.0</code>），只在设置 → 关于里显示小版本号 <code>5.12.7</code>（6.0 起改为 <code>state.v6</code> / <code>version 6.0</code> / <code>6.19.2</code>，见下方 V6.0）；告示已读升级为 <code>paperBloom.welcome.v5</code>（4.0 → 5.0 首次打开会再弹一次告示），开发者模式 key 仍为 <code>paperBloom.devtools.enabled</code>；</li>
+              <li><b>没有框架</b>：仍手写 HTML / CSS / 原生 JS + Three.js + WebGL；未引入 React / Vue 等任何前端框架，无后端、无外部字体 / 图片 / 音频依赖；雨声与窗花 SVG 都由本地代码生成；4.0 全部功能保留；</li>
+              <li><b>5.12.7 补全</b>：自由裁剪的 4 个快捷模式（剪福字 / 剪喜字 / 剪双喜 / 剪团花）与字样、折法重复，已削减，模式页保留 2 张居中卡；福 / 喜新增「镜像：无 / 2 / 4 / 6 / 8 倍」（绕纸心等角分布、相邻互为镜像，只复制花样与自由剪线）；自由剪刀选中时下方花样灰显禁用；房子自动旋转不再被「减少动效」禁用并可记住偏好；</li>
+              <li><b>设置重构</b>：Tab 顺序改为 通用 / 高级 / 百宝箱 / 关于 / 素材；通用新增音量与首页背景轮播 / 间隔；高级共 10 项（禁用 GPU、杀死后台预加载 + 重置设置开关、诊断信息、应急重载、存档导出 / 导入、安全模式、释放图片纹理缓存、清空背景缓存、强制重播开场）；百宝箱 6 个工具：窗诗 100 首（两句 + 朝代 · 诗人 《诗题》）、纹样寓意速查、灵感抽签、传统色卡、窗花灯谜、彩蛋册；素材页最下面列出全部彩蛋与触发方式；</li>
+              <li><b>开始学习关卡化</b>：改为 8 关（初识剪纸 / 五关小游戏 / 赏窗花 / 选窗花 / 试贴窗花 / 五屏讲解 / 自己剪一张 / 万家灯火），每关先过导览再进入原阶段（加厚内容），通关各奖励 1 枚新窗花（初红·团花、巧手·方胜、映窗·星辉、择吉·祥云、安窗·寒梅、明理·清莲、亲剪·蝶影、灯火·团圆），共 8 枚；</li>
+              <li><b>彩蛋 8 个</b>：万家灯火背景、上上下下左右左右 BA、六种新花样各落一刀、松烟墨八折双鱼藏印、雨夜开关雨声三次、关于连点版本号三次、窗诗第一百首、印章连点五次；</li>
+              <li><b>关于</b>：小版本号 5.12.7（6.0 起为 6.19.2）；制作成本 +4.72 +3.12 共 40.31CNY；过程页加入 130KB 演示动图；</li>
+              <li><b>发布与安装包</b>：5.0 已发布 GitHub Pages（新增 <code>5.0/</code>，根选择页 5.0 为主卡片，<code>5.0/index.html</code> 即当前 5.0 首页）；重打并发布 <code>PaperBloom-5.0-Setup.exe</code>（完整 5.0 本地网页）；4.0 及更早版本与 4.0 安装包原样保留；同日已同步到 H 盘 <code>H:\信息课作业</code>（153 文件逐文件 SHA-256 一致，替换原文件夹）。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“再往前走一步”</b>：不靠新框架，用原生代码把“做窗花”和“雨声”补上，把过程留下；并已发布 GitHub、重打 5.0 安装包。</div>
+          </article>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot" aria-hidden="true">6</div>
+          <article class="tl-card card">
+            <div class="tl-card__top"><span class="ver ver--v5">V6.0</span><span class="tl-card__date">2026-12-22 · 已发布</span></div>
+            <h3>修掉旧存档的“已完成” <span>大版本 6.0 · 小版本 6.19.2</span></h3>
+            <ul>
+              <li><b>问题</b>：下载的 HTML 打开「开始学习」显示已完成、八关里 1–7 关「已通过」但奖励只有 0 / 8。排查确认不是 HTML 内置存档，而是旧 4.0 / 5.0 存档被兼容读取：旧 <code>mainLoop.stage</code> / <code>mainLoopDone</code> 被新版八关地图当成“已通关”；5.0 又沿用 <code>paperBloom.state.v5</code> 并回退读取 v4。</li>
+              <li><b>处理</b>：存档升为 <code>paperBloom.state.v6</code>；旧档（version &lt; 6）只保留窗花 / 房子 / 设置 / 彩蛋等收藏与偏好，<b>学习八关进度与奖励重置</b>（首页回到「开始学习」，八关从第 1 关开放、0 / 8）；旧 key 保留；v6 存档内真实进度保留；导入旧版备份同样重置学习进度；<code>getLearnBadge()</code> 需「主线完成 + 8 枚奖励」才显示已完成。</li>
+              <li><b>版本</b>：大版本 <code>6.0</code>（<code>APP_VERSION = 6.0.0</code>、开场 <code>version 6.0</code>、<code>PaperBloom-6.0-Setup.exe</code>、线上 <code>/6.0/</code>）；小版本 <code>6.19.2</code>（仅关于页显示）；告示 key 沿用 <code>paperBloom.welcome.v5</code>。</li>
+              <li><b>验证</b>：headless Chrome + CDP 对 fresh / v4 已完成 / v4 中期 / v5 已完成 / v5 中期 / v6 真实进度 六种存档逐一重载：旧档全部回到 0 / 8、第 1 关开放，窗花、房子窗位、设置、彩蛋保留；v6 进度 2 / 8 保留；再点第 1 关写回 v6、旧 key 不删。</li>
+              <li><b>发布与同步</b>：GitHub 新增 <code>6.0/</code>（根选择页 6.0 为主卡片，5.0 及更早保留）；重打并发布 <code>PaperBloom-6.0-Setup.exe</code>；同步 H 盘 <code>H:\信息课作业</code>（逐文件 SHA-256 一致）。</li>
+            </ul>
+            <div class="tl-card__foot"><b>这一版解决的是“别让旧进度骗人”</b>：收藏留下，学习从头再来；版本进入 6.0 线。</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 怎么做 ================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>具体是怎么做出来的</h2>
+      </div>
+      <div class="steps">
+        <article class="step card reveal">
+          <div class="step__no">01</div>
+          <div>
+            <h3>选题与定调 <small>先想清楚“不做什么”</small></h3>
+            <p>题目是信息课作业，但不想交一个只能点下一页的“PPT 网页”。主题定成“剪纸 + 江南雨夜院子”：<strong>剪窗花、贴小院</strong>。一开始就定了几条底线：</p>
+            <ul>
+              <li>不要人物背景（避免肖像 / 授权麻烦），全用老宅、老门窗实拍；</li>
+              <li>不做登录、不做后端、不依赖外网接口——断网也能打开；</li>
+              <li>能自己剪、能真的贴进一个院子，而不是只做选择题；</li>
+              <li>3D 院子要“像真的能住”，而不是一个转着看的模型。</li>
+            </ul>
+            <div class="tags"><span class="tag">剪纸</span><span class="tag">江南雨夜</span><span class="tag">四合院</span><span class="tag">纯本地</span></div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">02</div>
+          <div>
+            <h3>素材：15 张真实摄影 <small>逐张看过、查授权、署名</small></h3>
+            <p>背景 5 张、窗花 10 张，全部来自 Wikimedia Commons 的真实摄影，逐张放大检查画面（背景确保没有真实人物 / 人影 / 人手），再裁切、压缩成 WebP；窗花做透明底处理并统一命名。</p>
+            <ul>
+              <li>授权逐张核对：CC0 7 张、CC BY 2.5 1 张、CC BY-SA 3.0 4 张、CC BY-SA 4.0 3 张；</li>
+              <li>CC BY-SA 共 7 张，按要求保留作者、授权、来源链接，并在「设置 → 素材」列出全部 15 条；</li>
+              <li>3D 场景与贴图来自同工作区的 <code>中式古风四合院</code> 工程，没有用外部 3D 模型。</li>
+            </ul>
+            <div class="step__media">
+              <figure class="shot"><img src="screenshots/gallery.jpg" alt="赏窗花：真实剪纸摄影图鉴" loading="lazy" /><figcaption>窗花图鉴（真实剪纸摄影）</figcaption></figure>
+              <figure class="shot shot--tall"><img src="screenshots/cut.jpg" alt="自由裁剪：在红纸上剪出镂空" loading="lazy" /><figcaption>自由裁剪</figcaption></figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">03</div>
+          <div>
+            <h3>玩法：从“认识”到“自己剪” <small>一条完整的小流程</small></h3>
+            <p>先做「熟悉项目」：拿剪刀 → 剪红纸 → 贴窗花，三个动作把工具和结果先摸一遍。再进主循环 0→7：</p>
+            <ul>
+              <li><b>1 小游戏五关</b>：认一认、配对、找对称、选吉祥、排工序；</li>
+              <li><b>2 赏窗花</b>：至少看 4 枚；<b>3 选窗花</b>：最多 5 至少 1 枚；<b>4 试贴</b>：只试不写存档；</li>
+              <li><b>5 讲解五屏</b>：寓意 / 贴法 / 工序 / 南北 / 纹样，每屏带小问答；</li>
+              <li><b>6 裁剪</b>：本轮最多剪 3 枚；<b>7 结束</b>：可去我的房子、回主界面或再学一次；</li>
+              <li>自由裁剪不限数量，与主循环共用「我的窗花」；中途退出会续学。</li>
+            </ul>
+            <div class="tags"><span class="tag">熟悉项目 3 步</span><span class="tag">五关小游戏</span><span class="tag">五屏讲解</span><span class="tag">透明镂空 SVG</span><span class="tag">续学</span></div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">04</div>
+          <div>
+            <h3>3D 江南雨夜四合院 <small>从“能看”到“能走进去”</small></h3>
+            <p>这是最费功夫的一块。院子最初是独立的三维工程，后来整合进「我的房子」；4.0 又合并了修改版：全院 3D 碰撞（墙、门窗、廊柱、家具、山石、水池、汀步）、<code>Space</code> 跳跃与重力、<code>Shift</code> 加速、双击指针锁定、跨汀步过池。详细技术拆解见 <a href="过程.md">过程.md</a>，这里只留主线：</p>
+            <ul>
+              <li><b>离线烘焙贴图</b>：用 Python（NumPy + SciPy + Pillow）提前算好 38 张 PBR 贴图与遮罩，浏览器只负责采样，运行时不现算；</li>
+              <li><b>4 套自定义 GLSL</b>：雨丝、水面涟漪、锦鲤摆尾、竹叶 / 树枝风摆——每帧 JS 只更新一个 <code>uTime</code>；</li>
+              <li><b>重度合批</b>：1250 根雨丝 = 1 次 Draw Call，竹林 / 树冠 / 鹅卵石 / 瓦片等用 <code>InstancedMesh</code> 合并；</li>
+              <li><b>阴影与反射预算</b>：1 盏月光主光（2048）+ 3 盏室内灯（512）开阴影；640×640 平面反射隔帧更新、反射时关阴影；</li>
+              <li><b>渐进加载</b>：基础场景先进，细节分 5 阶段在后台解码，左上角显示「细节加载 i/5」，不挡操作；</li>
+              <li><b>窗位</b>：6 个默认窗位 + 任意表面新建（墙 / 外墙背面 / 室内 / 地面）；点窗位可贴、换、取、删。</li>
+            </ul>
+            <div class="step__media">
+              <figure class="shot"><img src="screenshots/house.jpg" alt="我的房子全景：雨夜四合院与 6 个窗位" loading="lazy" /><figcaption>全景：雨夜院子 + 窗位</figcaption></figure>
+              <figure class="shot"><img src="screenshots/house-hall.jpg" alt="我的房子正房视角" loading="lazy" /><figcaption>正房视角</figcaption></figure>
+            </div>
+            <div class="tech-grid">
+              <div class="tech"><b>38 张</b><span>离线烘焙 PBR 贴图（Albedo / Normal / Roughness / 积水 / 水墨画 / 叶片簇）</span></div>
+              <div class="tech"><b>1250 根雨丝 = 1 Draw Call</b><span>InstancedBufferGeometry + 顶点着色器按 uTime 算位置</span></div>
+              <div class="tech"><b>640×640 隔帧反射</b><span>池水与青石板共享一张低分辨率反射图，反射时关阴影</span></div>
+              <div class="tech"><b>1 + 3 盏投影灯</b><span>1 盏冷色月光 + 3 盏室内暖光；其余灯笼 / 门廊溢光不投阴影</span></div>
+              <div class="tech"><b>ACES + 低强度 Bloom</b><span>只让暖灯与湿润高光微晕，避免发灰或霓虹化</span></div>
+              <div class="tech"><b>Intel HD 530 能跑</b><span>原工程在集显 + 无 Blender / 无重型软件的环境下完成</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">05</div>
+          <div>
+            <h3>4.0 打磨：从“功能”到“体验” <small>设置、告示、开发者模式、安装</small></h3>
+            <p>4.0 的重点不是再加一个玩法，而是把边角补齐：设置界面重做；「关于」5 行固定内容；首次打开的半透明「告示」；连续点击标题 8 下的开发者模式；以及把整个项目打包成可以离线安装的本地网页。</p>
+            <ul>
+              <li><b>设置</b>：桌面左侧导航（通用 / 关于 / 素材）+ 内容卡片，移动端全屏 sheet + 顶部 tabs；iOS 开关、分段控件、危险操作；</li>
+              <li><b>告示</b>：参考 PCL 的窗口布局与开关窗动效（纸红 / 暖金配色）；标题栏只显示「纸上生花 · 关于」，正文 5 行纯文字，不出现 PCL 字样 / logo / 头像 / 装饰图案；</li>
+              <li><b>开发者模式</b>：点标题 8 下开启；面板可拖动 / 最小化 / 关闭，显示 CPU 占用率、GPU 占用率、内存占用率 + FPS / 帧耗时 / 路由 / 运行时长；</li>
+              <li><b>设置入口与重置</b>：右上角小按钮改「告示」；设置只留首页卡片；重置清空全部本地数据并尝试关页，关不掉就从 Logo 重走；</li>
+              <li><b>交付</b>：GitHub 4.0 入口改为「下载安装程序 + 在线预览」；安装程序只装本地网页 + 当前「剪」ico，桌面/开始菜单快捷方式直接打开本地网页。</li>
+            </ul>
+            <div class="step__media">
+              <figure class="shot"><img src="screenshots/settings.jpg" alt="4.0 设置界面" loading="lazy" /><figcaption>设置 · 通用</figcaption></figure>
+              <figure class="shot"><img src="screenshots/welcome.jpg" alt="首次打开的纯文字关于告示" loading="lazy" /><figcaption>首次打开 · 关于告示</figcaption></figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">06</div>
+          <div>
+            <h3>5.0：加一些过程，加一些东西 <small>做一张窗花 · 雨声 · 过程页 · 没有框架</small></h3>
+            <p>5.0 的要求很短：“加一些过程，加一些东西，没有框架”。于是这一版只做三件事——把“剪”做成一条可玩的六步工坊，把院子的雨声补上，把过程页正式放进作品；所有新东西都用原生代码写，不引入任何框架，也不增加外部素材或网络依赖。</p>
+            <ul>
+              <li><b>「做一张窗花」六步工坊</b>（<code>#/cut</code> 先选模式 → <code>#/workshop</code>；模式选择页居中 2 卡：自由裁剪 / 做一张窗花）：</li>
+              <li>① <b>选纸</b>：朱砂红 / 洒金红 / 绛紫 / 靛青 / 松烟墨 / 竹青 6 色；② <b>折纸</b>：2 / 4 / 6 / 8 折；</li>
+              <li>③ <b>画样</b>：团花 / 双鱼 / 蝴蝶 / 梅花 / 莲花 / 如意 6 种纹样，各带寓意（具体以最终实现为准）；</li>
+              <li>④ <b>落剪</b>：4 个下剪点，至少剪 3 刀，每刀增加一层纹饰；</li>
+              <li>⑤ <b>展开</b>：动画展开完整窗花，透明底 SVG；⑥ <b>落成</b>：命名、保存、导出 SVG / PNG、去我的房子贴窗花、再做一张；</li>
+              <li><b>自由剪刀与花样</b>：自由裁剪新增「自由剪刀」工具，按住拖动在红纸上剪出任意曲线，折剪时随折数旋转复制；选中自由剪刀时下方花样蒙灰并禁用，切回「纹样」恢复；花样由 6 种增至 12 种（新增水滴 / 星形 / 云纹 / 元宝 / 桃心 / 葫芦）；每次落剪 / 一道线可撤销；工坊作品可在「我的窗花」重新制作，载入工坊第 6 步，保存为新作品；</li>
+              <li><b>界面精简</b>：全站去掉补充说明与多余标签，只留标题、按钮与必要标签；主界面标题下方副标题改为「传承之上的万家灯火」，并去掉左上角重复的「剪」印章；</li>
+              <li><b>实现方式</b>：纯原生 JS / CSS + 内联 SVG 生成，无框架、无外部素材、不联网；作品可被「我的窗花」与 3D 房子使用；</li>
+              <li><b>雨声</b>：房子顶栏新增雨声开关；WebAudio 本地合成雨声（无音频文件、无网络）；默认关，尊重「设置 → 音效」开关；离开房子自动停止，沉浸模式可继续；</li>
+              <li><b>首页、自由裁剪与关于</b>：首页 4 张卡片（开始学习 / 自由裁剪 / 我的房子 / 设置）；自由裁剪先选模式（居中 2 卡：自由裁剪 / 做一张窗花）；设置 → 关于新增「制作过程」按钮（在 GitHub 仓库旁，新窗口打开本页），且只在关于里显示小版本号（5.12.7；6.0 起为 6.19.2）；过程页图片点击放大、页脚印章修复；</li>
+              <li><b>版本与兼容</b>：<code>paperBloom.state.v5</code> 读取兼容 v4 → v3 → v2 → v1；告示 key 升级为 <code>paperBloom.welcome.v5</code>，4.0 老用户首次进 5.0 会再看到一次告示；开发者模式 key 不变；4.0 全部功能保留。</li>
+            </ul>
+            <div class="step__media">
+              <figure class="shot"><img src="screenshots/workshop.jpg" alt="做一张窗花：六步工坊" loading="lazy" /><figcaption>做一张窗花 · 六步工坊（5.0 新增）</figcaption></figure>
+              <figure class="shot"><img src="screenshots/cut-mode.jpg" alt="自由裁剪：居中 2 个模式入口（自由裁剪 / 做一张窗花）" loading="lazy" /><figcaption>自由裁剪 · 居中 2 个模式入口</figcaption></figure>
+              <figure class="shot"><img src="screenshots/home.jpg" alt="5.0 主界面：4 张卡片与副标题" loading="lazy" /><figcaption>首页 4 张卡片 · 副标题「传承之上的万家灯火」</figcaption></figure>
+            </div>
+            <div class="tags"><span class="tag">原生 JS / CSS</span><span class="tag">内联 SVG</span><span class="tag">WebAudio</span><span class="tag">无框架</span><span class="tag">无外部素材</span><span class="tag">无网络</span></div>
+          </div>
+        </article>
+
+        <article class="step card reveal">
+          <div class="step__no">07</div>
+          <div>
+            <h3>构建、发布与同步 <small>让它在别人电脑上也能打开</small></h3>
+            <ul>
+              <li><b>构建</b>：<code>node src/build.mjs</code> 把 CSS、JS、素材、3D bundle 内联成单文件 <code>html/纸上生花.html</code>（约 6.1MB）；</li>
+              <li><b>入口</b>：<code>html/index.html</code>（开场跳转）→ <code>开局logo.html?launch=1</code>（Logo → 熟悉项目 → 加载）→ <code>纸上生花.html#/home</code>；</li>
+              <li><b>5.0 构建</b>：CSS 顺序在 4.0 基础上加入 <code>workshop</code>、<code>ambient</code>（<code>base, home, overlays, welcome, learn, cut, panel, house, devtools, workshop, ambient</code>，以最终 <code>build.mjs</code> 为准）；根 <code>index.html</code> 改为 5.0 首页（下载安装程序 / 在线预览 / 制作过程）；</li>
+              <li><b>线上</b>：GitHub Pages 根目录保留 1.0–5.0 五个版本，根选择页 5.0 为主卡片；<code>5.0/</code> 内含当前 <code>index.html</code>（5.0 首页）、<code>过程.html</code>、<code>html/</code>、<code>screenshots/</code>、<code>download/PaperBloom-5.0-Setup.exe</code>、<code>installer/</code>、<code>src/</code>、README 等，入口 <code>/5.0/</code>；</li>
+              <li><b>安装包</b>：已重打 <code>PaperBloom-5.0-Setup.exe</code>（Inno Setup 6，完整 5.0 本地网页：5.0 首页、过程页、<code>html/</code> 四页、截图、ico 与说明；桌面快捷方式打开安装目录 <code>index.html</code>）；4.0 安装包保留；</li>
+              <li><b>同步</b>：4.0 已于 2026-12-20 同步到 <code>H:\信息课作业</code>；5.0 已于 2026-12-21 同步并替换原文件夹（153 文件逐文件哈希一致）。</li>
+            </ul>
+            <div class="tags"><span class="tag">esbuild 单文件</span><span class="tag">GitHub Pages（5.0）</span><span class="tag">Inno Setup 6（5.0 安装包）</span><span class="tag">MCP 校验</span><span class="tag">5.0 已发布</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 4.0 迭代 ================= -->
+  <section class="section" id="v4">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>反馈是怎么变成功能的</h2>
+      </div>
+      <div class="rounds">
+        <article class="round card reveal">
+          <span class="round__lab">第 1 轮 · 需求</span>
+          <h3>先把 4.0 做出来</h3>
+          <div class="round__quote">设置界面重做、加「关于」；首次打开有一个「关于」弹窗；连续点标题 8 下开发者模式；把我的房子修改版合进来；更新线上 4.0。</div>
+          <ul>
+            <li>设置改为左侧导航 + 卡片；「关于」逐字放入 5 行指定内容；</li>
+            <li>首次打开弹窗：参考 PCL 风格、纸红暖金配色，5 行内容；</li>
+            <li>8 连击开发者模式 + 可拖动 / 最小化调试面板；</li>
+            <li>合并修改版：全院 3D 碰撞、跳跃、指针锁定、汀步跨池；</li>
+            <li>发布 4.0，1.0 / 2.0 / 3.0 原样保留。</li>
+          </ul>
+          <div class="round__foot">验证：设置/告示 198 项断言、开发者模式 67/67、启动链、390 移动端、<code>file://</code>、线上 tree/HEAD/Range 校验。</div>
+        </article>
+        <article class="round card reveal">
+          <span class="round__lab round__lab--gold">第 2 轮 · 审阅反馈</span>
+          <h3>去掉“别人的名字”，弹窗只留字</h3>
+          <div class="round__quote">标题只叫纸上生花，不要出现 PCL 字样；弹窗就纯文字，前面不要加图案；4.0 的 GitHub 版改成一个下载按钮，下载安装程序，也可以在线预览。</div>
+          <ul>
+            <li>删掉标题栏 PCL 字母 logo 与印章；标题只留「纸上生花 · 关于」；</li>
+            <li>5 行正文去掉头像 / 图标 / 装饰，纯文字；最小化条也纯文字；</li>
+            <li>「设置 → 关于」同步去图标、去印章、按钮纯文字；</li>
+            <li>根入口与 <code>/4.0/</code> 主按钮改为「下载安装程序」，旁留「在线预览」；</li>
+            <li>首次做安装程序（当时含启动器 exe，约 13MB）。</li>
+          </ul>
+          <div class="round__foot">验证：窗口文字里已无 PCL；窗口内 <code>svg=2</code>（仅最小化/关闭控件）、头像/印章/图案 = 0；5 行逐字；截图重拍。</div>
+        </article>
+        <article class="round card reveal">
+          <span class="round__lab round__lab--gold">第 3 轮 · 审阅反馈</span>
+          <h3>一个设置入口、真重置、网页安装</h3>
+          <div class="round__quote">两个设置入口重复了，小的那个改成告示；重置数据没有完全重置，重置后要删除存档并关闭网页，实在不行也要重新从 logo 开始走；安装程序安装的应该是网页，桌面图标用当前 ico 即可。</div>
+          <ul>
+            <li>右上角小按钮改「告示」→ 重播首次告示；设置只留首页卡片；</li>
+            <li>重置：清空全部 <code>paperBloom.*</code>（v1–v4 存档 / 告示已读 / 开发者模式），先 <code>window.close()</code>，被拦截就回 <code>开局logo.html?launch=1</code> 重走；</li>
+            <li>安装包去掉启动器 exe，只装本地网页 + <code>paperbloom.ico</code> + 说明；快捷方式直开 <code>index.html</code>，图标用当前「剪」ico；</li>
+            <li>包体从 13.07MB 降到 6.13MB；卸载清理目录 / 快捷方式 / 注册表；</li>
+            <li>重新构建、发布、同步 H 盘（12-20）。</li>
+          </ul>
+          <div class="round__foot">验证：模拟关闭被拦截 → 重置后 0 个本地键、回开场 Logo、重走后告示再弹；安装后桌面快捷方式 Target=<code>index.html</code>、Icon=<code>paperbloom.ico,0</code>。</div>
+        </article>
+      </div>
+      <div class="v4-more">
+        <article class="v4-card card reveal">
+          <h3>为什么“弹窗”反复改了三版</h3>
+          <p>第一版严格按“参考 PCL 的 GUI”做，连 PCL 字母 logo 都照搬了；作者看完后要求：<b>这是纸上生花，不要出现 PCL 字样/logo</b>。第二版去掉 PCL，换成自己的「剪」印章；作者又要求：<b>弹窗就纯文字，前面不要加图案</b>。第三版才定下来：标题只有「纸上生花 · 关于」，正文 5 行纯文字，只保留最小化/关闭和文字按钮。这是一个典型的“做多了 → 往回删”的过程，也是这页想记下来的东西。</p>
+        </article>
+        <article class="v4-card card reveal">
+          <h3>为什么重置要“关网页 / 回 Logo”</h3>
+          <p>最初重置只是把 <code>state.v4</code> 里的进度、窗花、房子和设置恢复默认，但旧版 <code>v1–v3</code> 存档、告示已读、开发者模式都还在，所以“重置完像没重置”。现在改成清空全部本应用本地键；<b>先尝试 <code>window.close()</code>，普通标签页浏览器不允许脚本关闭，就 460ms 后跳回开场 Logo</b>，重走一遍“Logo → 熟悉项目 → 加载 → 主界面”，回到主界面时首次告示会再次弹出，等于全新首次打开。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 踩坑 ================= -->
+  <section class="section" id="pitfalls">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>那些“看起来很小、其实很烦”的问题</h2>
+      </div>
+      <div class="pits">
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">01</span><h3>标题点 8 下没反应</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>点欢迎窗标题 8 次，开发者模式不触发。</span></div>
+            <div class="pit__row"><b>原因</b><span>标题容器设置了 <code>pointer-events:none</code>，真实点击落在父级 <code>.pcl-titlebar</code> 上。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>8 击选择器兼容 <code>.pcl-titlebar</code> / <code>[data-pcl-titlebar]</code> / 小标题栏，同时排除窗口按钮。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">02</span><h3>连击被“卡顿”打断</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>设置遮罩带模糊 / 低帧时，真实鼠标约 300ms 一次也会被判“不连续”。</span></div>
+            <div class="pit__row"><b>原因</b><span>初版相邻间隔阈值 600ms，弹层模糊下软件渲染帧卡顿把间隔拉长到 600ms+。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>放宽为相邻 ≤1200ms、总窗口 ≤6000ms；负例（点 4 次等 1.4s 再点 4 次、8 次跨 9s）不触发。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">03</span><h3>内存占用率只有 0.30%</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>面板显示“内存 0.30%”，看着像坏了。</span></div>
+            <div class="pit__row"><b>原因</b><span>口径是 used / jsHeapSizeLimit（4GB 上限），12MB 的 JS 堆自然只有 0.3%。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>改为 used / total（已用堆 / 已分配堆，约 85–90%），行下显示“已用 / 已分配 MB”；used/limit 保留在明细与 <code>getMetrics().memoryPctLimit</code>，legend 注明口径。另注明 headless 不加 precise 参数时 Chrome 会冻结 <code>performance.memory</code>。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">04</span><h3>GPU 永远 100%？</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>截图里 GPU 占用率 100%、FPS 只有 12。</span></div>
+            <div class="pit__row"><b>原因</b><span>自动化测试用 SwiftShader 软件渲染，1440×900 帧耗时 &gt;16.67ms，帧预算估算直接封顶。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>面板口径写明：GPU 是“帧预算估算”不是真实 GPU 利用率；README 截图改用硬件 GPU 跑，实测 CPU 2.5%、GPU 27.8%、FPS 118、帧耗时 8.45ms。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">05</span><h3>线上 6MB 页面整包打不开</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>本机网络访问 GitHub Pages 大页面整包经常超时；Pages 的 HEAD 又返回 gzip 长度，和实际大小对不上。</span></div>
+            <div class="pit__row"><b>原因</b><span>网络环境 + Pages 自动 gzip 压缩（HEAD 返回压缩后长度 12.55MB，实际 13.07MB）。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>主页面用 Git tree blob + HEAD + Range 首 2KB 比对；HEAD 加 <code>Accept-Encoding: identity</code> 拿真实长度；小页面（入口 / 开场 / 引导页）用真实浏览器点通。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">06</span><h3>“重置完像没重置”</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>重置后旧版存档还在；告示不再弹；开发者模式还开着。</span></div>
+            <div class="pit__row"><b>原因</b><span>只重置了 <code>state.v4</code> 的部分字段，没有清 <code>v1–v3</code>、<code>welcome.v4</code>、<code>devtools.enabled</code>，然后直接回 <code>#/home</code>。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>清空全部 <code>paperBloom.*</code> / <code>pb.*</code>；先关开发者模式避免写回；不再写回 state；尝试关页，失败则回 Logo 重走。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">07</span><h3>安装包装了个“启动器 exe”</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>作者说“安装程序下载下来安装的应该是网页”。</span></div>
+            <div class="pit__row"><b>原因</b><span>第一版安装包内含 PyInstaller 打包的 <code>PaperBloom.exe</code>，用应用窗口打开本地页面——更像桌面应用，不是“网页”。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>去掉启动器，只装本地网页 + <code>paperbloom.ico</code> + 说明；快捷方式直接指向 <code>index.html</code>，图标用当前「剪」ico；包体 13.07MB → 6.13MB。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">08</span><h3>合并用户修改版：不能覆盖掉人家的改动</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>用户自己改了 8 个文件（3D 碰撞、跳跃、指针锁定、前廊门洞等），需要作为 4.0 基线。</span></div>
+            <div class="pit__row"><b>原因</b><span>直接拿旧版覆盖会丢掉修改；只挑文件合并又容易漏。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>整体镜像 130 个文件并逐文件 SHA-256 比对；<code>过程.md</code> 只读但内容一致；再做回归：沉浸进入、<code>Space</code> 跳跃（grounded=false / feetY 0.25）、退出、新建/删除窗位。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">09</span><h3>两个设置入口</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>右上角小按钮和首页卡片都能开设置，重复。</span></div>
+            <div class="pit__row"><b>原因</b><span>3.0 时右上角放的是「素材 / 设置」快捷入口，4.0 又加了首页卡片。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>小按钮改「告示」（重播首次告示），设置只留首页卡片；README 同步。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">10</span><h3>大文件上传偶发 400 / 超时</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>6MB / 13MB 的 blob 上传偶发 HTTP 400 或 fetch failed；MCP 偶发 TLS 超时。</span></div>
+            <div class="pit__row"><b>原因</b><span>网络/边缘抖动；MCP 连接器当时刚恢复。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>blob 上传加多次重试并校验返回 SHA；Git tree 全量回读校验；MCP 用于读回文件、核对提交与文档小改（<code>create_or_update_file</code>）。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">11</span><h3>5.0 要加玩法，但不能变“重”</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>想加“做窗花”和“雨声”，最容易的做法是引入框架、音频文件或在线素材。</span></div>
+            <div class="pit__row"><b>原因</b><span>项目必须保持单文件离线可跑、双击即开；多一个框架 / 外部音频都会破坏“无后端、无外部依赖”的底线。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>5.0 仍然没有框架：工坊用原生 JS 状态机 + 内联 SVG 生成透明底窗花；雨声用 WebAudio 本地合成；过程页是单文件静态页。没有外部字体 / 图片 / 音频，也不联网。</span></div>
+          </div>
+        </article>
+        <article class="pit card reveal">
+          <div class="pit__head"><span class="pit__no">12</span><h3>升级 5.0 后旧存档 / 告示怎么办</h3></div>
+          <div class="pit__body">
+            <div class="pit__row"><b>现象</b><span>4.0 用户的进度在 <code>paperBloom.state.v4</code>，告示已读在 <code>paperBloom.welcome.v4</code>；直接换 key 会“进度丢了”或“新告示看不到”。</span></div>
+            <div class="pit__row"><b>原因</b><span>版本升级既要保住老进度，又希望老用户看到一次 5.0 的告示。</span></div>
+            <div class="pit__row pit__row--fix"><b>处理</b><span>5.0 存档写入 <code>paperBloom.state.v5</code>，读取时兼容迁移 v4 → v3 → v2 → v1；告示 key 升级为 <code>paperBloom.welcome.v5</code>，4.0 → 5.0 首次打开会再弹一次告示；开发者模式 key 仍 <code>paperBloom.devtools.enabled</code>；「重置全部数据」清空全部 <code>paperBloom.*</code>，仍会一并清掉 v5 与告示标记；「关于」5 行内容保持逐字不动。</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 验证 ================= -->
+  <section class="section" id="qa">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>怎么确认“没写坏”</h2>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card card reveal">
+          <h3>测试分层</h3>
+          <ul class="qa-list">
+            <li><b>5.0 新增</b>：自由裁剪先选模式（自由裁剪 / 做一张窗花）；做一张窗花 6 步链路（选纸 → 折纸 → 画样 → 落剪 → 展开 → 落成）、6 色纸、导出 SVG / PNG、作品落入「我的窗花」并能在 3D 房子贴出、重新制作回到工坊第 6 步；自由裁剪「自由剪刀」绘制 / 撤销 / 保存，选中时花样灰显禁用、切回恢复；雨声默认关、尊重「设置 → 音效」、离开房子停止、沉浸可继续；首页 4 卡 + 副标题；设置 → 关于「制作过程」；过程页图片放大与页脚印章；<code>paperBloom.state.v5</code> 迁移、告示 <code>v5</code> 再弹一次、重置清空含 v5；无框架 / 无外链；390 与 <code>file://</code> 离线；</li>
+            <li><b>窗口 / 设置</b>：首开自动告示、5 行逐字、PCL 尺寸与动画元数据（250/100ms、600/100ms、500/100ms）、拖动、最小化、恢复、关闭、重播、Esc、遮罩、焦点陷阱、390 移动端、减少动效、<code>file://</code> 离线；</li>
+            <li><b>开发者模式</b>：真实鼠标 8 击（home / 设置标题 / 告示标题）、负例（间隔超时、次数不够）、面板拖动 / 最小化 / 关闭 / 刷新持久、390、指标实时变化与口径、设置层与确认框之上的层级；</li>
+            <li><b>我的房子</b>：进入沉浸、<code>Space</code> 跳跃、Esc 退出、新建窗位、操作栏删除、基础 / 细节加载；</li>
+            <li><b>重置</b>：预置脏数据（v4 + v1–v3 + 告示已读 + 开发者模式），模拟浏览器拦截 <code>window.close</code>，确认重置后 0 个本地键、回 Logo、重走全流程、告示再弹；</li>
+            <li><b>安装程序</b>：静默安装 → 文件 / 快捷方式 Target / Icon / 开始菜单 / 注册表 → 本地网页 <code>file://</code> 全链路 → 静默卸载清理；</li>
+            <li><b>线上</b>：根入口 / 引导页 / 开场页真实浏览器点通；主页面与安装包用 tree blob + HEAD + Range 校验；旧版本 html blob 前后不变；MCP 读回文件与提交。</li>
+          </ul>
+        </div>
+        <div class="qa-card card reveal">
+          <h3>一些数字</h3>
+          <div class="qa-nums">
+            <div class="qa-num"><b>198</b><span>设置 / 告示 / 移动端 / 减少动效 / 回归 / 离线断言</span></div>
+            <div class="qa-num"><b>67 / 67</b><span>开发者模式专项通过</span></div>
+            <div class="qa-num"><b>3,041<small>ms</small></b><span>实测开场加载（要求 ≥2,600ms）</span></div>
+            <div class="qa-num"><b>153 / 0</b><span>5.0 H 盘同步文件数 / 哈希不一致数</span></div>
+            <div class="qa-num"><b>5</b><span>版本：1.0 → 5.0（旧版都保留）</span></div>
+            <div class="qa-num"><b>0</b><span>前端框架 · 后端 · 外部字体 / 图片 / 音频</span></div>
+          </div>
+          <div class="qa-gallery">
+            <figure class="shot shot--wide"><img src="screenshots/workshop.jpg" alt="做一张窗花：5.0 六步工坊" loading="lazy" /><figcaption>5.0 新增 · 做一张窗花（六步工坊）</figcaption></figure>
+            <figure class="shot shot--wide"><img src="screenshots/welcome.jpg" alt="首次打开的关于告示（纯文字）" loading="lazy" /><figcaption>纯文字告示 · 仅文字与窗口控件</figcaption></figure>
+            <figure class="shot"><img src="screenshots/devtools.jpg" alt="开发者模式：CPU/GPU/内存/FPS 实时调试面板" loading="lazy" /><figcaption>调试面板（硬件 GPU 实测）</figcaption></figure>
+            <figure class="shot"><img src="screenshots/about.jpg" alt="设置 → 关于：5 行指定内容" loading="lazy" /><figcaption>设置 · 关于（纯文字）</figcaption></figure>
+            <figure class="shot"><img src="screenshots/mobile-home.jpg" alt="390 移动端主界面" loading="lazy" /><figcaption>390 移动端</figcaption></figure>
+            <figure class="shot"><img src="screenshots/house-hall.jpg" alt="正房视角" loading="lazy" /><figcaption>我的房子 · 正房</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 工具 ================= -->
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>用了什么，谁做了什么</h2>
+      </div>
+      <div class="tools">
+        <article class="tool card reveal"><span class="tool__ico">HTML</span><h3>页面与样式</h3><p>手写 HTML / CSS / 原生 JS：路由、状态、弹层、3D 挂载、逐步加载，全部自己写；不使用 UI 框架。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">3D</span><h3>Three.js + WebGL</h3><p>自定义 GLSL、InstancedMesh 合批、平面反射、ACES / Bloom；离线 PBR 贴图由 Python 预生成。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">SVG</span><h3>做一张窗花（5.0）</h3><p>原生 JS 状态机 + 内联 SVG 生成透明底窗花；6 色纸、2/4/6/8 折、6 种纹样、4 个下剪点、导出 SVG / PNG；无外部素材、无框架、不联网。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">AUDIO</span><h3>雨声（5.0）</h3><p>WebAudio 本地合成雨声：无音频文件、无网络；默认关，尊重「设置 → 音效」；离开房子自动停止，沉浸模式可继续。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">BUILD</span><h3>esbuild 单文件</h3><p><code>node src/build.mjs</code> 把 CSS、JS、素材与 3D bundle 合成一个 HTML，双击即可离线运行。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">PY</span><h3>Python</h3><p>贴图烘焙（NumPy / SciPy / Pillow）、截图压缩（Pillow）、目录镜像与哈希校验。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">SETUP</span><h3>Inno Setup 6</h3><p>中文安装向导；安装本地网页 + ico + 说明；创建快捷方式与卸载项；lzma2 压缩到约 6MB。</p></article>
+        <article class="tool card reveal"><span class="tool__ico">WEB</span><h3>GitHub Pages + MCP</h3><p>多版本共存；Git Data API 批量建树上传；MCP 连接器读回文件、确认提交、改文档；Chrome DevTools Protocol 做真实点击测试。</p></article>
+      </div>
+      <div class="team card reveal">
+        <div>
+          <h3>人负责的部分</h3>
+          <p>需求与验收标准、审美判断（哪里“像 AI 写的”、哪里“像大厂设置”）、真实反馈（4.0 的三轮返工几乎都来自作者看完后的意见；5.0 的“加一些过程，加一些东西，没有框架”也是），以及「我的房子」修改版：全院 3D 碰撞、跳跃 / 重力、双击指针锁定、汀步跨池、前廊门洞等。</p>
+        </div>
+        <div>
+          <h3>AI 协作的部分</h3>
+          <p>需求拆解、模块实现、并行子任务（4.0 的设置 / 告示 / 开发者模式；5.0 的工坊 / 雨声 / 过程页与文档）、自动化测试、构建、发布与校验、文档与截图。分工方式：先拆成可以并行的小块，主流程负责集成与验收；每轮改完都回到真实浏览器里点一遍。</p>
+          <div class="agents"><span class="agent">DeepSeek-V4.1-Flash-1214</span><span class="agent">DeepSeek-V4.1-Flash-1017</span><span class="agent">Gemini 4 Neon</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 文件 ================= -->
+  <section class="section" id="files">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>项目里都有什么</h2>
+      </div>
+      <div class="files card reveal">
+        <ul class="file-tree">
+          <li><code>html/纸上生花.html</code><span>单文件主页面（约 6.1MB）；所有图片、样式、脚本、3D 纹理内联，双击可离线运行</span></li>
+          <li><code>html/index.html</code><span>开场入口（跳转到 <code>开局logo.html?launch=1</code>）</span></li>
+          <li><code>html/开局logo.html</code><span>Logo 动画 → 熟悉项目三步 → 加载（真实预加载 15 张图，至少 2.6s）→ 主界面</span></li>
+          <li><code>src/</code><span>源码：<code>js/</code>（home / workshop / learn / cut / panel / house / ambient / overlays / welcome / devtools / app / core / data…）、<code>styles/</code>、<code>house3d/</code>（引擎、碰撞、贴图、GLSL）、<code>assets/</code>、<code>build.mjs</code></span></li>
+          <li><code>src/js/workshop.js</code><span>5.0「做一张窗花」六步工坊：6 色纸 / 折纸 / 画样 / 落剪 / 展开 / 落成、导出 SVG / PNG、重新制作载入；原生 JS + 内联 SVG 生成；无框架、无外部素材</span></li>
+          <li><code>src/styles/workshop.css</code><span>5.0 做一张窗花工坊界面样式</span></li>
+          <li><code>src/js/ambient.js</code><span>5.0 我的房子「雨声」：WebAudio 本地合成、开关、尊重音效、离开停止、沉浸继续；无音频文件、无网络</span></li>
+          <li><code>src/styles/ambient.css</code><span>5.0 雨声开关与提示样式</span></li>
+          <li><code>screenshots/</code><span>约 13 张预览截图：home（4 卡 + 副标题）、cut-mode（模式选择）、cut（自由剪刀与花样灰显）、workshop、about（含制作过程按钮）、mobile-home、welcome、settings、devtools、gallery、house 等</span></li>
+          <li><code>download/PaperBloom-5.0-Setup.exe</code><span>Windows 本地网页安装程序（5.0，含 5.0 首页、过程页、html 四页、截图、ico 与说明）；同目录保留 4.0 安装包</span></li>
+          <li><code>installer/</code><span>安装器构建源：<code>setup.iss</code>、<code>paperbloom.ico</code>、中文语言文件、使用说明、README</span></li>
+          <li><code>README.md</code><span>完整使用说明（v6.0）：6.0 / 5.0 / 4.0 改动、功能、素材授权、源码结构、验收对照、已知限制</span></li>
+          <li><code>过程.md</code><span>3D 四合院专项技术长文：防算崩铁律、38 张贴图、GLSL、阴影/反射预算、踩坑复盘</span></li>
+          <li><code>markdown/</code><span>流程与界面设计文档（主游戏流程、主界面）</span></li>
+          <li><code>index.html</code><span>5.0 首页（下载安装程序 / 在线预览 / 制作过程）；本地安装目录（file://）自动隐藏下载按钮；另留旧版本链接</span></li>
+          <li><code>启动.cmd</code><span>Windows 本地双击启动（打开 <code>html/index.html</code>）</span></li>
+          <li><code>过程.html</code><span>本页：5.0 制作过程页（设置 → 关于 →「制作过程」新窗口打开；图片点击放大）</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ================= 下一步 ================= -->
+  <section class="section" id="next">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>还可以往哪里走</h2>
+      </div>
+      <div class="next">
+        <article class="next-item card reveal"><b>H 盘镜像更新</b><span>5.0 已同步并替换 <code>H:\信息课作业</code>；之后每次更新沿用「复制 → 逐文件 SHA-256 核对 → 替换」流程保持离线备份一致。</span><em>例行维护</em></article>
+        <article class="next-item card reveal"><b>工坊继续加料</b><span>更多纹样与祝福字、更多纸色与折数；自定义下剪点；分享图与拼图；把优秀作品收进图鉴。</span><em>内容扩展</em></article>
+        <article class="next-item card reveal"><b>院子里的声音与节日</b><span>檐滴、风、虫鸣等更多本地合成环境声与音量控制；春节 / 元宵 / 中秋换灯笼、对联与雨夜氛围。</span><em>氛围扩展</em></article>
+        <article class="next-item card reveal"><b>分享与导出</b><span>把「我的房子」当前布置导出成海报或短视频；窗花 SVG 已有导出，可以再做拼图 / 明信片。</span><em>传播向</em></article>
+        <article class="next-item card reveal"><b>移动端更顺手</b><span>身临其境加虚拟摇杆；工坊触控与手势再打磨；小屏 3D 降级档；雨声开关的触控热区。</span><em>体验</em></article>
+        <article class="next-item card reveal"><b>无障碍与键盘</b><span>继续补键盘操作、焦点顺序、对比度与 reduced-motion 覆盖；裁剪已支持键盘，可以延伸到工坊与 3D 视角。</span><em>细节</em></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <span class="footer__seal" aria-hidden="true">剪</span>
+        <div>
+          <b>纸上生花</b>
+          <span>信息课作业 · v6.0</span>
+        </div>
+      </div>
+      <div class="footer__meta">
+        制作：初一（16）班 蔡卓翼，初一（36）班 单泊宁<br />
+        制作成本：约 40.31CNY · Agents：DeepSeek-V4.1-Flash-1214 / DeepSeek-V4.1-Flash-1017 / Gemini 4 Neon<br />
+        素材：Wikimedia Commons（CC0 / CC BY / CC BY-SA，详见「设置 → 素材」）· 3D 场景来自同工作区工程
+      </div>
+    </div>
+    <div class="footer__links">
+      <span><code>过程.html</code> · 5.0 已发布（2026-12-21）</span>
+      <a href="html/纸上生花.html">打开 5.0 主页面</a>
+      <a href="index.html">5.0 首页</a>
+      <a href="https://czy-cmd.github.io/traditional-cuts/5.0/" target="_blank" rel="noopener noreferrer">线上 5.0（当前已发布）</a>
+      <a href="过程.md">过程.md（3D 技术过程）</a>
+      <a href="README.md">README.md</a>
+      <a href="https://github.com/czy-cmd/traditional-cuts" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      <a href="https://czy-cmd.github.io/traditional-cuts/4.0/" target="_blank" rel="noopener noreferrer">线上 4.0（保留）</a>
+    </div>
+  </div>
+</footer>
+
+<a class="to-top" id="toTop" href="#top" aria-label="回到顶部">↑</a>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <button type="button" class="lightbox__close" id="lightboxClose" aria-label="关闭放大图片">×</button>
+  <img class="lightbox__img" id="lightboxImg" alt="" />
+  <div class="lightbox__cap" id="lightboxCap"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var bar = document.getElementById('progressBar');
+  var toTop = document.getElementById('toTop');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  var ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y = window.scrollY || doc.scrollTop || 0;
+      if (bar) bar.style.width = (max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0) + '%';
+      if (toTop) toTop.classList.toggle('is-on', y > 520);
+      var cur = null;
+      for (var i = 0; i < sections.length; i++) {
+        var r = sections[i].getBoundingClientRect();
+        if (r.top <= 130) cur = sections[i].id;
+      }
+      navLinks.forEach(function (a) {
+        a.classList.toggle('is-active', cur !== null && a.getAttribute('href') === '#' + cur);
+      });
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  // 进入动效：支持 IntersectionObserver 才启用，减少动效偏好时直接显示
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  // 点击目录时收起移动端横向滚动（不改变地址行为）
+  navLinks.forEach(function (a) {
+    a.addEventListener('click', function () { onScroll(); });
+  });
+
+  // 截图缺失时优雅降级（例如 lead 尚未补 screenshots/workshop.jpg 时）：不显示破图，改为虚线占位提示
+  function markMissing(img) {
+    var shot = img.closest ? img.closest('.shot') : null;
+    if (shot) {
+      shot.classList.add('is-missing');
+      shot.setAttribute('data-missing', img.getAttribute('src') || '图片');
+    }
+    img.style.display = 'none';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('.shot img')).forEach(function (img) {
+    img.addEventListener('error', function () { markMissing(img); });
+    if (img.complete && img.naturalWidth === 0) markMissing(img);
+  });
+
+  // 点击图片放大：放大图固定在页面上方显示，点击任意处或按 Esc 关闭
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightboxImg');
+  var lbCap = document.getElementById('lightboxCap');
+  var lbClose = document.getElementById('lightboxClose');
+  var lbLast = null;
+  function closeLightbox() {
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    lbImg.removeAttribute('src');
+    document.documentElement.classList.remove('lightbox-open');
+    if (lbLast && lbLast.focus) lbLast.focus();
+    lbLast = null;
+  }
+  function openLightbox(img) {
+    if (!lb || !img) return;
+    var fig = img.closest ? img.closest('figure') : null;
+    var cap = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '';
+    if (!cap) cap = img.getAttribute('alt') || '';
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.getAttribute('alt') || cap;
+    lbCap.textContent = cap;
+    lbCap.hidden = !cap;
+    lb.hidden = false;
+    document.documentElement.classList.add('lightbox-open');
+    lbLast = img;
+    if (lbClose) lbClose.focus();
+  }
+  if (lb) {
+    lb.addEventListener('click', function () { closeLightbox(); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' || ev.key === 'Esc') closeLightbox();
+    });
+    document.addEventListener('click', function (ev) {
+      if (lb.hidden) return;
+      return;
+    });
+    // 委托：点击任意截图（含 hero 拼贴）打开放大
+    document.addEventListener('click', function (ev) {
+      var img = ev.target && ev.target.closest ? ev.target.closest('.shot img, .hero-art img') : null;
+      if (!img) return;
+      var shot = img.closest('.shot');
+      if (shot && shot.classList.contains('is-missing')) return;
+      ev.preventDefault();
+      openLightbox(img);
+    });
+  }
+})();
+</script>
+</body>
+</html>
