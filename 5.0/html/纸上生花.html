@@ -27254,7 +27254,7 @@ vRoofUv = uv;`),ue.fragmentShader=ue.fragmentShader.replace("#include <common>",
       return `<div class="ws-stage__inner ${extraClass}">${inner}</div>`;
     }
     function isInkCombo() {
-      return st.paper === "songyan" && Number(st.fold) === 8 && st.motif === "shuangyu";
+      return st.paperId === "songyan" && Number(st.fold) === 8 && st.motifId === "shuangyu";
     }
     function inkSeal() {
       return isInkCombo() ? `<span class="ws-ink-seal" title="松烟墨 · 八折 · 双鱼">藏</span>` : "";
@@ -31573,6 +31573,16 @@ ${options.message}`));
     if (fromClick) toast2("已关闭院子雨声。", "info");
   }
   var rainToggleCount = 0;
+  function noteRainToggle() {
+    rainToggleCount += 1;
+    if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === "function") {
+      ctxRef.unlockEgg("leisheng");
+      try {
+        if (typeof ctxRef.toast === "function") ctxRef.toast("夜雨剪春韭，新炊间黄粱。", "info");
+      } catch (err) {
+      }
+    }
+  }
   async function toggle(reason) {
     if (on2) {
       stop(reason || "api");
@@ -31580,14 +31590,7 @@ ${options.message}`));
     }
     const started = await start(reason || "api");
     if (started) {
-      rainToggleCount += 1;
-      if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === "function") {
-        ctxRef.unlockEgg("leisheng");
-        try {
-          if (typeof ctxRef.toast === "function") ctxRef.toast("夜雨剪春韭，新炊间黄粱。", "info");
-        } catch (err) {
-        }
-      }
+      noteRainToggle();
     }
     return started;
   }
@@ -31622,7 +31625,8 @@ ${options.message}`));
     busy = true;
     try {
       if (!on2) {
-        await start("click");
+        const ok = await start("click");
+        if (ok) noteRainToggle();
       } else if (ac && ac.state !== "running") {
         const ok = await tryResume(RESUME_TIMEOUT_MS);
         if (ok && graph) {

@@ -719,7 +719,7 @@ export function createWorkshopModule(ctx) {
 
   /* ------------------------------ 渲染：各步舞台 ------------------------------ */
   function isInkCombo() {
-    return st.paper === 'songyan' && Number(st.fold) === 8 && st.motif === 'shuangyu';
+    return st.paperId === 'songyan' && Number(st.fold) === 8 && st.motifId === 'shuangyu';
   }
   function inkSeal() {
     return isInkCombo() ? `<span class="ws-ink-seal" title="松烟墨 · 八折 · 双鱼">藏</span>` : '';

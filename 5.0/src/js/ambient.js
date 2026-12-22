@@ -500,6 +500,13 @@ function stop(reason) {
 }
 
 let rainToggleCount = 0;
+function noteRainToggle() {
+  rainToggleCount += 1;
+  if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === 'function') {
+    ctxRef.unlockEgg('leisheng');
+    try { if (typeof ctxRef.toast === 'function') ctxRef.toast('夜雨剪春韭，新炊间黄粱。', 'info'); } catch (err) { /* ignore */ }
+  }
+}
 async function toggle(reason) {
   if (on) {
     stop(reason || 'api');
@@ -507,11 +514,7 @@ async function toggle(reason) {
   }
   const started = await start(reason || 'api');
   if (started) {
-    rainToggleCount += 1;
-    if (rainToggleCount >= 3 && ctxRef && typeof ctxRef.unlockEgg === 'function') {
-      ctxRef.unlockEgg('leisheng');
-      try { if (typeof ctxRef.toast === 'function') ctxRef.toast('夜雨剪春韭，新炊间黄粱。', 'info'); } catch (err) { /* ignore */ }
-    }
+    noteRainToggle();
   }
   return started;
 }
@@ -554,7 +557,8 @@ async function onClick(ev) {
   busy = true;
   try {
     if (!on) {
-      await start('click');
+      const ok = await start('click');
+      if (ok) noteRainToggle();
     } else if (ac && ac.state !== 'running') {
       // 因自动播放策略/可见性被挂起：这次点击先尝试恢复（保持开），恢复失败再关
       const ok = await tryResume(RESUME_TIMEOUT_MS);
